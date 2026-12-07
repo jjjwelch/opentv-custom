@@ -57,7 +57,8 @@ class RemoteFocusRulesTest {
     fun `the scan finds the rows it is meant to check`() {
         // A scan that finds nothing passes every rule, which is the worst possible
         // outcome for a test like this one.
-        assertThat(chains().size).isGreaterThan(5)
+        // Live-TV-only build: the side menu and Library screens are gone, leaving fewer rows to scan.
+        assertThat(chains().size).isGreaterThan(3)
     }
 
     /** Every modifier chain with a focus target in it, as (where, chain) pairs. */
