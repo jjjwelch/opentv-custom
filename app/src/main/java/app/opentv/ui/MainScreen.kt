@@ -85,12 +85,6 @@ enum class Tab(val labelRes: Int, val icon: ImageVector) {
     LIVE(R.string.nav_live_tv, Icons.Filled.LiveTv),
 }
 
-private val RAIL_COLLAPSED = 76.dp
-private val RAIL_EXPANDED = 236.dp
-
-/** Below this height (a phone on its side) the rail packs its items closer together. */
-private const val SHORT_HEIGHT_DP = 480
-
 @Composable
 fun MainScreen(
     isCurrentDestination: Boolean,
@@ -154,6 +148,9 @@ fun MainScreen(
             onPlayChannel = onPlayChannel,
             onAddSource = onAddSource,
             onOpenSettings = onOpenSettings,
+            onOpenSearch = onOpenSearch,
+            onOpenProfiles = onOpenProfiles,
+            profileName = activeProfileName,
             onRefresh = onRefresh,
             onPlayCatchup = onPlayCatchup,
         )
@@ -183,19 +180,9 @@ fun MainScreen(
     // camera cutout at the sides and bottom here, and of the status bar above the content below.
     // A TV reports no insets, so nothing moves there.
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))) {
-      Row(Modifier.weight(1f).fillMaxWidth()) {
-        NavRail(
-            tabs = visibleTabs,
-            current = tab,
-            onSelect = { tab = it },
-            onOpenSearch = onOpenSearch,
-            onOpenSettings = onOpenSettings,
-            onOpenProfiles = onOpenProfiles,
-            activeProfileName = activeProfileName,
-        )
-
-        Box(Modifier.weight(1f).fillMaxHeight().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))) { tabContent() }
-      }
+      // No side menu: Search, profile and Settings live in the guide's top-right corner, and the
+      // guide's own category panel is the only thing down the left edge.
+      Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))) { tabContent() }
       StatusBar()
     }
 }
@@ -287,180 +274,6 @@ private fun CompactTopBar(
         }
         IconButton(onClick = onOpenSettings) {
             Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.nav_settings))
-        }
-    }
-}
-
-/** The portrait tab bar: the same tabs as the rail, as icon-over-label buttons along the bottom. */
-@Composable
-private fun CompactTabBar(tabs: List<Tab>, current: Tab, onSelect: (Tab) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = 4.dp, vertical = 4.dp),
-    ) {
-        tabs.forEach { t ->
-            val selected = t == current
-            val tint = if (selected) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.onSurfaceVariant
-            Column(
-                Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable { onSelect(t) }
-                    .padding(vertical = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Icon(t.icon, contentDescription = null, tint = tint)
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    stringResource(t.labelRes),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = tint,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun NavRail(
-    tabs: List<Tab>,
-    current: Tab,
-    onSelect: (Tab) -> Unit,
-    onOpenSearch: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onOpenProfiles: () -> Unit,
-    activeProfileName: String,
-    modifier: Modifier = Modifier,
-) {
-    // Expand whenever focus is anywhere inside the rail; collapse back to icons when it leaves.
-    var expanded by remember { mutableStateOf(false) }
-    val width by animateDpAsState(
-        targetValue = if (expanded) RAIL_EXPANDED else RAIL_COLLAPSED,
-        label = "railWidth",
-    )
-    val railScroll = rememberScrollState()
-    // A phone on its side is only about 360dp tall. At the usual spacing the logo and the three
-    // items pinned to the bottom use nearly all of that and the tabs are left a sliver, so on a
-    // short screen everything is packed tighter to give the tabs room.
-    val short = LocalConfiguration.current.screenHeightDp < SHORT_HEIGHT_DP
-    val itemPadding = if (short) 8.dp else 12.dp
-
-    Column(
-        modifier
-            .width(width)
-            .fillMaxHeight()
-            .background(MaterialTheme.colorScheme.surface)
-            .focusGroup()
-            .onFocusChanged { expanded = it.hasFocus }
-            // Keep the rail clear of the screen edges. The system-bar inset covers phones/tablets;
-            // the larger bottom margin covers TV overscan, which the system reports nothing for.
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
-            .padding(top = if (short) 4.dp else 16.dp, bottom = if (short) 8.dp else 32.dp)
-            // The rail scrolls: with the Library tab added, a short screen, a large system font or
-            // TV overscan can push the list past the bottom, and a plain Column just clips whatever
-            // overflows — which is exactly how the bottom-pinned Settings item went missing. Scrolling
-            // means focusing Settings (d-pad down) always brings it into view.
-            .verticalScroll(railScroll),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        // Brand: the logo mark alone when collapsed, the mark + "OpenTV" wordmark when open. The
-        // name stays on purpose — it's what people search for.
-        Row(
-            Modifier.padding(horizontal = 18.dp, vertical = if (short) 2.dp else 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Image(
-                painter = painterResource(R.drawable.ic_opentv_logo),
-                contentDescription = "OpenTV",
-                modifier = Modifier.size(if (short) 28.dp else 34.dp),
-            )
-            if (expanded) {
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    "OpenTV",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-        if (!short) Spacer(Modifier.height(8.dp))
-
-        // The tabs scroll when the screen is short; the actions at the bottom stay put. A
-        // phone in landscape is 411dp tall and the rail wants more than that, so without this
-        // the last item — Settings — falls off the bottom of the screen. Reaching the
-        // settings matters more than seeing every tab at once.
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            tabs.forEach { t ->
-                RailItem(t.icon, stringResource(t.labelRes), expanded, current == t, itemPadding) { onSelect(t) }
-            }
-        }
-
-        // A gap before the utility items. Not weight(1f) — weight can't be measured inside a
-        // vertical scroll, and it was the mechanism that let Settings overflow off-screen.
-        Spacer(Modifier.height(if (short) 4.dp else 24.dp))
-
-        RailItem(Icons.Filled.Search, stringResource(R.string.nav_search), expanded, false, itemPadding, onOpenSearch)
-        RailItem(Icons.Filled.Person, activeProfileName, expanded, false, itemPadding, onOpenProfiles)
-    }
-}
-
-@Composable
-private fun RailItem(
-    icon: ImageVector,
-    label: String,
-    expanded: Boolean,
-    selected: Boolean,
-    verticalPadding: Dp,
-    onClick: () -> Unit,
-) {
-    var focused by remember { mutableStateOf(false) }
-    val bg = when {
-        focused -> MaterialTheme.colorScheme.primary
-        selected -> MaterialTheme.colorScheme.surfaceVariant
-        else -> MaterialTheme.colorScheme.surface
-    }
-    val tint = if (focused) MaterialTheme.colorScheme.onPrimary
-    else if (selected) MaterialTheme.colorScheme.onSurface
-    else MaterialTheme.colorScheme.onSurfaceVariant
-
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(bg)
-            .onFocusChanged { focused = it.isFocused }
-            // Focusable, or the rail is decoration on a television: a clickable row is not a
-            // focus target, so the arrows walked past every tab and Search and Settings could
-            // not be reached at all.
-            .clickable(onClick = onClick)
-            .focusable()
-            .padding(horizontal = 14.dp, vertical = verticalPadding),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, contentDescription = label, tint = tint)
-        if (expanded) {
-            Spacer(Modifier.width(14.dp))
-            Text(
-                label,
-                style = MaterialTheme.typography.titleMedium,
-                color = tint,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
         }
     }
 }

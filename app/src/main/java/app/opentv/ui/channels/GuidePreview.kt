@@ -27,7 +27,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,6 +40,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -82,6 +86,10 @@ fun GuidePreview(
     onWatch: () -> Unit,
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenProfiles: () -> Unit,
+    profileName: String,
+    headerFocusRequester: FocusRequester? = null,
     previewPlayer: ExoPlayer?,
     dayLabel: String = "",
     canGoPrevDay: Boolean = false,
@@ -196,12 +204,7 @@ fun GuidePreview(
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings))
-                }
-                IconButton(onClick = onRefresh) {
-                    Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.guide_cd_refresh))
-                }
+                GuideHeaderActions(onOpenSearch, onRefresh, onOpenProfiles, profileName, onOpenSettings, headerFocusRequester)
             }
 
             if (row == null) {
@@ -285,3 +288,33 @@ fun GuidePreview(
 private val previewTimeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
 
 private fun formatTime(utcMillis: Long): String = previewTimeFormat.format(Date(utcMillis))
+
+/**
+ * Search, Refresh, Profile, Settings: the side menu is gone, so everything it held lives in the
+ * guide's top-right corner. Also shown above the empty/loading screens so Settings is always reachable.
+ */
+@Composable
+fun GuideHeaderActions(
+    onOpenSearch: () -> Unit,
+    onRefresh: () -> Unit,
+    onOpenProfiles: () -> Unit,
+    profileName: String,
+    onOpenSettings: () -> Unit,
+    searchFocusRequester: FocusRequester? = null,
+) {
+    IconButton(
+        onClick = onOpenSearch,
+        modifier = if (searchFocusRequester != null) Modifier.focusRequester(searchFocusRequester) else Modifier,
+    ) {
+        Icon(Icons.Default.Search, contentDescription = stringResource(R.string.nav_search))
+    }
+    IconButton(onClick = onRefresh) {
+        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.guide_cd_refresh))
+    }
+    IconButton(onClick = onOpenProfiles) {
+        Icon(Icons.Default.Person, contentDescription = profileName)
+    }
+    IconButton(onClick = onOpenSettings) {
+        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings))
+    }
+}

@@ -124,6 +124,9 @@ fun HomeScreen(
     onPlayChannel: (Channel) -> Unit,
     onAddSource: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenProfiles: () -> Unit,
+    profileName: String,
     onRefresh: () -> Unit,
     onPlayCatchup: (mediaKey: String, url: String, title: String, ua: String) -> Unit = { _, _, _, _ -> },
     viewModel: ChannelsViewModel = viewModel(),
@@ -211,6 +214,9 @@ fun HomeScreen(
         label = "railWidth",
     )
     val railFocusRequester = remember { FocusRequester() }
+    // Up from the top of the Categories list jumps to the Search / Refresh / Profile / Settings
+    // icons, since Up on the first channel wraps round to the bottom of the guide instead.
+    val headerFocusRequester = remember { FocusRequester() }
     val railListState = rememberLazyListState()
     var railHasFocus by remember { mutableStateOf(false) }
     // Set when LEFT reopens the rail. It remains true until the rail confirms that one of its
@@ -491,7 +497,7 @@ fun HomeScreen(
                 .padding(vertical = 16.dp),
         ) {
             Text(
-                stringResource(R.string.nav_live_tv),
+                stringResource(R.string.guide_categories_title),
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.padding(horizontal = 20.dp),
             )
@@ -519,7 +525,9 @@ fun HomeScreen(
                             label = stringResource(R.string.channels_manager_all_sources),
                             selected = selectedSource == null,
                             onClick = { viewModel.selectSource(null) },
-                            modifier = Modifier.containRailVerticalFocus(blockUp = true),
+                            modifier = Modifier
+                                .upToHeader(headerFocusRequester)
+                                .containRailVerticalFocus(blockUp = true),
                         )
                     }
                     items(sources, key = { "src-${it.id}" }) { source ->
@@ -539,6 +547,7 @@ fun HomeScreen(
                         selected = favouritesOnly,
                         onClick = viewModel::selectFavourites,
                         modifier = Modifier
+                            .then(if (sources.size <= 1) Modifier.upToHeader(headerFocusRequester) else Modifier)
                             .containRailVerticalFocus(blockUp = sources.size <= 1)
                             .then(
                                 if (favouritesOnly) Modifier.focusRequester(railFocusRequester)
@@ -608,6 +617,13 @@ fun HomeScreen(
                 )
             }
             if (rows.isEmpty()) {
+                if (!compact) Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Spacer(Modifier.weight(1f))
+                    GuideHeaderActions(onOpenSearch, onRefresh, onOpenProfiles, profileName, onOpenSettings, headerFocusRequester)
+                }
                 when {
                     favouritesOnly -> NoFavouritesState()
                     // Work genuinely in progress: a sync is running, the catalogue check hasn't
@@ -646,6 +662,10 @@ fun HomeScreen(
                     onWatch = { highlightedRow?.let { goFullscreen(it.primary) } },
                     onRefresh = onRefresh,
                     onOpenSettings = onOpenSettings,
+                    onOpenSearch = onOpenSearch,
+                    onOpenProfiles = onOpenProfiles,
+                    profileName = profileName,
+                    headerFocusRequester = headerFocusRequester,
                     previewPlayer = if (previewVisible && screenResumed) previewController.player else null,
                     dayLabel = dayLabel,
                     canGoPrevDay = guideDayOffset > 0,
@@ -949,6 +969,12 @@ fun HomeScreen(
 
 private fun Key.isChannelMenuSelectKey(): Boolean =
     this == Key.DirectionCenter || this == Key.Enter || this == Key.NumPadEnter
+
+private fun Modifier.upToHeader(target: FocusRequester): Modifier = onPreviewKeyEvent { event ->
+    if (event.key != Key.DirectionUp) return@onPreviewKeyEvent false
+    if (event.type == KeyEventType.KeyDown) runCatching { target.requestFocus() }
+    true
+}
 
 private fun Modifier.containRailVerticalFocus(
     blockUp: Boolean = false,

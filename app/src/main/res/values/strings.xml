@@ -29,6 +29,7 @@
 
     <!-- ============================ Navigation rail ============================ -->
     <string name="nav_live_tv">Live TV</string>
+    <string name="guide_categories_title">Categories</string>
     <string name="nav_movies">Movies</string>
     <string name="nav_shows">Shows</string>
     <string name="nav_search">Search</string>

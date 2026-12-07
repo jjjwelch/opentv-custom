@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.14.4-3
+
+Custom build (jjjwelch/opentv-custom).
+
+- **The side menu is gone.** Search and the profile button move to the guide's top-right corner,
+  which now reads Search, Refresh, Profile, Settings. The Categories panel is the only thing down the
+  left edge, and the guide takes the full width when it's closed.
+- **"Live TV" above the category list is now "Categories".**
+- **Logos replace names in the guide.** A channel with a logo shows its number and a larger logo;
+  the name only appears when there's no logo or it fails to load.
+- Up from the top of the Categories list jumps to the header icons (Up on the first channel still
+  wraps to the bottom).
+
 ## 0.14.4-2
 
 Custom build (jjjwelch/opentv-custom). Live TV only.

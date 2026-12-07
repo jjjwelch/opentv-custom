@@ -17,6 +17,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -76,6 +77,7 @@ import app.opentv.diagnostics.StreamStrength
 import app.opentv.diagnostics.StrengthGrade
 import app.opentv.diagnostics.score
 import app.opentv.ui.ChannelsViewModel
+import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -609,32 +611,46 @@ private fun GuideRow(
                     modifier = Modifier.width(28.dp),
                 )
             }
-            AsyncImage(
-                model = row.primary.logoUrl,
-                contentDescription = null,
-                modifier = Modifier.size(34.dp).clip(RoundedCornerShape(4.dp)),
-            )
-            Spacer(Modifier.width(8.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        row.shownName,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
+            // With a logo, the box shows the number and the logo alone, and the logo gets the
+            // rest of the cell. The name only appears while the logo is loading, or when the
+            // channel has no logo or it fails to load.
+            val logoUrl = row.primary.logoUrl
+            var logoShown by remember(logoUrl) { mutableStateOf(false) }
+            Box(
+                Modifier.weight(1f).fillMaxHeight().padding(vertical = 6.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (!logoUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = logoUrl,
+                        contentDescription = row.shownName,
+                        contentScale = ContentScale.Fit,
+                        alignment = Alignment.Center,
+                        onSuccess = { logoShown = true },
+                        onError = { logoShown = false },
+                        modifier = Modifier.fillMaxSize(),
                     )
-                    StrengthMark(strength)
                 }
-                if (row.variants.size > 1) {
-                    Text(
-                        stringResource(R.string.guide_qualities_count, row.variants.size),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                    )
+                if (!logoShown) {
+                    Column {
+                        Text(
+                            row.shownName,
+                            style = MaterialTheme.typography.titleMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (row.variants.size > 1) {
+                            Text(
+                                stringResource(R.string.guide_qualities_count, row.variants.size),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                maxLines = 1,
+                            )
+                        }
+                    }
                 }
             }
+            StrengthMark(strength)
             // Favouriting lives in the long-press menu now; the cell only shows a small marker.
             if (row.primary.favourite) FavouriteMarker()
         }
