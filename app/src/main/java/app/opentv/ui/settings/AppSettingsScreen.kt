@@ -92,9 +92,6 @@ fun AppSettingsScreen(
     val invertChannelKeys by settings.invertChannelKeys.collectAsState()
     val language by settings.languageTag.collectAsState()
     val uiScale by settings.uiScale.collectAsState()
-    val liveEnabled by settings.liveEnabled.collectAsState()
-    val moviesEnabled by settings.moviesEnabled.collectAsState()
-    val seriesEnabled by settings.seriesEnabled.collectAsState()
     var languageExpanded by remember { mutableStateOf(false) }
     val languageLabel = if (language.isBlank()) {
         stringResource(R.string.settings_language_system)
@@ -167,6 +164,26 @@ fun AppSettingsScreen(
                 colorTheme == AppSettings.ColorTheme.BLUE,
             ) { settings.setColorTheme(AppSettings.ColorTheme.BLUE) }
             ColorThemeOption(
+                stringResource(R.string.settings_color_theme_red), Color(0xFFF2777A),
+                colorTheme == AppSettings.ColorTheme.RED,
+            ) { settings.setColorTheme(AppSettings.ColorTheme.RED) }
+            ColorThemeOption(
+                stringResource(R.string.settings_color_theme_yellow), Color(0xFFF5D547),
+                colorTheme == AppSettings.ColorTheme.YELLOW,
+            ) { settings.setColorTheme(AppSettings.ColorTheme.YELLOW) }
+            ColorThemeOption(
+                stringResource(R.string.settings_color_theme_green), Color(0xFF6FD98A),
+                colorTheme == AppSettings.ColorTheme.GREEN,
+            ) { settings.setColorTheme(AppSettings.ColorTheme.GREEN) }
+            ColorThemeOption(
+                stringResource(R.string.settings_color_theme_orange), Color(0xFFFFA45C),
+                colorTheme == AppSettings.ColorTheme.ORANGE,
+            ) { settings.setColorTheme(AppSettings.ColorTheme.ORANGE) }
+            ColorThemeOption(
+                stringResource(R.string.settings_color_theme_purple), Color(0xFFC7A2FF),
+                colorTheme == AppSettings.ColorTheme.PURPLE,
+            ) { settings.setColorTheme(AppSettings.ColorTheme.PURPLE) }
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_forest), Color(0xFF5F9870),
                 colorTheme == AppSettings.ColorTheme.FOREST,
             ) { settings.setColorTheme(AppSettings.ColorTheme.FOREST) }
@@ -213,33 +230,6 @@ fun AppSettingsScreen(
         Spacer(Modifier.height(16.dp))
 
         SettingsSection(stringResource(R.string.settings_section_content)) {
-            Text(
-                stringResource(R.string.settings_content_note),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(4.dp))
-            ContentToggleRow(
-                title = stringResource(R.string.nav_live_tv),
-                subtitle = stringResource(R.string.settings_content_live_subtitle),
-                checked = liveEnabled,
-                onToggle = settings::setLiveEnabled,
-                onRefresh = onRefreshContent,
-            )
-            ContentToggleRow(
-                title = stringResource(R.string.nav_movies),
-                subtitle = stringResource(R.string.settings_content_movies_subtitle),
-                checked = moviesEnabled,
-                onToggle = settings::setMoviesEnabled,
-                onRefresh = onRefreshContent,
-            )
-            ContentToggleRow(
-                title = stringResource(R.string.nav_shows),
-                subtitle = stringResource(R.string.settings_content_series_subtitle),
-                checked = seriesEnabled,
-                onToggle = settings::setSeriesEnabled,
-                onRefresh = onRefreshContent,
-            )
             Spacer(Modifier.height(10.dp))
             OutlinedButton(
                 onClick = onOpenCategories,

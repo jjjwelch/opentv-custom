@@ -382,19 +382,16 @@ class ChannelsViewModel(app: Application) : AndroidViewModel(app) {
     private var pickJob: kotlinx.coroutines.Job? = null
 
     /**
-     * Open the guide on the first visible category. Waits until categories are on disk (a fresh
-     * install's first sync writes them before any channels); a catalogue with channels but no
-     * categories at all (some M3U files) falls back to All.
+     * Open the guide on All channels. Waits until channels are on disk (a fresh install's first
+     * sync), so the start-up build happens once, against the real line-up.
      */
     private fun pickFirstCategory() {
         startupPending.value = true
         pickJob?.cancel()
         pickJob = viewModelScope.launch {
-            val first = combine(visibleCategoryGroupsFlow, graph.catalogRepository.observeChannelCount()) { groups, count ->
-                groups to count
-            }.first { (groups, count) -> groups.isNotEmpty() || count > 0 }.first.firstOrNull()
+            graph.catalogRepository.observeChannelCount().first { it > 0 }
             if (startupPending.value) {
-                selectedCategory.value = first?.key
+                selectedCategory.value = null
                 favouritesOnly.value = false
                 startupPending.value = false
             }

@@ -132,6 +132,24 @@ fun GuideGrid(
             requestGuideRowFocus(returnFocus) { focusedRowKey == focusRequestKey }
         }
     }
+    // Wrap-around: Up on the first channel goes to the last, Down on the last goes to the first.
+    val wrapFocus = remember { FocusRequester() }
+    var wrapKey by remember { mutableStateOf<Any?>(null) }
+    var wrapRequest by remember { mutableStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(wrapRequest) {
+        if (wrapRequest == 0) return@LaunchedEffect
+        val index = rows.indexOfFirst { it.key == wrapKey }
+        if (index >= 0) {
+            listState.scrollToItem(index)
+            requestGuideRowFocus(wrapFocus) { focusedRowKey == wrapKey }
+        }
+    }
+    val wrapTo: (Int) -> Unit = { index ->
+        rows.getOrNull(index)?.let { target ->
+            wrapKey = target.key
+            wrapRequest++
+        }
+    }
 
     Column(modifier.fillMaxSize()) {
         // No pager buttons: the programme blocks are d-pad focusable, so moving right along a row
@@ -153,7 +171,13 @@ fun GuideGrid(
                     scroll = scroll,
                     isSelected = row.key == selectedKey,
                     strength = strength(row.primary, row.variants),
-                    focusRequester = if (row.key == focusRequestKey) returnFocus else null,
+                    focusRequester = when (row.key) {
+                        focusRequestKey -> returnFocus
+                        wrapKey -> wrapFocus
+                        else -> null
+                    },
+                    onWrapUp = { wrapTo(rows.lastIndex) },
+                    onWrapDown = { wrapTo(0) },
                     onSelect = { onSelectRow(row) },
                     onOpenOptions = { onOpenRowOptions(row) },
                     onOptionsRelease = onRowOptionsRelease,
@@ -203,6 +227,24 @@ fun ChannelList(
             requestGuideRowFocus(returnFocus) { focusedRowKey == focusRequestKey }
         }
     }
+    // Wrap-around: Up on the first channel goes to the last, Down on the last goes to the first.
+    val wrapFocus = remember { FocusRequester() }
+    var wrapKey by remember { mutableStateOf<Any?>(null) }
+    var wrapRequest by remember { mutableStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(wrapRequest) {
+        if (wrapRequest == 0) return@LaunchedEffect
+        val index = rows.indexOfFirst { it.key == wrapKey }
+        if (index >= 0) {
+            listState.scrollToItem(index)
+            requestGuideRowFocus(wrapFocus) { focusedRowKey == wrapKey }
+        }
+    }
+    val wrapTo: (Int) -> Unit = { index ->
+        rows.getOrNull(index)?.let { target ->
+            wrapKey = target.key
+            wrapRequest++
+        }
+    }
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         state = listState,
@@ -217,7 +259,13 @@ fun ChannelList(
                 nowMillis = now,
                 isSelected = row.key == selectedKey,
                 strength = strength(row.primary, row.variants),
-                focusRequester = if (row.key == focusRequestKey) returnFocus else null,
+                focusRequester = when (row.key) {
+                        focusRequestKey -> returnFocus
+                        wrapKey -> wrapFocus
+                        else -> null
+                    },
+                    onWrapUp = { wrapTo(rows.lastIndex) },
+                    onWrapDown = { wrapTo(0) },
                 onSelect = { onSelectRow(row) },
                 onOpenOptions = { onOpenRowOptions(row) },
                 onOptionsRelease = onRowOptionsRelease,
@@ -305,6 +353,8 @@ private fun ChannelListRow(
     onFocus: () -> Unit,
     onExitLeft: () -> Boolean,
     onLongPress: (() -> Unit)? = null,
+    onWrapUp: () -> Unit = {},
+    onWrapDown: () -> Unit = {},
 ) {
     var focused by remember { mutableStateOf(false) }
     Row(
@@ -325,8 +375,14 @@ private fun ChannelListRow(
             .onPreviewKeyEvent { e ->
                 when {
                     e.type != KeyEventType.KeyDown -> false
-                    isFirstRow && e.key == Key.DirectionUp -> true
-                    isLastRow && e.key == Key.DirectionDown -> true
+                    isFirstRow && e.key == Key.DirectionUp -> {
+                        if (e.nativeKeyEvent.repeatCount == 0) onWrapUp()
+                        true
+                    }
+                    isLastRow && e.key == Key.DirectionDown -> {
+                        if (e.nativeKeyEvent.repeatCount == 0) onWrapDown()
+                        true
+                    }
                     e.key == Key.DirectionLeft -> onExitLeft()
                     else -> false
                 }
@@ -478,6 +534,8 @@ private fun GuideRow(
     onFocus: () -> Unit,
     onProgramme: (Programme) -> Unit,
     onExitLeft: () -> Boolean = { false },
+    onWrapUp: () -> Unit = {},
+    onWrapDown: () -> Unit = {},
 ) {
     // Focus (the d-pad border) just moves the highlight. Selection (the filled cell) is the
     // channel the preview is playing — it only changes when you press OK.
@@ -489,14 +547,20 @@ private fun GuideRow(
             .height(ROW_HEIGHT)
             // Never let a held vertical direction fall out of the lazy guide at either edge.
             // Without this boundary Compose's spatial search can choose MainScreen's global rail.
+            // At the top or bottom a fresh press wraps around to the other end; a held key stops
+            // at the edge instead of racing round and round.
             .onPreviewKeyEvent { event ->
                 val direction = event.key.guideVerticalDirection()
-                event.type == KeyEventType.KeyDown && direction != null &&
-                    GuideVerticalFocusBoundary.shouldConsume(
-                        blockUp = isFirstRow,
-                        blockDown = isLastRow,
-                        direction = direction,
-                    )
+                if (event.type != KeyEventType.KeyDown || direction == null) return@onPreviewKeyEvent false
+                val atEdge = GuideVerticalFocusBoundary.shouldConsume(
+                    blockUp = isFirstRow,
+                    blockDown = isLastRow,
+                    direction = direction,
+                )
+                if (atEdge && event.nativeKeyEvent.repeatCount == 0) {
+                    if (direction == GuideDirectionRepeatGate.Direction.UP) onWrapUp() else onWrapDown()
+                }
+                atEdge
             },
     ) {
 

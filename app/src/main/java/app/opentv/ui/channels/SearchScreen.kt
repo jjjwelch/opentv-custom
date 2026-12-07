@@ -62,12 +62,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
 import app.opentv.core.DeepLinks
 import app.opentv.data.model.Channel
-import app.opentv.data.model.Movie
-import app.opentv.data.model.Series
 import app.opentv.data.model.shownName
 import app.opentv.data.parser.displayTitle
 import app.opentv.ui.ChannelsViewModel
-import app.opentv.ui.VodViewModel
 import app.opentv.ui.isCompactWidth
 import coil.compose.AsyncImage
 import java.text.SimpleDateFormat
@@ -84,12 +81,9 @@ import java.util.Locale
 @Composable
 fun SearchScreen(
     onPlayChannel: (Channel) -> Unit,
-    onPlayMovie: (Movie) -> Unit,
-    onOpenSeries: (Series) -> Unit,
     onBack: () -> Unit,
     initialQuery: String = "",
     viewModel: ChannelsViewModel = viewModel(),
-    vodViewModel: VodViewModel = viewModel(),
 ) {
     // Starts with whatever a deep link (opentv://search?q=…) asked for; empty otherwise.
     var query by remember(initialQuery) { mutableStateOf(initialQuery) }
@@ -97,13 +91,10 @@ fun SearchScreen(
     val scope = rememberCoroutineScope()
     val externalDefault by remember { ServiceLocator.get(context).settings.externalPlayerDefault }.collectAsState()
     val channelResults by viewModel.searchResults.collectAsState()
-    val movieResults by vodViewModel.movieResults.collectAsState()
-    val seriesResults by vodViewModel.seriesResults.collectAsState()
-    val anyResults = channelResults.isNotEmpty() || movieResults.isNotEmpty() || seriesResults.isNotEmpty()
+    val anyResults = channelResults.isNotEmpty()
 
     LaunchedEffect(query) {
         viewModel.setSearchQuery(query)
-        vodViewModel.setVodSearchQuery(query)
     }
     BackHandler { onBack() }
 
@@ -137,22 +128,6 @@ fun SearchScreen(
                             },
                             onToggleFavourite = toggleFavourite,
                         )
-                    }
-                }
-                if (movieResults.isNotEmpty()) {
-                    item { SectionHeader(stringResource(R.string.nav_movies)) }
-                    items(movieResults, key = { "m${it.id}" }) { movie ->
-                        VodResultRow(movie.displayTitle, movie.posterUrl, movie.year?.toString()) {
-                            onPlayMovie(movie)
-                        }
-                    }
-                }
-                if (seriesResults.isNotEmpty()) {
-                    item { SectionHeader(stringResource(R.string.nav_shows)) }
-                    items(seriesResults, key = { "s${it.id}" }) { show ->
-                        VodResultRow(show.displayTitle, show.posterUrl, show.year?.toString()) {
-                            onOpenSeries(show)
-                        }
                     }
                 }
             }

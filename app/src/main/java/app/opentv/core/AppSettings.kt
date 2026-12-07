@@ -36,7 +36,7 @@ class AppSettings private constructor(context: Context) {
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
     /** Accent palette, independent of the light/dark appearance mode. */
-    enum class ColorTheme { BLUE, FOREST, AMBER, ROSE }
+    enum class ColorTheme { BLUE, FOREST, AMBER, ROSE, RED, YELLOW, GREEN, ORANGE, PURPLE }
 
     private val _colorTheme = MutableStateFlow(readColorTheme())
     val colorTheme: StateFlow<ColorTheme> = _colorTheme.asStateFlow()
@@ -567,37 +567,26 @@ class AppSettings private constructor(context: Context) {
      * type's catalogue on the next sync (the speed-up) and hides its tab; already-synced rows are
      * left in place, so turning it back on and refreshing brings everything straight back.
      */
-    private val _liveEnabled = MutableStateFlow(prefs.getBoolean(KEY_CONTENT_LIVE, true))
+    // This build is Live TV only: live is always on and movies/series are never synced or shown,
+    // whatever an older install or a synced profile has saved.
+    private val _liveEnabled = MutableStateFlow(true)
     val liveEnabled: StateFlow<Boolean> = _liveEnabled.asStateFlow()
 
-    private val _moviesEnabled = MutableStateFlow(prefs.getBoolean(KEY_CONTENT_MOVIES, true))
+    private val _moviesEnabled = MutableStateFlow(false)
     val moviesEnabled: StateFlow<Boolean> = _moviesEnabled.asStateFlow()
 
-    private val _seriesEnabled = MutableStateFlow(prefs.getBoolean(KEY_CONTENT_SERIES, true))
+    private val _seriesEnabled = MutableStateFlow(false)
     val seriesEnabled: StateFlow<Boolean> = _seriesEnabled.asStateFlow()
 
-    fun setLiveEnabled(enabled: Boolean) {
-        prefs.edit().putBoolean(KEY_CONTENT_LIVE, enabled).apply()
-        _liveEnabled.value = enabled
-    }
+    /** Kept so saved settings and sync code still compile; Live TV only, so these change nothing. */
+    @Suppress("UNUSED_PARAMETER")
+    fun setLiveEnabled(enabled: Boolean) = Unit
 
-    fun setMoviesEnabled(enabled: Boolean) {
-        // Also reset the VOD freshness stamp so the next Movies/Shows open re-syncs immediately
-        // rather than waiting out the cache TTL — turning a content type on should show it now.
-        prefs.edit()
-            .putBoolean(KEY_CONTENT_MOVIES, enabled)
-            .putLong(KEY_VOD_SYNCED_AT, 0L)
-            .apply()
-        _moviesEnabled.value = enabled
-    }
+    @Suppress("UNUSED_PARAMETER")
+    fun setMoviesEnabled(enabled: Boolean) = Unit
 
-    fun setSeriesEnabled(enabled: Boolean) {
-        prefs.edit()
-            .putBoolean(KEY_CONTENT_SERIES, enabled)
-            .putLong(KEY_VOD_SYNCED_AT, 0L)
-            .apply()
-        _seriesEnabled.value = enabled
-    }
+    @Suppress("UNUSED_PARAMETER")
+    fun setSeriesEnabled(enabled: Boolean) = Unit
 
     /**
      * UI language override. Blank = follow the device; otherwise a BCP-47 tag ("en", "es").

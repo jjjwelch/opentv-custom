@@ -37,15 +37,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.FiberManualRecord
-import androidx.compose.material.icons.filled.VideoLibrary
-import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LiveTv
-import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
@@ -78,14 +73,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.opentv.data.model.Channel
-import app.opentv.data.model.Movie
-import app.opentv.data.model.Recording
-import app.opentv.data.model.Series
 import app.opentv.ui.channels.HomeScreen
-import app.opentv.ui.downloads.LibraryScreen
-import app.opentv.ui.vod.MoviesScreen
-import app.opentv.ui.vod.MyViewScreen
-import app.opentv.ui.vod.SeriesScreen
 
 /**
  * The shell: a slim navigation rail down the left over a content area. The rail sits collapsed as
@@ -95,10 +83,6 @@ import app.opentv.ui.vod.SeriesScreen
  */
 enum class Tab(val labelRes: Int, val icon: ImageVector) {
     LIVE(R.string.nav_live_tv, Icons.Filled.LiveTv),
-    MY_VIEW(R.string.nav_my_view, Icons.Filled.History),
-    MOVIES(R.string.nav_movies, Icons.Filled.Movie),
-    SHOWS(R.string.nav_shows, Icons.Filled.Tv),
-    LIBRARY(R.string.nav_library, Icons.Filled.VideoLibrary),
 }
 
 private val RAIL_COLLAPSED = 76.dp
@@ -114,36 +98,17 @@ fun MainScreen(
     hasSources: Boolean,
     isSyncing: Boolean,
     onPlayChannel: (Channel) -> Unit,
-    onOpenMovie: (Movie) -> Unit,
-    onOpenSeries: (Series) -> Unit,
-    onResume: (mediaKey: String, url: String, title: String) -> Unit,
     onAddSource: () -> Unit,
     onRefresh: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenProfiles: () -> Unit,
-    onPlayRecording: (Recording) -> Unit,
-    onPlayDownload: (mediaKey: String, url: String, title: String) -> Unit,
     onPlayCatchup: (mediaKey: String, url: String, title: String, ua: String) -> Unit,
     activeProfileName: String,
 ) {
-    // Content-type toggles: a switched-off type has its tab hidden here (and its sync skipped in
-    // CatalogRepository). Recordings is never a content type, so it always stays — which also means
-    // there is always at least one tab and never a blank shell, even with all three types off.
+    // Live TV is the only thing this build does: one tab, always shown.
     val context = LocalContext.current
-    val settings = remember { AppSettings.get(context) }
-    val liveEnabled by settings.liveEnabled.collectAsState()
-    val moviesEnabled by settings.moviesEnabled.collectAsState()
-    val seriesEnabled by settings.seriesEnabled.collectAsState()
-    val visibleTabs = remember(liveEnabled, moviesEnabled, seriesEnabled) {
-        buildList {
-            if (liveEnabled) add(Tab.LIVE)
-            if (moviesEnabled || seriesEnabled) add(Tab.MY_VIEW)
-            if (moviesEnabled) add(Tab.MOVIES)
-            if (seriesEnabled) add(Tab.SHOWS)
-            add(Tab.LIBRARY)
-        }
-    }
+    val visibleTabs = remember { listOf(Tab.LIVE) }
     // The default/home tab is the first visible one — Live TV.
     val homeTab = visibleTabs.first()
 
@@ -182,37 +147,16 @@ fun MainScreen(
     }
 
     val tabContent: @Composable () -> Unit = {
-            when (tab) {
-                Tab.MY_VIEW -> MyViewScreen(
-                    onOpenMovie = onOpenMovie,
-                    onOpenSeries = onOpenSeries,
-                    onResume = onResume,
-                )
-                Tab.LIVE -> HomeScreen(
-                    isTelevision = isTelevision,
-                    hasSources = hasSources,
-                    isSyncing = isSyncing,
-                    onPlayChannel = onPlayChannel,
-                    onAddSource = onAddSource,
-                    onRefresh = onRefresh,
-                    onPlayCatchup = onPlayCatchup,
-                )
-                Tab.MOVIES -> MoviesScreen(
-                    onOpenMovie = onOpenMovie,
-                    onResume = onResume,
-                    onOpenSearch = onOpenSearch,
-                    hasSources = hasSources,
-                    isSyncing = isSyncing,
-                )
-                Tab.SHOWS -> SeriesScreen(
-                    onOpenSeries = onOpenSeries,
-                    onResume = onResume,
-                    onOpenSearch = onOpenSearch,
-                    hasSources = hasSources,
-                    isSyncing = isSyncing,
-                )
-                Tab.LIBRARY -> LibraryScreen(onPlay = onPlayDownload, onPlayRecording = onPlayRecording)
-            }
+        HomeScreen(
+            isTelevision = isTelevision,
+            hasSources = hasSources,
+            isSyncing = isSyncing,
+            onPlayChannel = onPlayChannel,
+            onAddSource = onAddSource,
+            onOpenSettings = onOpenSettings,
+            onRefresh = onRefresh,
+            onPlayCatchup = onPlayCatchup,
+        )
     }
 
     // A phone held upright: no room for a side rail next to the content, so the tabs move to a
@@ -228,7 +172,6 @@ fun MainScreen(
             )
             Box(Modifier.weight(1f).fillMaxWidth()) { tabContent() }
             StatusBar()
-            CompactTabBar(tabs = visibleTabs, current = tab, onSelect = { tab = it })
         }
         return
     }
@@ -470,7 +413,6 @@ private fun NavRail(
 
         RailItem(Icons.Filled.Search, stringResource(R.string.nav_search), expanded, false, itemPadding, onOpenSearch)
         RailItem(Icons.Filled.Person, activeProfileName, expanded, false, itemPadding, onOpenProfiles)
-        RailItem(Icons.Filled.Settings, stringResource(R.string.nav_settings), expanded, false, itemPadding, onOpenSettings)
     }
 }
 

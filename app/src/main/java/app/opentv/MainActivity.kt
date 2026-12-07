@@ -69,7 +69,6 @@ import app.opentv.ui.ProfilesViewModel
 import app.opentv.ui.SourcesViewModel
 import app.opentv.ui.channels.ChannelManagerScreen
 import app.opentv.ui.channels.SearchScreen
-import app.opentv.ui.VodViewModel
 import app.opentv.ui.onboarding.AddSourceScreen
 import app.opentv.ui.player.PlayerScreen
 import app.opentv.ui.settings.AboutScreen
@@ -80,15 +79,10 @@ import app.opentv.ui.settings.EpgSettingsScreen
 import app.opentv.ui.settings.ParentalControlsScreen
 import app.opentv.ui.settings.ProfilesScreen
 import app.opentv.ui.settings.ProvidersScreen
-import app.opentv.ui.settings.StremioAddonsScreen
-import app.opentv.ui.settings.RecordingSettingsScreen
 import app.opentv.ui.settings.SyncScreen
 import app.opentv.ui.settings.SettingsHubScreen
 import app.opentv.ui.settings.WebManagerScreen
 import app.opentv.ui.theme.OpenTvTheme
-import app.opentv.ui.vod.MovieDetailScreen
-import app.opentv.ui.vod.PersonScreen
-import app.opentv.ui.vod.SeriesDetailScreen
 import app.opentv.ui.vod.VodPlayerScreen
 import app.opentv.update.UpdateGate
 import app.opentv.BuildConfig
@@ -167,10 +161,6 @@ class MainActivity : ComponentActivity() {
             app.opentv.core.DeepLinks.searchQuery(intent.dataString)
                 ?.let { app.opentv.core.SearchRequests.request(it) }
         }
-        val recId = intent?.getLongExtra(EXTRA_WATCH_RECORDING, 0L) ?: 0L
-        if (recId != 0L) {
-            app.opentv.core.RecordingSignals.requestWatch(recId, System.currentTimeMillis())
-        }
     }
 
     // ---- Picture-in-picture ------------------------------------------------------------------
@@ -215,9 +205,6 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** A reminder notification carries the channel to tune to in this extra. */
         const val EXTRA_PLAY_CHANNEL = "opentv.play_channel"
-
-        /** A recording auto-switch notification carries the recording to watch in this extra. */
-        const val EXTRA_WATCH_RECORDING = "opentv.watch_recording"
     }
 }
 
@@ -231,35 +218,24 @@ object Routes {
     const val APP_SETTINGS = "app-settings"
     const val SETTINGS_HUB = "settings"
     const val PROVIDERS = "providers"
-    const val ADDONS = "addons"
     const val CHANNELS = "channels"
     const val CATEGORIES = "categories"
     const val WEB_MANAGER = "web-manager"
     const val PROFILES = "profiles"
     const val PARENTAL = "parental"
     const val SYNC = "sync"
-    const val REC_SETTINGS = "recording-settings"
     const val ABOUT = "about"
     const val DIAGNOSTICS = "diagnostics"
     const val OPTIMISE = "optimise"
-    const val SERIES_DETAIL = "series/{seriesId}"
-    const val MOVIE_DETAIL = "movie/{movieId}"
     const val EDIT_SOURCE = "edit-source/{sourceId}"
 
-    // A person's name goes in a query arg, URL-encoded, so spaces and punctuation survive the round
-    // trip — the same inline-encode/decode approach as the VOD player below.
-    const val PERSON = "person?name={name}"
-
-    // VOD plays carry the stream inline; a movie/episode is a one-off URL, not a stored id
+    // Catch-up plays carry the stream inline: a past programme is a one-off URL, not a stored id
     // the player can look up the way a channel is.
     const val VOD_PLAYER = "vod?key={key}&url={url}&title={title}&ua={ua}"
 
     fun player(channelId: Long) = "player/$channelId"
     fun search(query: String = "") = "search?q=${java.net.URLEncoder.encode(query, "UTF-8")}"
-    fun seriesDetail(seriesId: Long) = "series/$seriesId"
-    fun movieDetail(movieId: Long) = "movie/$movieId"
     fun editSource(sourceId: Long) = "edit-source/$sourceId"
-    fun person(name: String) = "person?name=${java.net.URLEncoder.encode(name, "UTF-8")}"
     fun vodPlayer(key: String, url: String, title: String, ua: String): String {
         fun e(v: String) = java.net.URLEncoder.encode(v, "UTF-8")
         return "vod?key=${e(key)}&url=${e(url)}&title=${e(title)}&ua=${e(ua)}"
@@ -271,7 +247,6 @@ private fun OpenTvApp(isTelevision: Boolean) {
     val navController = rememberNavController()
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val sourcesViewModel: SourcesViewModel = viewModel()
-    val vodViewModel: VodViewModel = viewModel()
     val profilesViewModel: ProfilesViewModel = viewModel()
     val sourcesUi by sourcesViewModel.ui.collectAsState()
     val profiles by profilesViewModel.profiles.collectAsState()
@@ -337,37 +312,6 @@ private fun OpenTvApp(isTelevision: Boolean) {
         }
     }
 
-    // Auto-switch: a scheduled recording started, so move the live view onto the recording file
-    // (single-connection safe). Ignore a stale request a long-backgrounded app only now sees.
-    val watchRequest by app.opentv.core.RecordingSignals.watch.collectAsState()
-    LaunchedEffect(watchRequest) {
-        val req = watchRequest ?: return@LaunchedEffect
-        app.opentv.core.RecordingSignals.consumeWatch()
-        val fresh = System.currentTimeMillis() - req.requestedAtMillis < 10 * 60_000L
-        if (req.recordingId != 0L && fresh) {
-            val rec = runCatching {
-                ServiceLocator.get(bootContext).recordingRepository.byId(req.recordingId)
-            }.getOrNull() ?: return@LaunchedEffect
-            runCatching {
-                navController.navigate(
-                    Routes.vodPlayer(
-                        key = "rec:${rec.id}",
-                        url = "optvrec://${rec.id}",
-                        title = rec.title,
-                        ua = rec.userAgent,
-                    ),
-                ) {
-                    launchSingleTop = true
-                    // Drop the live channel we switched away from off the back stack, so Back from
-                    // the recording returns to the home screen — never to a live stream. On a single-
-                    // connection line, returning to live TV while still recording would open a second
-                    // stream and risk the provider banning the account.
-                    popUpTo(Routes.PLAYER) { inclusive = true }
-                }
-            }
-        }
-    }
-
     Box(Modifier.fillMaxSize()) {
         NavHost(navController = navController, startDestination = start) {
             composable(Routes.ADD_SOURCE) {
@@ -399,57 +343,11 @@ private fun OpenTvApp(isTelevision: Boolean) {
                     hasSources = sourcesUi.sources.isNotEmpty(),
                     isSyncing = sourcesUi.syncing,
                     onPlayChannel = { channel -> navController.navigate(Routes.player(channel.id)) },
-                    onOpenMovie = { movie ->
-                        navController.navigate(Routes.movieDetail(movie.id)) {
-                            launchSingleTop = true
-                        }
-                    },
-                    onOpenSeries = { series ->
-                        navController.navigate(Routes.seriesDetail(series.id)) {
-                            launchSingleTop = true
-                        }
-                    },
-                    onResume = { key, url, title ->
-                        navController.navigate(
-                            Routes.vodPlayer(key, url, title, "OpenTV/0.1 (Android)"),
-                        )
-                    },
-                    onPlayDownload = { key, url, title ->
-                        navController.navigate(
-                            Routes.vodPlayer(key, url, title, "OpenTV/0.1 (Android)"),
-                        )
-                    },
                     onAddSource = { navController.navigate(Routes.ADD_SOURCE) },
                     onRefresh = sourcesViewModel::refreshAll,
                     onOpenSearch = { navController.navigate(Routes.search()) },
                     onOpenSettings = { navController.navigate(Routes.SETTINGS_HUB) },
                     onOpenProfiles = { navController.navigate(Routes.PROFILES) },
-                    onPlayRecording = { rec ->
-                        // A NAS recording plays straight off its smb:// locator and a USB one off
-                        // its content:// document URI (Media3 reads both); an internal one through
-                        // a file:// uri. An internal recording that's still capturing plays through
-                        // the tail-following optvrec:// source, so it can be watched as it records
-                        // with no second connection to the provider. All go through the VOD player.
-                        val stillRecording = rec.status == app.opentv.data.model.RecordingStatus.RECORDING
-                        // Internal and NAS in-progress recordings are both tail-followable via the
-                        // growing source; USB (content://) isn't.
-                        val growable = !app.opentv.recording.RecordingStorage.isContent(rec.filePath) &&
-                            !app.opentv.recording.RecordingStorage.isUsbPlaceholder(rec.filePath)
-                        val url = when {
-                            stillRecording && growable -> "optvrec://${rec.id}"
-                            app.opentv.recording.SmbClient.isSmb(rec.filePath) -> rec.filePath
-                            app.opentv.recording.RecordingStorage.isContent(rec.filePath) -> rec.filePath
-                            else -> android.net.Uri.fromFile(java.io.File(rec.filePath)).toString()
-                        }
-                        navController.navigate(
-                            Routes.vodPlayer(
-                                key = "rec:${rec.id}",
-                                url = url,
-                                title = rec.title,
-                                ua = rec.userAgent,
-                            ),
-                        )
-                    },
                     onPlayCatchup = { key, url, title, ua ->
                         // Catch-up is a seekable archive stream — plays through the VOD player.
                         navController.navigate(Routes.vodPlayer(key, url, title, ua.orEmpty()))
@@ -472,17 +370,6 @@ private fun OpenTvApp(isTelevision: Boolean) {
                 SearchScreen(
                     initialQuery = initialQuery,
                     onPlayChannel = { channel -> navController.navigate(Routes.player(channel.id)) },
-                    onPlayMovie = { movie ->
-                        navController.navigate(
-                            Routes.vodPlayer(
-                                key = "movie:${movie.id}",
-                                url = movie.streamUrl,
-                                title = movie.displayTitle,
-                                ua = "OpenTV/0.1 (Android)",
-                            ),
-                        )
-                    },
-                    onOpenSeries = { series -> navController.navigate(Routes.seriesDetail(series.id)) },
                     onBack = { navController.popBackStack() },
                 )
             }
@@ -490,7 +377,6 @@ private fun OpenTvApp(isTelevision: Boolean) {
             composable(Routes.SETTINGS_HUB) {
                 SettingsHubScreen(
                     onOpenProviders = { navController.navigate(Routes.PROVIDERS) },
-                    onOpenAddons = { navController.navigate(Routes.ADDONS) },
                     onOpenGuide = { navController.navigate(Routes.EPG_SETTINGS) },
                     onOpenChannels = { navController.navigate(Routes.CHANNELS) },
                     onOpenCategories = { navController.navigate(Routes.CATEGORIES) },
@@ -498,7 +384,6 @@ private fun OpenTvApp(isTelevision: Boolean) {
                     onOpenDisplay = { navController.navigate(Routes.APP_SETTINGS) },
                     onOpenParental = { navController.navigate(Routes.PARENTAL) },
                     onOpenSync = { navController.navigate(Routes.SYNC) },
-                    onOpenRecordings = { navController.navigate(Routes.REC_SETTINGS) },
                     onOpenDiagnostics = { navController.navigate(Routes.DIAGNOSTICS) },
                     onOpenAbout = { navController.navigate(Routes.ABOUT) },
                     onBack = { navController.popBackStack() },
@@ -507,10 +392,6 @@ private fun OpenTvApp(isTelevision: Boolean) {
 
             composable(Routes.SYNC) {
                 SyncScreen(onBack = { navController.popBackStack() })
-            }
-
-            composable(Routes.REC_SETTINGS) {
-                RecordingSettingsScreen(onBack = { navController.popBackStack() })
             }
 
             composable(Routes.CHANNELS) {
@@ -536,10 +417,6 @@ private fun OpenTvApp(isTelevision: Boolean) {
                     onEditSource = { src -> navController.navigate(Routes.editSource(src.id)) },
                     onBack = { navController.popBackStack() },
                 )
-            }
-
-            composable(Routes.ADDONS) {
-                StremioAddonsScreen(onBack = { navController.popBackStack() })
             }
 
             composable(Routes.DIAGNOSTICS) {
@@ -575,63 +452,6 @@ private fun OpenTvApp(isTelevision: Boolean) {
                 )
             }
 
-            composable(Routes.SERIES_DETAIL) { entry ->
-                val seriesId = entry.arguments?.getString("seriesId")?.toLongOrNull() ?: return@composable
-                SeriesDetailScreen(
-                    seriesId = seriesId,
-                    viewModel = vodViewModel,
-                    onPlayEpisode = { key, url, title ->
-                        navController.navigate(
-                            Routes.vodPlayer(key, url, title, "OpenTV/0.1 (Android)"),
-                        )
-                    },
-                    onStorageSettings = { navController.navigate(Routes.REC_SETTINGS) },
-                    onOpenSeries = { series -> navController.navigate(Routes.seriesDetail(series.id)) },
-                    onOpenPerson = { name -> navController.navigate(Routes.person(name)) },
-                    onBack = { navController.popBackStack() },
-                )
-            }
-
-            composable(Routes.MOVIE_DETAIL) { entry ->
-                val movieId = entry.arguments?.getString("movieId")?.toLongOrNull() ?: return@composable
-                MovieDetailScreen(
-                    movieId = movieId,
-                    viewModel = vodViewModel,
-                    onPlay = { movie ->
-                        navController.navigate(
-                            Routes.vodPlayer(
-                                key = "movie:${movie.id}",
-                                url = movie.streamUrl,
-                                title = movie.displayTitle,
-                                ua = "OpenTV/0.1 (Android)",
-                            ),
-                        )
-                    },
-                    onPlayUrl = { key, url, title ->
-                        navController.navigate(
-                            Routes.vodPlayer(key = key, url = url, title = title, ua = "OpenTV/0.1 (Android)"),
-                        )
-                    },
-                    onDownload = { movie, copy -> vodViewModel.downloadMovie(movie, copy) },
-                    onStorageSettings = { navController.navigate(Routes.REC_SETTINGS) },
-                    onOpenMovie = { movie -> navController.navigate(Routes.movieDetail(movie.id)) },
-                    onOpenPerson = { name -> navController.navigate(Routes.person(name)) },
-                    onBack = { navController.popBackStack() },
-                )
-            }
-
-            composable(Routes.PERSON) { entry ->
-                val name = entry.arguments?.getString("name")
-                    ?.let { java.net.URLDecoder.decode(it, "UTF-8") }.orEmpty()
-                PersonScreen(
-                    name = name,
-                    viewModel = vodViewModel,
-                    onOpenMovie = { movie -> navController.navigate(Routes.movieDetail(movie.id)) },
-                    onOpenSeries = { series -> navController.navigate(Routes.seriesDetail(series.id)) },
-                    onBack = { navController.popBackStack() },
-                )
-            }
-
             composable(Routes.VOD_PLAYER) { entry ->
                 fun arg(name: String) = entry.arguments?.getString(name)
                     ?.let { java.net.URLDecoder.decode(it, "UTF-8") }.orEmpty()
@@ -656,66 +476,6 @@ private fun OpenTvApp(isTelevision: Boolean) {
         // Sits above the whole nav graph so a found update can prompt from any screen. The Play
         // build is updated by Play itself, so it never looks for one.
         if (!BuildConfig.PLAY_STORE) UpdateGate()
-
-        // "About to switch to a recording" banner — shows 30s before an auto-switch fires.
-        RecordingSwitchBanner()
-    }
-}
-
-/**
- * A slim banner shown 30 seconds before a scheduled recording takes over the screen (single-
- * connection auto-switch). It gives the viewer a heads-up and a way out: "Keep watching" suppresses
- * the switch for that booking. It clears itself once the switch would have happened.
- */
-@Composable
-private fun RecordingSwitchBanner() {
-    val imminent by app.opentv.core.RecordingSignals.imminent.collectAsState()
-    val current = imminent ?: return
-
-    // Auto-clear a little after the switch instant, in case the switch itself never lands.
-    LaunchedEffect(current.recordingId) {
-        val wait = (current.startAtMillis + 5_000L) - System.currentTimeMillis()
-        kotlinx.coroutines.delay(wait.coerceIn(5_000L, 60_000L))
-        if (app.opentv.core.RecordingSignals.imminent.value?.recordingId == current.recordingId) {
-            app.opentv.core.RecordingSignals.clearImminent()
-        }
-    }
-
-    Box(Modifier.fillMaxSize().padding(20.dp), contentAlignment = Alignment.TopCenter) {
-        Row(
-            Modifier
-                .clip(RoundedCornerShape(14.dp))
-                .background(MaterialTheme.colorScheme.primaryContainer)
-                .padding(horizontal = 18.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                Icons.Filled.FiberManualRecord,
-                contentDescription = null,
-                tint = Color(0xFFE53935),
-                modifier = Modifier.size(18.dp),
-            )
-            Spacer(Modifier.width(10.dp))
-            Text(
-                stringResource(R.string.rec_switch_banner, current.title, current.channelName),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-            Spacer(Modifier.width(14.dp))
-            var focused by remember { mutableStateOf(false) }
-            Text(
-                stringResource(R.string.rec_switch_keep_watching),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (focused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (focused) MaterialTheme.colorScheme.primary else Color.Transparent)
-                    .onFocusChanged { focused = it.isFocused }
-                    .focusable()
-                    .clickable { app.opentv.core.RecordingSignals.suppress(current.recordingId) }
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-            )
-        }
     }
 }
 

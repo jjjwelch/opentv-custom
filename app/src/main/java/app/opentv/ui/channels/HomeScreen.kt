@@ -125,6 +125,7 @@ fun HomeScreen(
     isSyncing: Boolean,
     onPlayChannel: (Channel) -> Unit,
     onAddSource: () -> Unit,
+    onOpenSettings: () -> Unit,
     onRefresh: () -> Unit,
     onPlayCatchup: (mediaKey: String, url: String, title: String, ua: String) -> Unit = { _, _, _, _ -> },
     viewModel: ChannelsViewModel = viewModel(),
@@ -686,12 +687,8 @@ fun HomeScreen(
                     nowMillis = nowMillis,
                     onWatch = { highlightedRow?.let { goFullscreen(it.primary) } },
                     onRefresh = onRefresh,
-                    onAddSource = onAddSource,
+                    onOpenSettings = onOpenSettings,
                     previewPlayer = if (previewVisible && screenResumed) previewController.player else null,
-                    isRecording = highlightedRow?.primary?.id?.let { id ->
-                        activeRecordings.any { it.channelId == id }
-                    } == true,
-                    onRecord = { recordSelected() },
                     dayLabel = dayLabel,
                     canGoPrevDay = guideDayOffset > 0,
                     onPrevDay = { viewModel.nudgeGuideDay(-1) },

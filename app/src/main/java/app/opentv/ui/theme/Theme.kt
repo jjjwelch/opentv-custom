@@ -115,6 +115,54 @@ private val RoseLightScheme = LightScheme.copy(
     secondary = Color(0xFF72545A),
 )
 
+/**
+ * The bright accents: the three primary colours (red, yellow, blue) and the three secondaries
+ * (orange, green, purple). Blue is the default scheme above; the other five are built here from
+ * one accent each, a brighter tone for dark mode and a deeper one so it stays readable on white.
+ */
+private data class Accented(val dark: androidx.compose.material3.ColorScheme, val light: androidx.compose.material3.ColorScheme)
+
+private fun accented(
+    darkPrimary: Color, darkOnPrimary: Color, darkContainer: Color, darkOnContainer: Color,
+    lightPrimary: Color, lightContainer: Color, lightOnContainer: Color,
+) = Accented(
+    dark = DarkScheme.copy(
+        primary = darkPrimary,
+        onPrimary = darkOnPrimary,
+        primaryContainer = darkContainer,
+        onPrimaryContainer = darkOnContainer,
+        secondary = androidx.compose.ui.graphics.lerp(darkPrimary, Color(0xFF9AA3C0), 0.45f),
+    ),
+    light = LightScheme.copy(
+        primary = lightPrimary,
+        onPrimary = Color.White,
+        primaryContainer = lightContainer,
+        onPrimaryContainer = lightOnContainer,
+        secondary = androidx.compose.ui.graphics.lerp(lightPrimary, Color(0xFF4A4F60), 0.45f),
+    ),
+)
+
+private val Red = accented(
+    Color(0xFFF2777A), Color(0xFF3B0A0C), Color(0xFF8C1D22), Color(0xFFFFDAD8),
+    Color(0xFFB3261E), Color(0xFFFFDAD6), Color(0xFF410E0B),
+)
+private val Yellow = accented(
+    Color(0xFFF5D547), Color(0xFF3A3000), Color(0xFF6B5A00), Color(0xFFFFF2B3),
+    Color(0xFF7A6500), Color(0xFFFFF0A8), Color(0xFF241C00),
+)
+private val Green = accented(
+    Color(0xFF6FD98A), Color(0xFF00391A), Color(0xFF1E6B3A), Color(0xFFB9F5C8),
+    Color(0xFF1B7A3A), Color(0xFFB9F5C8), Color(0xFF00210D),
+)
+private val Orange = accented(
+    Color(0xFFFFA45C), Color(0xFF3F1C00), Color(0xFF8A4A10), Color(0xFFFFDCC2),
+    Color(0xFFA54F00), Color(0xFFFFDCC2), Color(0xFF341100),
+)
+private val Purple = accented(
+    Color(0xFFC7A2FF), Color(0xFF2E0B5C), Color(0xFF5B3A99), Color(0xFFEBDCFF),
+    Color(0xFF6A3FB5), Color(0xFFEBDCFF), Color(0xFF22005D),
+)
+
 /** Scaled up from the Material defaults: ten-foot viewing needs bigger text than a phone. */
 private val OpenTvTypography = Typography(
     displaySmall = TextStyle(fontSize = 34.sp, fontWeight = FontWeight.SemiBold),
@@ -156,6 +204,11 @@ fun OpenTvTheme(
             AppSettings.ColorTheme.FOREST -> if (darkTheme) ForestDarkScheme else ForestLightScheme
             AppSettings.ColorTheme.AMBER -> if (darkTheme) AmberDarkScheme else AmberLightScheme
             AppSettings.ColorTheme.ROSE -> if (darkTheme) RoseDarkScheme else RoseLightScheme
+            AppSettings.ColorTheme.RED -> if (darkTheme) Red.dark else Red.light
+            AppSettings.ColorTheme.YELLOW -> if (darkTheme) Yellow.dark else Yellow.light
+            AppSettings.ColorTheme.GREEN -> if (darkTheme) Green.dark else Green.light
+            AppSettings.ColorTheme.ORANGE -> if (darkTheme) Orange.dark else Orange.light
+            AppSettings.ColorTheme.PURPLE -> if (darkTheme) Purple.dark else Purple.light
         },
         typography = OpenTvTypography,
     ) {
