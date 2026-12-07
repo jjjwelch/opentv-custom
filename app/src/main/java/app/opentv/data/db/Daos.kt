@@ -89,18 +89,21 @@ interface SourceDao {
 
 @Dao
 interface ChannelDao {
+    // Guide order: a playlist's channel numbers (tvg-chno) come first, lowest number at the top,
+    // so renumbering a playlist re-sorts the guide on the next refresh. Channels without a number
+    // follow in playlist / manual order (sortIndex), exactly as before.
     @Query(
         """
         SELECT * FROM channels
         WHERE hidden = 0 AND $LIVE_ON
           AND (:sourceId IS NULL OR sourceId = :sourceId)
           AND (:categoryId IS NULL OR categoryId = :categoryId)
-        ORDER BY sortIndex, displayName
+        ORDER BY (number IS NULL), number, sortIndex, displayName
         """
     )
     fun observe(sourceId: Long?, categoryId: String?): Flow<List<Channel>>
 
-    @Query("SELECT * FROM channels WHERE favourite = 1 AND hidden = 0 AND $LIVE_ON ORDER BY sortIndex, displayName")
+    @Query("SELECT * FROM channels WHERE favourite = 1 AND hidden = 0 AND $LIVE_ON ORDER BY (number IS NULL), number, sortIndex, displayName")
     fun observeFavourites(): Flow<List<Channel>>
 
     /**
@@ -113,7 +116,7 @@ interface ChannelDao {
         """
         SELECT * FROM channels
         WHERE hidden = 0 AND categoryId IN (:categoryIds) AND $LIVE_ON
-        ORDER BY sortIndex, displayName
+        ORDER BY (number IS NULL), number, sortIndex, displayName
         """
     )
     fun observeInCategories(categoryIds: List<String>): Flow<List<Channel>>

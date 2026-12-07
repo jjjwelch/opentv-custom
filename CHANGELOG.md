@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.4-1
+
+Custom build (jjjwelch/opentv-custom).
+
+- The guide now lists channels by their playlist channel number (`tvg-chno`), lowest first. Renumbering a playlist re-sorts the guide on the next refresh, instead of keeping each channel's old position. Channels without a number follow in playlist order, as before.
+- About, update checks and source links point at this repository.
+
 ## 0.14.4
 
 - **The player is properly full screen on phones.** The status bar and the navigation line now
