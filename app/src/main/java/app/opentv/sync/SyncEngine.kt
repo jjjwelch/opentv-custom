@@ -8,9 +8,6 @@ package app.opentv.sync
 import app.opentv.core.ServiceLocator
 import app.opentv.data.model.PlaybackPosition
 import app.opentv.data.model.Profile
-import app.opentv.data.model.Recording
-import app.opentv.data.model.RecordingStatus
-import app.opentv.recording.SmbClient
 import kotlinx.serialization.json.Json
 
 /**
@@ -68,27 +65,6 @@ class SyncEngine(private val graph: ServiceLocator.Graph) {
                 updatedAtMillis = pos.updatedAtMillis,
             )
         }
-        // Only finished recordings that live on the shared NAS travel — a device-local (file://)
-        // capture can't be opened from another box, so sharing its metadata would just create a
-        // library row that fails to play everywhere but here.
-        val recordings = graph.recordingRepository.all()
-            .filter { it.status == RecordingStatus.COMPLETED && SmbClient.isSmb(it.filePath) }
-            .map { r ->
-                SyncRecording(
-                    channelName = r.channelName,
-                    logoUrl = r.logoUrl,
-                    title = r.title,
-                    description = r.description,
-                    filePath = r.filePath,
-                    streamUrl = SyncKeys.key(r.streamUrl),
-                    userAgent = r.userAgent,
-                    scheduledStartMillis = r.scheduledStartMillis,
-                    scheduledEndMillis = r.scheduledEndMillis,
-                    startedAtMillis = r.startedAtMillis,
-                    endedAtMillis = r.endedAtMillis,
-                    sizeBytes = r.sizeBytes,
-                )
-            }
         return SyncBundle(
             generatedAtMillis = System.currentTimeMillis(),
             profiles = profiles.map { it.name },
@@ -106,7 +82,6 @@ class SyncEngine(private val graph: ServiceLocator.Graph) {
             movieCategoryOrder = graph.settings.movieCategoryOrder.value,
             userHiddenSeriesCategories = graph.settings.userHiddenSeriesCategories.value.toList(),
             seriesCategoryOrder = graph.settings.seriesCategoryOrder.value,
-            recordings = recordings,
         )
     }
 
@@ -190,39 +165,8 @@ class SyncEngine(private val graph: ServiceLocator.Graph) {
             graph.settings.setSeriesCategoryOrder(merged)
         }
 
-        // NAS recordings — insert any smb:// recording we don't already have, keyed by its locator.
-        // Never touch an existing row; a peer's copy and ours are the same file on the same NAS.
-        var recordings = 0
-        for (rec in bundle.recordings) {
-            if (!SmbClient.isSmb(rec.filePath)) continue
-            if (graph.recordingRepository.byFilePath(rec.filePath) != null) continue
-            // Playback comes from filePath; the stream URL only names the original line, so an
-            // unresolvable key is fine to store empty rather than refusing the whole recording.
-            val recordingStreamUrl = resolveUrl(rec.streamUrl, urlIndex, bundle.version).orEmpty()
-            val inserted = runCatching {
-                graph.recordingRepository.insert(
-                    Recording(
-                        // Ids from the source device mean nothing here; the row is self-contained.
-                        channelId = 0,
-                        sourceId = 0,
-                        channelName = rec.channelName,
-                        logoUrl = rec.logoUrl,
-                        title = rec.title,
-                        description = rec.description,
-                        filePath = rec.filePath,
-                        streamUrl = recordingStreamUrl,
-                        userAgent = rec.userAgent,
-                        scheduledStartMillis = rec.scheduledStartMillis,
-                        scheduledEndMillis = rec.scheduledEndMillis,
-                        startedAtMillis = rec.startedAtMillis,
-                        endedAtMillis = rec.endedAtMillis,
-                        status = RecordingStatus.COMPLETED,
-                        sizeBytes = rec.sizeBytes,
-                    ),
-                )
-            }.isSuccess
-            if (inserted) recordings++
-        }
+        // Recordings are not part of this build; a peer's list is ignored.
+        val recordings = 0
 
         // Watch positions — two-way, newest wins.
         var positions = 0

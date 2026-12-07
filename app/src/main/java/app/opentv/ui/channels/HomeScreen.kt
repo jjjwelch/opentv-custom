@@ -97,8 +97,6 @@ import app.opentv.player.PlaybackQueue
 import app.opentv.player.PlayerController
 import app.opentv.player.LivePlaybackSession
 import app.opentv.ui.ChannelsViewModel
-import app.opentv.ui.RecordingBackgroundDialog
-import app.opentv.ui.RecordingBackgroundPrompt
 import coil.compose.AsyncImage
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -170,12 +168,11 @@ fun HomeScreen(
     val previewSound by settings.guidePreviewSound.collectAsState()
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
 
-    // Recording from the guide: what's capturing now, and a scope to kick a capture off.
-    val activeRecordings by graph.recordingRepository.observeActive().collectAsState(initial = emptyList())
+    // A scope for the menus' one-off jobs (external player, reminders, catch-up links).
     val recordScope = rememberCoroutineScope()
-    // The programme the user pressed OK on in the grid — drives the per-programme record menu.
+    // The programme the user pressed OK on in the grid — drives the per-programme menu.
     var recordTarget by remember { mutableStateOf<Pair<ChannelsViewModel.Row, Programme>?>(null) }
-    // The channel whose OK menu (Watch / Record / Schedule) is open.
+    // The channel whose OK menu (Watch / Favourite / Later) is open.
     var channelMenu by remember { mutableStateOf<ChannelsViewModel.Row?>(null) }
     // A held Select opens the dialog before release. While true, the dialog consumes that same
     // press's repeats and key-up so its initially focused Watch action cannot activate itself.
@@ -200,16 +197,6 @@ fun HomeScreen(
         channelMenuReleaseJob?.cancel()
         channelMenuReleaseJob = null
         guardChannelMenuSelectUntilRelease = false
-    }
-
-    // First time the user records or schedules while OpenTV isn't exempt from battery optimisation,
-    // offer the exemption so the capture survives standby. Once per session; never blocks recording.
-    var showBackgroundPrompt by remember { mutableStateOf(false) }
-    fun promptBackgroundIfNeeded() {
-        if (RecordingBackgroundPrompt.shouldShow(context)) {
-            RecordingBackgroundPrompt.markShown()
-            showBackgroundPrompt = true
-        }
     }
 
     // ---- Category rail collapse (Change 2) ---------------------------------------------------
@@ -329,10 +316,6 @@ fun HomeScreen(
         }
     }
 
-    // Watching a live channel while a recording runs opens a second stream on the same line — which
-    // cuts the recording and can get a single-connection account banned. So every jump to full-screen
-    // live is funnelled through [requestLive]: with a recording active it asks first.
-    var pendingLiveChannel by remember { mutableStateOf<Channel?>(null) }
     val externalDefault by settings.externalPlayerDefault.collectAsState()
     // inApp = true forces OpenTV's own player even when the "external player" setting is on (the
     // menu's "Watch in OpenTV"). Otherwise the setting decides.
@@ -348,11 +331,7 @@ fun HomeScreen(
         liveSession.prepareHandoff(LivePlaybackSession.Surface.PLAYER)
         onPlayChannel(channel)
     }
-    var pendingInApp by remember { mutableStateOf(false) }
-    fun requestLive(channel: Channel, inApp: Boolean = false) {
-        pendingInApp = inApp
-        if (activeRecordings.isNotEmpty()) pendingLiveChannel = channel else startLive(channel, inApp)
-    }
+    fun requestLive(channel: Channel, inApp: Boolean = false) = startLive(channel, inApp)
 
     val lifecycleOwner = LocalLifecycleOwner.current
     var screenResumed by remember { mutableStateOf(true) }
@@ -405,25 +384,21 @@ fun HomeScreen(
     // By default the preview returns to the channel that was playing full-screen and stays there
     // while focus moves through the guide. The alternate setting follows the highlighted channel;
     // only that mode is debounced so holding a direction doesn't re-tune every step.
-    // While a recording is running the preview is silenced entirely: on a single-connection line a
-    // muted preview is still a second stream, which fights the recording and risks a provider ban.
-    val recordingActive = activeRecordings.isNotEmpty()
     val highlightedChannel = highlightedRow?.primary
     val previewChannelId = GuidePreviewPolicy.channelId(
         mode = previewMode,
         currentChannelId = currentChannelId,
         highlightedChannelId = highlightedChannel?.id,
     )
-    val previewVisible = previewEnabled && !recordingActive
+    val previewVisible = previewEnabled
     LaunchedEffect(
         previewChannelId,
         previewEnabled,
         screenResumed,
         resumeCount,
-        recordingActive,
     ) {
         if (!screenResumed) return@LaunchedEffect
-        if (!previewEnabled || recordingActive || previewChannelId == null) {
+        if (!previewEnabled || previewChannelId == null) {
             liveSession.stop()
             return@LaunchedEffect
         }
@@ -450,9 +425,7 @@ fun HomeScreen(
 
     val guideBackEnabled = currentChannelId > 0L &&
         channelMenu == null &&
-        recordTarget == null &&
-        pendingLiveChannel == null &&
-        !showBackgroundPrompt
+        recordTarget == null
     fun returnToCurrentChannel() {
         val visibleChannel = rows.asSequence()
             .flatMap { sequenceOf(it.primary) + it.variants.asSequence() }
@@ -660,21 +633,6 @@ fun HomeScreen(
                 // Hand the player the list you're browsing so it can zap channel up/down.
                 fun goFullscreen(channel: Channel) = requestLive(channel)
 
-                // Record the highlighted channel's now-programme (bounded to its end), or stop it
-                // if it's already recording. Powers the preview pane's quick record dot.
-                fun recordSelected() {
-                    val row = highlightedRow ?: return
-                    val active = activeRecordings.firstOrNull { it.channelId == row.primary.id }
-                    if (active != null) {
-                        graph.recordingEngine.stop(active.id)
-                        Toast.makeText(context, context.getString(R.string.rec_recording_stopped), Toast.LENGTH_SHORT).show()
-                    } else {
-                        recordScope.launch { graph.recordingEngine.startChannel(row.primary, row.now) }
-                        Toast.makeText(context, context.getString(R.string.rec_recording_started_see_tab, row.primary.shownName), Toast.LENGTH_LONG).show()
-                        promptBackgroundIfNeeded()
-                    }
-                }
-
                 val dayLabel = when (guideDayOffset) {
                     0 -> stringResource(R.string.guide_today)
                     1 -> stringResource(R.string.guide_tomorrow)
@@ -771,23 +729,6 @@ fun HomeScreen(
     // The record menu for a programme picked in the grid.
     recordTarget?.let { (targetRow, programme) ->
         val channel = targetRow.primary
-        // Which quality actually gets recorded. Defaults to the best variant, but the user can pick
-        // (Sky Q's "record HD or SD"). Each variant channel carries its own stream URL, so the pick
-        // flows straight through to the capture. Only surfaced when the channel has more than one.
-        var chosenVariant by remember(targetRow.primary.id) { mutableStateOf(targetRow.primary) }
-        // Which provider records it, when this channel exists on more than one. Recording from a
-        // second provider's account is what lets you keep watching on the first — the only real way
-        // around a single-connection provider (something even TiviMate can't do).
-        var sourceOptions by remember(channel.id) { mutableStateOf<List<Channel>>(emptyList()) }
-        LaunchedEffect(channel.id) { sourceOptions = graph.catalogRepository.recordSourceOptions(channel) }
-        val multiSource = sourceOptions.size > 1
-        LaunchedEffect(sourceOptions) {
-            if (sourceOptions.size > 1) {
-                chosenVariant = sourceOptions.firstOrNull { it.sourceId == channel.sourceId } ?: sourceOptions.first()
-            }
-        }
-        val liveNow = nowMillis in programme.startUtcMillis until programme.endUtcMillis
-        val recordingThis = activeRecordings.firstOrNull { it.channelId == channel.id }
         Dialog(onDismissRequest = { recordTarget = null }) {
             Column(
                 Modifier
@@ -812,57 +753,8 @@ fun HomeScreen(
                 )
                 Spacer(Modifier.height(16.dp))
 
-                if (multiSource) {
-                    // Record from which provider — keeps the other account free to watch on.
-                    Text(
-                        stringResource(R.string.rec_record_from),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        sourceOptions.forEach { opt ->
-                            QualityChip(
-                                label = sources.firstOrNull { it.id == opt.sourceId }?.name
-                                    ?: stringResource(R.string.rec_source_unknown),
-                                selected = opt.id == chosenVariant.id,
-                                onClick = { chosenVariant = opt },
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(16.dp))
-                } else if (targetRow.variants.size > 1) {
-                    Text(
-                        stringResource(R.string.rec_quality_label),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        targetRow.variants.forEach { variant ->
-                            QualityChip(
-                                label = variant.qualityLabel.ifBlank { stringResource(R.string.rec_quality_sd) },
-                                selected = variant.id == chosenVariant.id,
-                                onClick = { chosenVariant = variant },
-                            )
-                        }
-                    }
-                    Spacer(Modifier.height(16.dp))
-                }
-
                 val isPast = programme.endUtcMillis <= nowMillis
                 when {
-                    liveNow && recordingThis != null -> RecordActionRow(stringResource(R.string.rec_stop_recording), primary = true) {
-                        graph.recordingEngine.stop(recordingThis.id)
-                        Toast.makeText(context, context.getString(R.string.rec_recording_stopped), Toast.LENGTH_SHORT).show()
-                        recordTarget = null
-                    }
-                    liveNow -> RecordActionRow(stringResource(R.string.rec_record_now), primary = true) {
-                        recordScope.launch { graph.recordingEngine.startChannel(chosenVariant, programme) }
-                        Toast.makeText(context, context.getString(R.string.rec_recording_channel, channel.shownName), Toast.LENGTH_LONG).show()
-                        promptBackgroundIfNeeded()
-                        recordTarget = null
-                    }
                     // A finished programme on a catch-up channel plays back from the archive.
                     isPast && channel.tvArchive -> RecordActionRow(stringResource(R.string.guide_watch_from_start), primary = true) {
                         recordScope.launch {
@@ -883,12 +775,6 @@ fun HomeScreen(
                                 )
                             }
                         }
-                        recordTarget = null
-                    }
-                    !isPast -> RecordActionRow(stringResource(R.string.rec_schedule_recording), primary = true) {
-                        recordScope.launch { graph.recordingEngine.scheduleProgramme(chosenVariant, programme) }
-                        Toast.makeText(context, context.getString(R.string.rec_scheduled_title, programme.title), Toast.LENGTH_LONG).show()
-                        promptBackgroundIfNeeded()
                         recordTarget = null
                     }
                 }
@@ -926,14 +812,6 @@ fun HomeScreen(
                         }
                     }
                 }
-                RecordActionRow(stringResource(R.string.rec_record_series)) {
-                    recordScope.launch {
-                        graph.recordingEngine.recordSeries(channel, programme, targetRow.programmes)
-                    }
-                    Toast.makeText(context, context.getString(R.string.rec_series_recording_set, programme.title), Toast.LENGTH_LONG).show()
-                    promptBackgroundIfNeeded()
-                    recordTarget = null
-                }
                 RecordActionRow(stringResource(R.string.guide_watch_channel)) {
                     recordTarget = null
                     requestLive(channel)
@@ -943,47 +821,12 @@ fun HomeScreen(
         }
     }
 
-    // Single-connection guard: confirm before opening a live stream that would fight a recording.
-    pendingLiveChannel?.let { liveChannel ->
-        val recTitle = activeRecordings.firstOrNull()?.title.orEmpty()
-        Dialog(onDismissRequest = { pendingLiveChannel = null }) {
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 480.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .padding(20.dp),
-            ) {
-                Text(
-                    stringResource(R.string.rec_live_warn_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    stringResource(R.string.rec_live_warn_body, recTitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(16.dp))
-                RecordActionRow(stringResource(R.string.rec_live_warn_watch)) {
-                    pendingLiveChannel = null
-                    activeRecordings.forEach { graph.recordingEngine.stop(it.id) }
-                    startLive(liveChannel, pendingInApp)
-                }
-                RecordActionRow(stringResource(R.string.rec_live_warn_keep)) { pendingLiveChannel = null }
-            }
-        }
-    }
-
-    // The channel menu — opened by pressing OK on a channel. Watch, record what's on now, schedule
-    // a later programme, or record the whole series. A plain vertical list, so it's reliable on any
-    // remote — no fiddly timeline navigation needed.
+    // The channel menu — opened by pressing OK on a channel. Watch, favourite, open elsewhere or
+    // pick a later programme. A plain vertical list, so it's reliable on any remote — no fiddly
+    // timeline navigation needed.
     channelMenu?.let { menuRow ->
         val channel = menuRow.primary
         val nowProg = menuRow.now
-        val recordingThis = activeRecordings.firstOrNull { it.channelId == channel.id }
         val upcoming = menuRow.programmes.filter { it.startUtcMillis > nowMillis }.take(8)
         val heldPressFocusRequester = remember(menuRow.key) { FocusRequester() }
         Dialog(
@@ -1074,39 +917,6 @@ fun HomeScreen(
                         channelMenu = null
                         recordScope.launch { ExternalPlayer.play(context, channel, chooser = true) }
                     }
-                    if (recordingThis != null) {
-                        RecordActionRow(
-                            stringResource(R.string.rec_stop_recording),
-                            blockActivation = guardChannelMenuSelectUntilRelease,
-                        ) {
-                            graph.recordingEngine.stop(recordingThis.id)
-                            Toast.makeText(context, context.getString(R.string.rec_recording_stopped), Toast.LENGTH_SHORT).show()
-                            channelMenu = null
-                        }
-                    } else {
-                        RecordActionRow(
-                            stringResource(R.string.guide_record_now_playing),
-                            blockActivation = guardChannelMenuSelectUntilRelease,
-                        ) {
-                            recordScope.launch { graph.recordingEngine.startChannel(channel, nowProg) }
-                            Toast.makeText(context, context.getString(R.string.rec_recording_started_see_tab, channel.shownName), Toast.LENGTH_LONG).show()
-                            promptBackgroundIfNeeded()
-                            channelMenu = null
-                        }
-                    }
-                    if (nowProg != null) {
-                        RecordActionRow(
-                            stringResource(R.string.rec_record_series_named, nowProg.title),
-                            blockActivation = guardChannelMenuSelectUntilRelease,
-                        ) {
-                            recordScope.launch {
-                                graph.recordingEngine.recordSeries(channel, nowProg, menuRow.programmes)
-                            }
-                            Toast.makeText(context, context.getString(R.string.rec_series_recording_set, nowProg.title), Toast.LENGTH_LONG).show()
-                            promptBackgroundIfNeeded()
-                            channelMenu = null
-                        }
-                    }
                     if (upcoming.isNotEmpty()) {
                         Spacer(Modifier.height(10.dp))
                         Text(
@@ -1120,8 +930,7 @@ fun HomeScreen(
                                 "${formatTime(programme.startUtcMillis)}   ${programme.title}",
                                 blockActivation = guardChannelMenuSelectUntilRelease,
                             ) {
-                                // Open the programme dialog so the choice is record, remind or auto-switch —
-                                // not a surprise one-tap recording.
+                                // Open the programme dialog: remind, auto-switch or watch.
                                 channelMenu = null
                                 recordTarget = menuRow to programme
                             }
@@ -1136,15 +945,6 @@ fun HomeScreen(
         }
     }
 
-    if (showBackgroundPrompt) {
-        RecordingBackgroundDialog(
-            onAllow = {
-                showBackgroundPrompt = false
-                context.requestIgnoreBatteryOptimizations()
-            },
-            onDismiss = { showBackgroundPrompt = false },
-        )
-    }
 }
 
 private fun Key.isChannelMenuSelectKey(): Boolean =

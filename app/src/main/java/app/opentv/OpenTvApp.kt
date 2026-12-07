@@ -66,17 +66,10 @@ class OpenTvApp : Application(), ImageLoaderFactory {
         // the stored channels and re-run the guide matcher — locally, no re-download. This
         // is why a name-cleanup fix shows up on the next launch rather than the next 6-hour
         // sync, and it costs nothing when the version has not changed.
-        // Cold-start reconciliation: a recording still marked "in progress" that no capture owns is
-        // an orphan from a killed capture, and while it stays that way the guide keeps its preview
-        // off and asks to "stop recording" before every live channel. Close it here, on every
-        // process start — NOT when the Recordings screen opens. A capture that a due alarm starts
-        // in this same process is claimed by the service first, so it is never mistaken for one.
-        appScope.launch { runCatching { graph.recordingEngine.reconcileOrphans() } }
-
-        // Re-arm scheduled recordings on every launch, for the same reason as the reminders below:
-        // a force-stop or app update drops their exact alarms and only a reboot is covered by the
-        // boot receiver. Re-setting the same alarm is idempotent, so this quietly keeps bookings alive.
-        appScope.launch { runCatching { graph.recordingEngine.rearmScheduled() } }
+        // Make sure the app's own folder (Android/data/app.opentv/files) exists from the first
+        // launch, so a playlist can be copied into it over ADB and loaded as a file:// address.
+        // Android only creates it — with the app as owner — when the app first asks for it.
+        runCatching { getExternalFilesDir(null) }
 
         // Re-arm programme reminders on every launch. Alarms are lost on a force-stop or app
         // update (not just a reboot, which the boot receiver already covers), and re-setting an
@@ -91,13 +84,6 @@ class OpenTvApp : Application(), ImageLoaderFactory {
             }
         }
 
-        // Free, server-less "cloud" sync through the user's own NAS, if they've opted in. Writes
-        // this device's bundle to the shared folder and merges in every other device's — favourites,
-        // watch history and NAS recordings. Fire-and-forget and fully guarded: a blank or unreachable
-        // NAS returns a result rather than throwing, so a bad launch never costs the user anything.
-        if (graph.settings.nasAutoSync.value) {
-            appScope.launch { runCatching { app.opentv.sync.NasSync(graph).sync() } }
-        }
 
         appScope.launch {
             val prefs = getSharedPreferences("opentv", MODE_PRIVATE)

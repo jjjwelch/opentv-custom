@@ -107,7 +107,8 @@ fun DiagnosticsScreen(onBack: () -> Unit, onOpenOptimise: () -> Unit = {}) {
     val probes by repo.recentProbes.collectAsState(initial = emptyList())
     val allSources by graph.sourceRepository.observeAll().collectAsState(initial = emptyList())
     val sources = allSources.filter { it.enabled }
-    val recording by graph.recordingRepository.observeActive().collectAsState(initial = emptyList())
+    // No recordings in this build, so nothing ever holds the line for one.
+    val recording = emptyList<Unit>()
     val autoSwitch by settings.autoSwitchOnBuffering.collectAsState()
     val statsOverlay by settings.statsOverlayEnabled.collectAsState()
 

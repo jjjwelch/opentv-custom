@@ -146,25 +146,6 @@ object ManagerPage {
               </div>
             </details>
 
-            <details class="rec" id="recCard">
-              <summary>Recording to NAS (SMB)</summary>
-              <div class="body">
-                <p class="hint">Point recordings at a network drive. Saved straight to your TV — the password stays on the TV.</p>
-                <label class="field"><span>Server (IP address)</span>
-                  <input id="recHost" placeholder="192.168.0.214" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-                <label class="field"><span>Share</span>
-                  <input id="recShare" placeholder="OpenTV" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-                <label class="field"><span>Folder (optional)</span>
-                  <input id="recFolder" placeholder="(leave blank)" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-                <label class="field"><span>Username</span>
-                  <input id="recUser" placeholder="record" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-                <label class="field"><span>Password</span>
-                  <input id="recPass" type="password" autocomplete="off"></label>
-                <button class="save" id="recSave">Save &amp; use NAS</button>
-                <button class="save" id="recTest" style="background:var(--surface2);border-color:var(--line);margin-left:8px;">Test connection</button>
-              </div>
-            </details>
-
             <section id="catView">
               <div id="srcBar" class="chips" hidden></div>
               <input id="catSearch" class="search" type="text" placeholder="Filter categories…"
@@ -460,51 +441,6 @@ object ManagerPage {
               .catch(function(){ setStatus(UNREACH, 'err'); });
           }
 
-          // ---- Recording / NAS settings ------------------------------------------------------
-          async function loadRecording(){
-            try {
-              var r = await getJson('/recording');
-              el('recHost').value = r.host || '';
-              el('recShare').value = r.share || '';
-              el('recFolder').value = r.folder || '';
-              el('recUser').value = r.user || '';
-              el('recPass').placeholder = r.hasPassword ? '•••• (unchanged)' : '';
-              if (r.target === 'SMB') el('recCard').open = true;
-            } catch (e) { /* leave the form blank if the TV can't be reached yet */ }
-          }
-          function smbBody(){
-            return {
-              host: el('recHost').value.trim(),
-              share: el('recShare').value.trim(),
-              folder: el('recFolder').value.trim(),
-              user: el('recUser').value.trim(),
-              password: el('recPass').value
-            };
-          }
-          function showTest(r){
-            if (r && r.ok) setStatus('Connected to the NAS — recordings will save there. ✓', 'ok');
-            else setStatus("Couldn't reach the NAS: " + ((r && r.error) || 'check the details') , 'err');
-          }
-          el('recSave').onclick = function(){
-            var body = smbBody();
-            if (!body.host || !body.share) { setStatus('Server and share are required.', 'err'); return; }
-            setStatus('Saving & testing…');
-            post('/recording', body)
-              .then(function(){
-                el('recPass').value = '';
-                el('recPass').placeholder = '•••• (unchanged)';
-                return post('/recording/test', {});   // test the settings we just stored
-              })
-              .then(showTest)
-              .catch(function(){ setStatus(UNREACH, 'err'); });
-          };
-          el('recTest').onclick = function(){
-            setStatus('Testing…');
-            post('/recording/test', smbBody())
-              .then(showTest)
-              .catch(function(){ setStatus(UNREACH, 'err'); });
-          };
-
           // ---- Add a provider ----------------------------------------------------------------
           function provType(){ return el('provKind').value; }
           function syncProvFields(){
@@ -552,7 +488,6 @@ object ManagerPage {
           };
 
           loadMeta();
-          loadRecording();
         </script>
         </body>
         </html>

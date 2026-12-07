@@ -123,8 +123,6 @@ import app.opentv.diagnostics.StreamSuggestion
 import app.opentv.player.PlaybackQueue
 import app.opentv.player.PlayerController
 import app.opentv.player.LivePlaybackSession
-import app.opentv.ui.RecordingBackgroundDialog
-import app.opentv.ui.RecordingBackgroundPrompt
 import coil.compose.AsyncImage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -173,8 +171,6 @@ fun PlayerScreen(
     val autoSwitch by settings.autoSwitchOnBuffering.collectAsState()
     val state by controller.state.collectAsState()
     val tracks by controller.tracks.collectAsState()
-    // What's recording right now, so the Record button can show as armed for this channel.
-    val activeRecordings by graph.recordingRepository.observeActive().collectAsState(initial = emptyList())
 
     // Hold the screen awake while the player is on screen. A view-level keepScreenOn flag isn't
     // reliable on every TV box, so we set the window flag on the Activity directly — that's what
@@ -235,9 +231,6 @@ fun PlayerScreen(
     var panel by remember { mutableStateOf(Panel.NONE) }
     var channelListVisible by remember { mutableStateOf(false) }
     var interaction by remember { mutableIntStateOf(0) }
-    // Offered once per session the first time the user records here while OpenTV isn't exempt from
-    // battery optimisation, so the capture survives the screen sleeping. Never blocks recording.
-    var showBackgroundPrompt by remember { mutableStateOf(false) }
 
     // Picture-in-picture. While the player is on it is "eligible" to shrink to a floating window
     // (pressing Home does it, handled in MainActivity); [inPip] drives hiding all the chrome.
@@ -447,21 +440,6 @@ fun PlayerScreen(
         // D-Pad navigation: Up is visual up in list (-1), Down is visual down (+1).
         val delta = if (up) -1 else 1
         zapBy(delta)
-    }
-
-    fun toggleRecord() {
-        val active = activeRecordings.firstOrNull { it.channelId == currentId }
-        if (active != null) {
-            graph.recordingEngine.stop(active.id)
-        } else {
-            val channel = variants.firstOrNull { it.id == currentId } ?: return
-            scope.launch { graph.recordingEngine.startChannel(channel) }
-            if (RecordingBackgroundPrompt.shouldShow(context)) {
-                RecordingBackgroundPrompt.markShown()
-                showBackgroundPrompt = true
-            }
-        }
-        interaction++
     }
 
     fun toggleFavourite() {
@@ -963,16 +941,6 @@ fun PlayerScreen(
                             tint = liveStats?.let { gradeColor(it.grade) },
                         ) { settings.setStatsOverlayEnabled(!statsOverlay); interaction++ },
                     )
-                    val recordingThis = activeRecordings.any { it.channelId == currentId }
-                    add(
-                        ChipSpec(
-                            icon = Icons.Filled.FiberManualRecord,
-                            label = if (recordingThis) stringResource(R.string.common_stop) else stringResource(R.string.player_record),
-                            measureLabel = stringResource(R.string.player_record),
-                            selected = recordingThis,
-                            tint = Color(0xFFE53935),
-                        ) { toggleRecord() },
-                    )
                     if (pipSupported) {
                         add(ChipSpec(Icons.Filled.PictureInPictureAlt, stringResource(R.string.player_pop_out), false) {
                             (context.findActivity() as? app.opentv.MainActivity)?.enterPipNow()
@@ -1077,16 +1045,6 @@ fun PlayerScreen(
                 }
             }
         }
-    }
-
-    if (showBackgroundPrompt) {
-        RecordingBackgroundDialog(
-            onAllow = {
-                showBackgroundPrompt = false
-                context.requestIgnoreBatteryOptimizations()
-            },
-            onDismiss = { showBackgroundPrompt = false },
-        )
     }
 }
 

@@ -79,24 +79,6 @@ class PlayerController(
      */
     private val dvr: Boolean = false,
     /**
-     * When set, `smb://` media (a recording on a NAS) is read through this source so it plays and
-     * seeks in-app. Null for the live/VOD players, which never see an smb URI.
-     */
-    smbDataSourceFactory: androidx.media3.datasource.DataSource.Factory? = null,
-    /**
-     * When set, `optvrec://<id>` media (a recording still being written) is read through this
-     * tail-following source so it can be watched while it records. Null everywhere except the
-     * recording player.
-     */
-    growingDataSourceFactory: androidx.media3.datasource.DataSource.Factory? = null,
-    /**
-     * Playing a recording that is still being written (watch-while-recording). Playback is held a
-     * cushion *behind* the file's growing edge (see the LIVE_REC_* constants) so the bursty arrival
-     * of an IPTV source — worst when the recording is read back over SMB from a NAS, where each read
-     * is a network round-trip — rides over the gaps instead of stalling on every one.
-     */
-    private val liveRecording: Boolean = false,
-    /**
      * When set, everything this player does is observed and written down for the playback
      * diagnostics (stalls, provider drops, arrival rate). Purely a listener: it changes nothing
      * about how streams are played. Only the main live player sets it.
@@ -178,13 +160,7 @@ class PlayerController(
     }
 
     private val dataSourceFactory: androidx.media3.datasource.DataSource.Factory =
-        DefaultDataSource.Factory(context, httpFactory).let { default ->
-            val custom = buildMap<String, androidx.media3.datasource.DataSource.Factory> {
-                if (smbDataSourceFactory != null) put("smb", smbDataSourceFactory)
-                if (growingDataSourceFactory != null) put("optvrec", growingDataSourceFactory)
-            }
-            if (custom.isEmpty()) default else RoutingDataSourceFactory(default, custom)
-        }
+        DefaultDataSource.Factory(context, httpFactory)
 
     /**
      * DRM for protected channels (#13). A licence server goes through Media3's own provider, over
@@ -256,12 +232,12 @@ class PlayerController(
     /**
      * The buffer this player uses.
      *
-     * The guide preview, the DVR window and a recording still being written keep their own
-     * tuning: each of those is measured for what it does, and a user-chosen buffer would
-     * make the preview hoard memory or the DVR lose the headroom it rides on.
+     * The guide preview and the DVR window keep their own tuning: each of those is measured for
+     * what it does, and a user-chosen buffer would make the preview hoard memory or the DVR lose
+     * the headroom it rides on.
      */
     private val playbackBuffer =
-        if (preview || dvr || liveRecording) BufferPreset.DEFAULT else bufferPreset
+        if (preview || dvr) BufferPreset.DEFAULT else bufferPreset
 
     /**
      * The renderers factory, and with it the decoder choice.
@@ -297,17 +273,14 @@ class PlayerController(
                     when {
                         preview -> PREVIEW_MAX_BUFFER_MILLIS
                         dvr -> DVR_MAX_BUFFER_MILLIS
-                        liveRecording -> LIVE_REC_MAX_BUFFER_MILLIS
                         else -> playbackBuffer.maxBufferMillis
                     },
                     when {
                         preview -> PREVIEW_BUFFER_FOR_PLAYBACK_MILLIS
-                        liveRecording -> LIVE_REC_BUFFER_FOR_PLAYBACK_MILLIS
                         else -> playbackBuffer.playbackBufferMillis
                     },
                     when {
                         preview -> PREVIEW_BUFFER_AFTER_REBUFFER_MILLIS
-                        liveRecording -> LIVE_REC_BUFFER_AFTER_REBUFFER_MILLIS
                         else -> playbackBuffer.rebufferMillis
                     },
                 )
@@ -616,8 +589,6 @@ class PlayerController(
         app.opentv.diagnostics.PlaybackBusy.set(this, false)
         diagnostics?.onStopped()
         player.release()
-        // Drop the shared NAS playback connection when the player goes away.
-        runCatching { app.opentv.recording.SmbClient.releaseReadCache() }
     }
 
     private companion object {
@@ -650,16 +621,6 @@ class PlayerController(
         // resumes cleanly. Deliberately bounded — this is memory the box has to find.
         const val DVR_BACK_BUFFER_MILLIS = 120_000
         const val DVR_MAX_BUFFER_MILLIS = 120_000
-
-        // Watch-while-recording: hold playback a cushion *behind* the file's growing edge rather than
-        // right on it. IPTV sources arrive in bursts, so a shallow buffer drains to nothing between
-        // bursts and the picture stalls every second or two — worst over SMB to a NAS, where every
-        // read is a network round-trip. Waiting for ~8s of reservoir before playback (and rebuilding
-        // it after any stall) rides straight over those gaps; because playback and the recorder both
-        // advance at 1x, that cushion holds without ever catching the edge again.
-        const val LIVE_REC_MAX_BUFFER_MILLIS = 60_000
-        const val LIVE_REC_BUFFER_FOR_PLAYBACK_MILLIS = 8_000
-        const val LIVE_REC_BUFFER_AFTER_REBUFFER_MILLIS = 8_000
 
         // Guide-preview tuning: start fast and don't hoard buffer (the preview is muted and
         // low-stakes), and debounce channel-surfing harder so scrolling the list doesn't tune to

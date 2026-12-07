@@ -11,12 +11,9 @@ import app.opentv.data.remote.StalkerApi
 import app.opentv.data.remote.StremioClient
 import app.opentv.data.remote.XtreamApi
 import app.opentv.data.repo.CatalogRepository
-import app.opentv.data.repo.DownloadRepository
 import app.opentv.data.repo.EpgRepository
-import app.opentv.data.repo.RecordingRepository
 import app.opentv.data.repo.ReminderRepository
 import app.opentv.data.repo.SourceRepository
-import app.opentv.recording.RecordingEngine
 import app.opentv.player.LivePlaybackSession
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
@@ -126,16 +123,8 @@ object ServiceLocator {
 
         val profiles get() = database.profiles()
 
-        val recordingRepository: RecordingRepository by lazy {
-            RecordingRepository(database.recordings(), database.seriesRules())
-        }
-
         val reminderRepository: ReminderRepository by lazy {
             ReminderRepository(database.reminders())
-        }
-
-        val downloadRepository: DownloadRepository by lazy {
-            DownloadRepository(database.downloads())
         }
 
         /** Playback diagnostics: what streams actually did on this device, and the tests around it. */
@@ -159,17 +148,7 @@ object ServiceLocator {
                 channelDao = database.channels(),
                 sources = sourceRepository,
                 settings = settings,
-                busy = kotlinx.coroutines.flow.combine(
-                    app.opentv.diagnostics.PlaybackBusy.active,
-                    recordingRepository.observeActive(),
-                ) { playing, recordings -> playing || recordings.isNotEmpty() },
-            )
-        }
-
-        val recordingEngine: RecordingEngine by lazy {
-            RecordingEngine(
-                appContext, recordingRepository, sourceRepository, settings,
-                database.channels(), epgRepository,
+                busy = app.opentv.diagnostics.PlaybackBusy.active,
             )
         }
     }
