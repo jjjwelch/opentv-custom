@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.14.4-2
+
+Custom build (jjjwelch/opentv-custom). Live TV only.
+
+- **Live TV is all this app does.** The Library, My View, Movies, Shows, add-ons and downloads are
+  gone; search finds channels only, and movies and series are never synced. Catch-up still plays.
+- **Recording is removed** — recording, scheduling, series links, the Recordings list, Recording
+  settings, NAS/USB storage and NAS sync. (The empty recordings table stays in the database so an
+  existing install upgrades without a migration.)
+- **The guide opens on All channels.**
+- **Settings is in the guide's top-right corner**, where the record button was. The "+" button there
+  is gone (add a provider from Settings → Providers).
+- **Wrap-around:** Up on the first channel jumps to the last, and Down on the last jumps to the first.
+  Holding the key stops at the edge.
+- **More colour themes:** Red, Yellow, Green, Orange and Purple join the existing ones.
+- The app creates its own files folder on first launch, so a playlist can be copied in over ADB
+  straight away.
+
 ## 0.14.4-1
 
 Custom build (jjjwelch/opentv-custom).
