@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.4-4
+
+Custom build (jjjwelch/opentv-custom).
+
+- **No signal badges in the guide.** The coloured stream-strength score next to channels is gone.
+- **Four-digit channel numbers show in full.** The number column was too narrow, so 1101 read as 110.
+
 ## 0.14.4-3
 
 Custom build (jjjwelch/opentv-custom).

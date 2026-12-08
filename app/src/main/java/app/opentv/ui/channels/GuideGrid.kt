@@ -408,7 +408,7 @@ private fun ChannelListRow(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                modifier = Modifier.width(30.dp),
+                modifier = Modifier.width(42.dp),
             )
         }
         AsyncImage(
@@ -426,7 +426,6 @@ private fun ChannelListRow(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                StrengthMark(strength)
                 if (row.variants.size > 1) {
                     Spacer(Modifier.width(8.dp))
                     Text(
@@ -608,7 +607,7 @@ private fun GuideRow(
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    modifier = Modifier.width(28.dp),
+                    modifier = Modifier.width(40.dp),
                 )
             }
             // With a logo, the box shows the number and the logo alone, and the logo gets the
@@ -650,7 +649,6 @@ private fun GuideRow(
                     }
                 }
             }
-            StrengthMark(strength)
             // Favouriting lives in the long-press menu now; the cell only shows a small marker.
             if (row.primary.favourite) FavouriteMarker()
         }
