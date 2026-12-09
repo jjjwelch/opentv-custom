@@ -283,7 +283,18 @@ class XtreamApi(
         prevDays: Int? = null,
         nextDays: Int? = null,
     ): InputStream = withContext(Dispatchers.IO) {
-        val url = source.epgUrl?.toHttpUrlOrNull() ?: xmltvUrl(source, prevDays, nextDays)
+        val typed = source.epgUrl?.trim().orEmpty()
+        val url = guideHttpUrl(typed)
+            ?: when {
+                // Only an Xtream panel has a guide address of its own to fall back on. A playlist
+                // provider's address is a file or playlist URL, not a server, so say what's wrong.
+                source.kind == app.opentv.data.model.SourceKind.XTREAM && typed.isEmpty() ->
+                    xmltvUrl(source, prevDays, nextDays)
+                typed.isEmpty() -> throw XtreamException(
+                    "No guide address is set for this provider. Add one in Edit provider.",
+                )
+                else -> throw XtreamException("\"$typed\" isn't a guide address the app can download.")
+            }
         val response = http.newCall(request(source, url)).execute()
         if (!response.isSuccessful) {
             response.close()
@@ -326,6 +337,16 @@ class XtreamApi(
     }
 
     companion object {
+        /**
+         * A typed guide address as a URL: trimmed, and with https:// added when it was left
+         * off (easy to do on a TV keyboard). Null when it still isn't a web address.
+         */
+        fun guideHttpUrl(raw: String?): HttpUrl? {
+            val t = raw?.trim().orEmpty()
+            if (t.isEmpty()) return null
+            return (if ("://" in t) t else "https://$t").toHttpUrlOrNull()
+        }
+
         /**
          * The zone a provider's clock runs on.
          *

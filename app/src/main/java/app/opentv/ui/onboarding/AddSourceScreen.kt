@@ -138,7 +138,7 @@ fun AddSourceScreen(
         username = username.takeIf { it.isNotBlank() },
         password = password.takeIf { it.isNotBlank() },
         macAddress = mac.takeIf { it.isNotBlank() },
-        epgUrl = epgUrl.takeIf { it.isNotBlank() },
+        epgUrl = epgUrl.trim().takeIf { it.isNotBlank() },
         userAgent = userAgent.ifBlank { Source.DEFAULT_USER_AGENT },
         timezone = timezone.takeIf { it.isNotBlank() },
     )

@@ -856,7 +856,11 @@ class CatalogRepository(
         channelDao.replaceCatalogue(source.id, normalized(parsed.channels, categoryNames), nowUtcMillis)
 
         // If the playlist declared its own guide URL and the user did not set one, adopt it.
-        if (source.epgUrl.isNullOrBlank() && !parsed.declaredEpgUrl.isNullOrBlank()) {
+        // Also replaces an address that can't be downloaded from at all (a typo), so fixing the
+        // playlist's header is enough to fix the guide.
+        if (!parsed.declaredEpgUrl.isNullOrBlank() &&
+            (source.epgUrl.isNullOrBlank() || XtreamApi.guideHttpUrl(source.epgUrl) == null)
+        ) {
             sourceDao.update(source.copy(epgUrl = parsed.declaredEpgUrl))
         }
 

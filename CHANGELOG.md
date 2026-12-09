@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.4-5
+
+Custom build (jjjwelch/opentv-custom).
+
+- **Fixed "is not a valid server address" for playlist guides.** A playlist provider with an empty
+  or mistyped guide address no longer treats the playlist file as a server. A guide address typed
+  without `https://` now works, spaces around it are ignored, and an address that still can't be
+  used is replaced by the one the playlist declares on its next refresh.
+
 ## 0.14.4-4
 
 Custom build (jjjwelch/opentv-custom).
