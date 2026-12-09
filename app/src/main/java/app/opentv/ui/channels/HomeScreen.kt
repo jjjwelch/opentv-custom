@@ -163,6 +163,8 @@ fun HomeScreen(
     // by default it remains on the last full-screen channel, with focus-following available as a
     // setting for viewers who prefer the old browse-to-preview behaviour.
     var highlightedRow by remember { mutableStateOf<ChannelsViewModel.Row?>(null) }
+    // The programme block with focus, if any, with its row's key: the preview describes it.
+    var focusedProgramme by remember { mutableStateOf<Pair<Any, app.opentv.data.model.Programme>?>(null) }
     var currentChannelId by remember { mutableLongStateOf(settings.lastChannelId) }
     var pendingGuideReturnSelection by remember { mutableStateOf(true) }
     var returnFilterResetAttempted by remember { mutableStateOf(false) }
@@ -667,6 +669,7 @@ fun HomeScreen(
                     profileName = profileName,
                     headerFocusRequester = headerFocusRequester,
                     previewPlayer = if (previewVisible && screenResumed) previewController.player else null,
+                    focusedProgramme = focusedProgramme?.takeIf { it.first == highlightedRow?.key }?.second,
                     dayLabel = dayLabel,
                     canGoPrevDay = guideDayOffset > 0,
                     onPrevDay = { viewModel.nudgeGuideDay(-1) },
@@ -676,6 +679,7 @@ fun HomeScreen(
                 // from the leftmost element reopens the rail (consumed only when it was hidden).
                 val onFocusChannel: (ChannelsViewModel.Row) -> Unit = {
                     highlightedRow = it
+                    focusedProgramme = null
                     railExpanded = false
                     pendingRailFocus = false
                 }
@@ -738,6 +742,12 @@ fun HomeScreen(
                         },
                         onFocusRow = onFocusChannel,
                         onProgramme = { row, programme -> recordTarget = row to programme },
+                        onFocusProgramme = { row, programme ->
+                            highlightedRow = row
+                            focusedProgramme = row.key to programme
+                            railExpanded = false
+                            pendingRailFocus = false
+                        },
                         onExitLeftFromChannel = onExitLeftChannel,
                         modifier = Modifier.weight(1f).padding(start = 12.dp, end = 12.dp),
                     )
@@ -1353,6 +1363,6 @@ private fun EmptyState(onAddSource: () -> Unit) {
 /** UTC in the database, device zone on screen. Converted here and nowhere else. */
 private const val CHANNEL_MENU_RELEASE_TAIL_MILLIS = 300L
 private const val RAIL_FOCUS_RETRY_MILLIS = 16L
-private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+private val timeFormat = SimpleDateFormat("h:mm a", Locale.US)
 
 private fun formatTime(utcMillis: Long): String = timeFormat.format(Date(utcMillis))

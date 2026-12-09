@@ -308,5 +308,5 @@ private fun SearchResultRow(row: ChannelsViewModel.Row, onClick: () -> Unit, onT
     }
 }
 
-private val searchTimeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+private val searchTimeFormat = SimpleDateFormat("h:mm a", Locale.US)
 private fun searchTime(utcMillis: Long): String = searchTimeFormat.format(Date(utcMillis))

@@ -59,7 +59,7 @@ fun formatProgrammeTime(utcMillis: Long, nowUtcMillis: Long): String {
     }
 }
 
-private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+private val timeFormat = SimpleDateFormat("h:mm a", Locale.US)
 private val dayFormat = SimpleDateFormat("EEE", Locale.getDefault())
 
 fun formatTime(utcMillis: Long): String = timeFormat.format(Date(utcMillis))

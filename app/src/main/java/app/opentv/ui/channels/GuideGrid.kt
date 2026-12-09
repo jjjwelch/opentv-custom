@@ -7,6 +7,12 @@
 
 package app.opentv.ui.channels
 
+import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -112,6 +118,8 @@ fun GuideGrid(
     onRowOptionsRelease: () -> Unit,
     onFocusRow: (ChannelsViewModel.Row) -> Unit,
     onProgramme: (ChannelsViewModel.Row, Programme) -> Unit = { _, _ -> },
+    /** A programme block took focus (so the preview can describe an upcoming show). */
+    onFocusProgramme: (ChannelsViewModel.Row, Programme) -> Unit = { _, _ -> },
     // Returns true if it handled the key (rail was hidden, so consume it); false to let normal
     // left-navigation carry focus into the already-visible rail.
     onExitLeftFromChannel: () -> Boolean = { false },
@@ -158,10 +166,35 @@ fun GuideGrid(
         // scrolls the whole timeline (header and every row in lock-step) on its own.
         TimeHeader(windowStartMillis, scroll)
 
+        // Exactly [VISIBLE_ROWS] whole rows: each row's height is worked out from the space
+        // there is, so scrolling a row at a time never leaves part of a row above or below.
+        @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+        BoxWithConstraints(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                // Up/Down never leave the guide by themselves: a fast-held Up used to overshoot
+                // into the header (video, Settings, profile) when the next row wasn't laid out yet.
+                .focusProperties {
+                    exit = { direction ->
+                        if (direction == FocusDirection.Up || direction == FocusDirection.Down) {
+                            FocusRequester.Cancel
+                        } else {
+                            FocusRequester.Default
+                        }
+                    }
+                }
+                .focusGroup(),
+        ) {
+        val density = LocalDensity.current
+        val rowHeight = with(density) {
+            val gapPx = ROW_GAP.roundToPx()
+            ((constraints.maxHeight - gapPx * (VISIBLE_ROWS - 1)) / VISIBLE_ROWS).coerceAtLeast(1).toDp()
+        }
         LazyColumn(
             state = listState,
-            contentPadding = PaddingValues(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            verticalArrangement = Arrangement.spacedBy(ROW_GAP),
+            modifier = Modifier.fillMaxSize(),
         ) {
             itemsIndexed(rows, key = { _, row -> row.key }) { index, row ->
                 GuideRow(
@@ -188,9 +221,12 @@ fun GuideGrid(
                         onFocusRow(row)
                     },
                     onProgramme = { programme -> onProgramme(row, programme) },
+                    onFocusProgramme = { programme -> onFocusProgramme(row, programme) },
                     onExitLeft = onExitLeftFromChannel,
+                    rowHeight = rowHeight,
                 )
             }
+        }
         }
     }
 }
@@ -493,8 +529,22 @@ private fun FavouriteMarker() {
 @Composable
 private fun TimeHeader(windowStartMillis: Long, scroll: androidx.compose.foundation.ScrollState) {
     Row(Modifier.fillMaxWidth().height(28.dp)) {
-        // Empty corner above the channel column.
-        Box(Modifier.width(CHANNEL_COLUMN))
+        // A live clock in the corner above the channel column.
+        Box(Modifier.width(CHANNEL_COLUMN).fillMaxHeight(), contentAlignment = Alignment.Center) {
+            val clock by produceState(clockFormat.format(Date())) {
+                while (true) {
+                    value = clockFormat.format(Date())
+                    delay(1_000L - System.currentTimeMillis() % 1_000L)
+                }
+            }
+            Text(
+                clock,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+        }
         Row(
             Modifier
                 .horizontalScroll(scroll)
@@ -534,9 +584,11 @@ private fun GuideRow(
     onOptionsRelease: () -> Unit,
     onFocus: () -> Unit,
     onProgramme: (Programme) -> Unit,
+    onFocusProgramme: (Programme) -> Unit = {},
     onExitLeft: () -> Boolean = { false },
     onWrapUp: () -> Unit = {},
     onWrapDown: () -> Unit = {},
+    rowHeight: Dp = ROW_HEIGHT,
 ) {
     // Focus (the d-pad border) just moves the highlight. Selection (the filled cell) is the
     // channel the preview is playing — it only changes when you press OK.
@@ -545,7 +597,7 @@ private fun GuideRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .height(ROW_HEIGHT)
+            .height(rowHeight)
             // Never let a held vertical direction fall out of the lazy guide at either edge.
             // Without this boundary Compose's spatial search can choose MainScreen's global rail.
             // At the top or bottom a fresh press wraps around to the other end; a held key stops
@@ -705,6 +757,7 @@ private fun GuideRow(
                         isNow = isNow,
                         progress = if (isNow) programme.progressAt(nowMillis) else 0f,
                         onClick = { onProgramme(programme) },
+                        onFocus = { onFocusProgramme(programme) },
                     )
                     cursor = end
                 }
@@ -714,7 +767,14 @@ private fun GuideRow(
 }
 
 @Composable
-private fun ProgrammeBlock(title: String, width: Dp, isNow: Boolean, progress: Float, onClick: () -> Unit) {
+private fun ProgrammeBlock(
+    title: String,
+    width: Dp,
+    isNow: Boolean,
+    progress: Float,
+    onClick: () -> Unit,
+    onFocus: () -> Unit = {},
+) {
     var focused by remember { mutableStateOf(false) }
     // Performance on TV boxes: a guide screen holds hundreds of these, so no `clip()` (each one
     // would get its own render layer) - the shape is drawn by background/border instead - and a
@@ -739,7 +799,10 @@ private fun ProgrammeBlock(title: String, width: Dp, isNow: Boolean, progress: F
                     BLOCK_SHAPE,
                 ) else Modifier,
             )
-            .onFocusChanged { focused = it.isFocused }
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) onFocus()
+            }
             .clickable(onClick = onClick),
     ) {
         Text(
@@ -919,10 +982,12 @@ private const val HOURS_IN_WINDOW = 24
 private const val HALF_HOUR_MS = 30 * 60 * 1000L
 private val CHANNEL_COLUMN = 220.dp
 private val ROW_HEIGHT = 64.dp
+private const val VISIBLE_ROWS = 5
+private val ROW_GAP = 3.dp
 // Floor for a programme block so a nearly-finished or very short show still shows its name.
 private val MIN_BLOCK_WIDTH = 72.dp
 private val BLOCK_SHAPE = RoundedCornerShape(6.dp)
 private val CELL_SHAPE = RoundedCornerShape(8.dp)
 private val HALF_HOUR_WIDTH: Dp = (30 * MINUTE_DP).dp
 
-private val clockFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+private val clockFormat = SimpleDateFormat("h:mm a", Locale.US)

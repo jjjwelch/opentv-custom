@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.14.4-6
+
+Custom build (jjjwelch/opentv-custom).
+
+- **Five whole rows in the guide.** Row height follows the screen, so there are no part-rows above
+  or below.
+- **Holding Up or Down stays in the guide.** It no longer overshoots into the video and icons above.
+- **Upcoming programmes are described.** Moving onto a later show puts its time, title, description
+  and when it starts in the panel at the top.
+- **Live clock** in the corner above the channel numbers.
+- **12-hour times** (4:00 PM) everywhere.
+- **The Watch bubble shows the channel number**, e.g. "Watch 296".
+- The guide refreshes in the background every 3 hours instead of 6.
+
 ## 0.14.4-5
 
 Custom build (jjjwelch/opentv-custom).

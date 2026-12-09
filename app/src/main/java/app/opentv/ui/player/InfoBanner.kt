@@ -219,6 +219,6 @@ private fun episodeLabel(programme: Programme): String? {
     return parts.joinToString(" ").takeIf { it.isNotEmpty() }
 }
 
-private val bannerClockFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+private val bannerClockFormat = SimpleDateFormat("h:mm a", Locale.US)
 
 private fun formatClock(utcMillis: Long): String = bannerClockFormat.format(Date(utcMillis))

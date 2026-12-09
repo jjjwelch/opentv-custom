@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.channels
 
+import app.opentv.data.model.Programme
 import android.view.ViewGroup
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
@@ -91,6 +92,8 @@ fun GuidePreview(
     profileName: String,
     headerFocusRequester: FocusRequester? = null,
     previewPlayer: ExoPlayer?,
+    /** A programme focused in the grid; described in place of what's on now. */
+    focusedProgramme: Programme? = null,
     dayLabel: String = "",
     canGoPrevDay: Boolean = false,
     onPrevDay: () -> Unit = {},
@@ -169,7 +172,12 @@ fun GuidePreview(
                     modifier = Modifier.size(16.dp),
                 )
                 Spacer(Modifier.width(4.dp))
-                Text(stringResource(R.string.guide_watch_label), color = Color.White, style = MaterialTheme.typography.labelMedium)
+                Text(
+                    listOfNotNull(stringResource(R.string.guide_watch_label), row?.primary?.number?.toString())
+                        .joinToString(" "),
+                    color = Color.White,
+                    style = MaterialTheme.typography.labelMedium,
+                )
             }
         }
 
@@ -238,7 +246,10 @@ fun GuidePreview(
 
             Spacer(Modifier.height(10.dp))
 
-            val nowProg = row.now
+            // A focused programme block (an upcoming show) is described in place of what's on now.
+            val shown = focusedProgramme ?: row.now
+            val nowProg = shown
+            val isLive = nowProg != null && nowMillis in nowProg.startUtcMillis until nowProg.endUtcMillis
             if (nowProg != null) {
                 Text(
                     "${formatTime(nowProg.startUtcMillis)}–${formatTime(nowProg.endUtcMillis)}   ${nowProg.title}",
@@ -248,10 +259,19 @@ fun GuidePreview(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(6.dp))
-                LinearProgressIndicator(
-                    progress = { nowProg.progressAt(nowMillis) },
-                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
-                )
+                if (isLive) {
+                    LinearProgressIndicator(
+                        progress = { nowProg.progressAt(nowMillis) },
+                        modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
+                    )
+                } else {
+                    Text(
+                        upcomingLabel(nowProg.startUtcMillis, nowMillis),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                    )
+                }
                 nowProg.description?.takeIf { it.isNotBlank() }?.let { synopsis ->
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -270,7 +290,7 @@ fun GuidePreview(
                 )
             }
 
-            row.next?.let { next ->
+            (if (focusedProgramme == null) row.next else null)?.let { next ->
                 Spacer(Modifier.weight(1f))
                 Text(
                     stringResource(R.string.guide_next_prefix, formatTime(next.startUtcMillis), next.title),
@@ -285,7 +305,23 @@ fun GuidePreview(
     }
 }
 
-private val previewTimeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+/** "Starts in 45 min", "Starts in 2 hr 10 min", "Thursday at 9:00 PM", or "Aired at" for past shows. */
+private fun upcomingLabel(startMillis: Long, nowMillis: Long): String {
+    val minutes = (startMillis - nowMillis) / 60_000L
+    if (minutes < 0) return "Aired at ${formatTime(startMillis)}"
+    val today = java.util.Calendar.getInstance().apply { timeInMillis = nowMillis }
+    val then = java.util.Calendar.getInstance().apply { timeInMillis = startMillis }
+    val sameDay = today.get(java.util.Calendar.YEAR) == then.get(java.util.Calendar.YEAR) &&
+        today.get(java.util.Calendar.DAY_OF_YEAR) == then.get(java.util.Calendar.DAY_OF_YEAR)
+    return when {
+        minutes < 60 -> "Starts in ${minutes.coerceAtLeast(1)} min"
+        sameDay && minutes < 6 * 60 -> "Starts in ${minutes / 60} hr" + if (minutes % 60 > 0) " ${minutes % 60} min" else ""
+        sameDay -> "Later today at ${formatTime(startMillis)}"
+        else -> SimpleDateFormat("EEEE", Locale.US).format(Date(startMillis)) + " at ${formatTime(startMillis)}"
+    }
+}
+
+private val previewTimeFormat = SimpleDateFormat("h:mm a", Locale.US)
 
 private fun formatTime(utcMillis: Long): String = previewTimeFormat.format(Date(utcMillis))
 

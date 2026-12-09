@@ -93,7 +93,7 @@ class SyncWorker(
         }
 
         fun schedule(context: Context) {
-            val request = PeriodicWorkRequestBuilder<SyncWorker>(6, TimeUnit.HOURS)
+            val request = PeriodicWorkRequestBuilder<SyncWorker>(3, TimeUnit.HOURS)
                 .setConstraints(
                     Constraints.Builder()
                         .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -106,9 +106,11 @@ class SyncWorker(
                 )
                 .build()
 
+            // UPDATE rather than KEEP, so a device already on the old 6-hour schedule moves to
+            // 3 hours (free guides such as Samsung TV Plus only list 6-10 hours ahead).
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_NAME,
-                ExistingPeriodicWorkPolicy.KEEP,
+                ExistingPeriodicWorkPolicy.UPDATE,
                 request,
             )
         }
