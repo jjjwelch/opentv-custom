@@ -39,15 +39,6 @@
   "source": "pluto",
   "id": "6452c77ed3fdde00080eb3a8"
  },
- "AdultSwimEast.us": {
-  "name": "Adult Swim East",
-  "source": "epgshare_us2",
-  "names": [
-   "AdultSwim com Cartoon Network",
-   "Adult Swim East",
-   "Adult Swim"
-  ]
- },
  "AdultSwim.us": {
   "name": "Cartoon Network West",
   "source": "epgshare_us2",
