@@ -994,8 +994,8 @@
   "name": "Retro TV",
   "source": "epgshare_us2",
   "names": [
-   "Retro TV",
-   "RetroTV"
+   "RETRO",
+   "Retro TV"
   ]
  },
  "RetroCrush.us": {
@@ -1192,6 +1192,7 @@
    {
     "source": "epgshare_plex",
     "names": [
+     "Transformers",
      "Transformers TV"
     ]
    }
