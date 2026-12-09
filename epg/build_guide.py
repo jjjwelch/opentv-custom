@@ -37,6 +37,12 @@ def open_source(key, local):
     return gzip.GzipFile(fileobj=f) if head == b"\x1f\x8b" else f
 
 
+def shifted(stamp, hours):
+    import datetime
+    t = datetime.datetime.strptime(stamp, "%Y%m%d%H%M%S") + datetime.timedelta(hours=hours)
+    return t.strftime("%Y%m%d%H%M%S")
+
+
 def pick_by_name(channels, wanted):
     """channels: {id: [display names]}. Returns (id, display name) or None."""
     for want in wanted:
@@ -103,8 +109,12 @@ def main():
                     report.append(f"MISSING  {c['name']:<34} {key} {src_id}")
                 continue
             out_channels[tid] = c["name"]
+            shift = int(c.get("shift_hours", 0))
             for p in progs[src_id]:
-                out_programmes.append(re.sub(r'channel="[^"]*"', 'channel="%s"' % html.escape(tid, quote=True), p, count=1))
+                p = re.sub(r'channel="[^"]*"', 'channel="%s"' % html.escape(tid, quote=True), p, count=1)
+                if shift:  # e.g. a West feed that airs the East schedule three hours later
+                    p = re.sub(r'(start|stop)="(\d{14})', lambda m: '%s="%s' % (m.group(1), shifted(m.group(2), shift)), p)
+                out_programmes.append(p)
                 counts[tid] += 1
         del names, progs
 

@@ -43,6 +43,7 @@
   "name": "Adult Swim East",
   "source": "epgshare_us2",
   "names": [
+   "AdultSwim com Cartoon Network",
    "Adult Swim East",
    "Adult Swim"
   ]
@@ -51,10 +52,11 @@
   "name": "Adult Swim West",
   "source": "epgshare_us2",
   "names": [
+   "AdultSwim com Cartoon Network",
    "Adult Swim West",
-   "Adult Swim Pacific",
    "Adult Swim"
-  ]
+  ],
+  "shift_hours": 3
  },
  "AMCThrillers.us": {
   "name": "AMC Thrillers",
@@ -195,9 +197,9 @@
   "name": "Crime + Investigation",
   "source": "epgshare_us2",
   "names": [
-   "Crime + Investigation",
-   "Crime & Investigation",
-   "Crime and Investigation"
+   "Crime and Investigation Network HD",
+   "Crime and Investigation Network",
+   "Crime + Investigation"
   ]
  },
  "65652f7fc0fc88000883537a": {
@@ -244,14 +246,6 @@
   "name": "Electric Now",
   "source": "roku",
   "id": "15cc44e50d8453e18f21ea37713319c5"
- },
- "ESTV.us": {
-  "name": "ES.TV",
-  "source": "epgshare_us2",
-  "names": [
-   "ES.TV",
-   "ESTV"
-  ]
  },
  "554158e864526b29254ff105": {
   "name": "FailArmy",
@@ -605,13 +599,6 @@
   "name": "Nicktoons",
   "source": "pluto",
   "id": "654ca7f92c1d3300086b608c"
- },
- "NOST.us": {
-  "name": "NOST",
-  "source": "epgshare_us2",
-  "names": [
-   "NOST"
-  ]
  },
  "67f960c5441853fe50e7afc1": {
   "name": "Numbers",
