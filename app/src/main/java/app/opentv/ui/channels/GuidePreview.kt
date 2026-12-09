@@ -230,7 +230,7 @@ fun GuidePreview(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    row.shownName,
+                    listOfNotNull(row.primary.number?.toString(), row.shownName).joinToString("  "),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,

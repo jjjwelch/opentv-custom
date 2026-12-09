@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.4-8
+
+Custom build (jjjwelch/opentv-custom).
+
+- **Smoother guide scrolling.** A single press glides one row; holding Up or Down steps row to row
+  without animation so it keeps up with the remote. The guide no longer tracks stream-strength data
+  it no longer shows, which was redrawing every row.
+- **Channel number before the name** at the top of the guide.
+- **New setting: Guide rows on screen** (4, 5, 6 or 7) under Settings → Appearance.
+
 ## 0.14.4-7
 
 Custom build (jjjwelch/opentv-custom).

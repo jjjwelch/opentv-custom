@@ -127,6 +127,8 @@ fun GuideGrid(
     // left-navigation carry focus into the already-visible rail.
     onExitLeftFromChannel: () -> Boolean = { false },
     dayOffset: Int = 0,
+    /** Whole channel rows on screen at once (the "Guide rows on screen" setting). */
+    visibleRows: Int = 5,
     modifier: Modifier = Modifier,
 ) {
     val scroll = rememberScrollState()
@@ -134,7 +136,6 @@ fun GuideGrid(
     val returnFocus = remember { FocusRequester() }
     var focusedRowKey by remember { mutableStateOf<Any?>(null) }
     val now = System.currentTimeMillis()
-    val strength by rememberStrength()
     // Jumping to another day resets the horizontal scroll to that day's start; a within-day time
     // drift (dayOffset unchanged) leaves the user's scroll position untouched.
     androidx.compose.runtime.LaunchedEffect(dayOffset) { scroll.scrollTo(0) }
@@ -169,7 +170,7 @@ fun GuideGrid(
         // scrolls the whole timeline (header and every row in lock-step) on its own.
         TimeHeader(windowStartMillis, scroll)
 
-        // Exactly [VISIBLE_ROWS] whole rows: each row's height is worked out from the space
+        // Exactly [visibleRows] whole rows: each row's height is worked out from the space
         // there is, so scrolling a row at a time never leaves part of a row above or below.
         @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
         BoxWithConstraints(
@@ -192,9 +193,9 @@ fun GuideGrid(
         val density = LocalDensity.current
         // Whole pixels, and the list exactly five rows tall, so every step lands on a row edge.
         val gapPx = with(density) { ROW_GAP.roundToPx() }
-        val rowPx = ((constraints.maxHeight - gapPx * (VISIBLE_ROWS - 1)) / VISIBLE_ROWS).coerceAtLeast(1)
+        val rowPx = ((constraints.maxHeight - gapPx * (visibleRows - 1)) / visibleRows).coerceAtLeast(1)
         val rowHeight = with(density) { rowPx.toDp() }
-        val listHeight = with(density) { (rowPx * VISIBLE_ROWS + gapPx * (VISIBLE_ROWS - 1)).toDp() }
+        val listHeight = with(density) { (rowPx * visibleRows + gapPx * (visibleRows - 1)).toDp() }
         // Android TV's default keeps the focused row part-way up the list, which leaves part-rows
         // at the top and bottom. Scroll only as far as needed instead: one whole row at a time.
         @OptIn(ExperimentalFoundationApi::class)
@@ -213,7 +214,7 @@ fun GuideGrid(
                     nowMillis = now,
                     scroll = scroll,
                     isSelected = row.key == selectedKey,
-                    strength = strength(row.primary, row.variants),
+                    strength = null,
                     focusRequester = when (row.key) {
                         focusRequestKey -> returnFocus
                         wrapKey -> wrapFocus
@@ -263,7 +264,6 @@ fun ChannelList(
     onLongPressRow: ((ChannelsViewModel.Row) -> Unit)? = null,
 ) {
     val now = System.currentTimeMillis()
-    val strength by rememberStrength()
     val listState = rememberLazyListState()
     val returnFocus = remember { FocusRequester() }
     var focusedRowKey by remember { mutableStateOf<Any?>(null) }
@@ -305,7 +305,7 @@ fun ChannelList(
                 isLastRow = index == rows.lastIndex,
                 nowMillis = now,
                 isSelected = row.key == selectedKey,
-                strength = strength(row.primary, row.variants),
+                strength = null,
                 focusRequester = when (row.key) {
                         focusRequestKey -> returnFocus
                         wrapKey -> wrapFocus
@@ -614,6 +614,7 @@ private fun GuideRow(
             .onPreviewKeyEvent { event ->
                 val direction = event.key.guideVerticalDirection()
                 if (event.type != KeyEventType.KeyDown || direction == null) return@onPreviewKeyEvent false
+                GuideScrollPace.onVerticalPress(event.nativeKeyEvent.eventTime, event.nativeKeyEvent.repeatCount)
                 val atEdge = GuideVerticalFocusBoundary.shouldConsume(
                     blockUp = isFirstRow,
                     blockDown = isLastRow,
@@ -991,11 +992,34 @@ private const val HOURS_IN_WINDOW = 24
 private const val HALF_HOUR_MS = 30 * 60 * 1000L
 private val CHANNEL_COLUMN = 220.dp
 private val ROW_HEIGHT = 64.dp
-private const val VISIBLE_ROWS = 5
+/**
+ * When the last Up/Down press arrived. While a direction is held (presses closer together than
+ * [HELD_GAP_MILLIS]) the guide jumps row to row with no animation, so it keeps pace with the remote
+ * instead of queueing up half-finished glides; a single press still glides smoothly.
+ */
+internal object GuideScrollPace {
+    @Volatile var lastVerticalPressMillis = 0L
+    @Volatile var held = false
+
+    fun onVerticalPress(eventTimeMillis: Long, repeatCount: Int) {
+        held = repeatCount > 0 || eventTimeMillis - lastVerticalPressMillis < HELD_GAP_MILLIS
+        lastVerticalPressMillis = eventTimeMillis
+    }
+
+    private const val HELD_GAP_MILLIS = 220L
+}
+
+private val GLIDE = androidx.compose.animation.core.tween<Float>(
+    durationMillis = 130,
+    easing = androidx.compose.animation.core.FastOutSlowInEasing,
+)
 
 /** Scrolls just enough to show the focused item, never more (see GuideGrid). */
 @OptIn(ExperimentalFoundationApi::class)
 private object WholeRowBringIntoView : BringIntoViewSpec {
+    override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float>
+        get() = if (GuideScrollPace.held) androidx.compose.animation.core.snap() else GLIDE
+
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         val trailing = offset + size
         return when {

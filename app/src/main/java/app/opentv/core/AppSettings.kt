@@ -92,6 +92,10 @@ class AppSettings private constructor(context: Context) {
      */
     enum class ChannelLayout { GRID, LIST }
 
+    /** How many channel rows the guide grid shows at once (4-7). */
+    private val _guideRows = MutableStateFlow(prefs.getInt(KEY_GUIDE_ROWS, 5).coerceIn(4, 7))
+    val guideRows: StateFlow<Int> = _guideRows.asStateFlow()
+
     private val _channelLayout = MutableStateFlow(readChannelLayout())
     val channelLayout: StateFlow<ChannelLayout> = _channelLayout.asStateFlow()
 
@@ -442,6 +446,12 @@ class AppSettings private constructor(context: Context) {
         _themeMode.value = mode
     }
 
+    fun setGuideRows(rows: Int) {
+        val r = rows.coerceIn(4, 7)
+        prefs.edit().putInt(KEY_GUIDE_ROWS, r).apply()
+        _guideRows.value = r
+    }
+
     fun setChannelLayout(layout: ChannelLayout) {
         prefs.edit().putString(KEY_CHANNEL_LAYOUT, layout.name).apply()
         _channelLayout.value = layout
@@ -742,6 +752,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_UI_SCALE = "ui_scale"
         private const val KEY_APP_MODE = "app_mode"
         private const val KEY_CHANNEL_LAYOUT = "channel_layout"
+        private const val KEY_GUIDE_ROWS = "guide_rows"
         private const val KEY_PLAYLIST_MODE = "playlist_mode"
         private const val KEY_SUBTITLES = "subtitles_enabled"
         private const val KEY_STATS_OVERLAY = "stats_overlay_enabled"

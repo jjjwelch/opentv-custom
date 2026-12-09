@@ -80,6 +80,7 @@ fun AppSettingsScreen(
     val colorTheme by settings.colorTheme.collectAsState()
     val appMode by settings.appMode.collectAsState()
     val channelLayout by settings.channelLayout.collectAsState()
+    val guideRows by settings.guideRows.collectAsState()
     val previewMode by settings.guidePreviewMode.collectAsState()
     val previewVideo by settings.guidePreviewVideo.collectAsState()
     val previewSound by settings.guidePreviewSound.collectAsState()
@@ -318,6 +319,17 @@ fun AppSettingsScreen(
                 stringResource(R.string.settings_channel_layout_list),
                 channelLayout == AppSettings.ChannelLayout.LIST,
             ) { settings.setChannelLayout(AppSettings.ChannelLayout.LIST) }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.settings_guide_rows_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            for (n in 4..7) {
+                ThemeOption(
+                    stringResource(R.string.settings_guide_rows_option, n),
+                    guideRows == n,
+                ) { settings.setGuideRows(n) }
+            }
             Spacer(Modifier.height(8.dp))
             Text(
                 stringResource(R.string.settings_preview_channel_title),

@@ -188,6 +188,8 @@
     <string name="settings_channel_layout_title">Channel layout</string>
     <string name="settings_channel_layout_grid">Guide grid (with timeline)</string>
     <string name="settings_channel_layout_list">Simple list</string>
+    <string name="settings_guide_rows_title">Guide rows on screen</string>
+    <string name="settings_guide_rows_option">%1$d rows</string>
     <string name="settings_preview_channel_title" translatable="false">Guide preview channel</string>
     <string name="settings_preview_channel_current" translatable="false">Keep playing the current channel</string>
     <string name="settings_preview_channel_highlighted" translatable="false">Follow the highlighted channel</string>

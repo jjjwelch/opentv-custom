@@ -143,6 +143,7 @@ fun HomeScreen(
     val liveSession = remember { graph.livePlaybackSession }
     val previewMode by settings.guidePreviewMode.collectAsState()
     val channelLayout by settings.channelLayout.collectAsState()
+    val guideRows by settings.guideRows.collectAsState()
 
     val categories by viewModel.visibleCategoryGroups.collectAsState()
     val rows by viewModel.rows.collectAsState()
@@ -754,6 +755,7 @@ fun HomeScreen(
                             pendingRailFocus = false
                         },
                         onExitLeftFromChannel = onExitLeftChannel,
+                        visibleRows = guideRows,
                         modifier = Modifier.weight(1f).padding(start = 12.dp, end = 12.dp),
                     )
                 }
