@@ -197,11 +197,6 @@
   "source": "pluto",
   "id": "5ca671f215a62078d2ec0abf"
  },
- "609ae5cd48d3200007b0a98e": {
-  "name": "Comedy Central South Park",
-  "source": "pluto",
-  "id": "609ae5cd48d3200007b0a98e"
- },
  "ComedyDynamics.us": {
   "name": "Comedy Dynamics",
   "source": "roku",
@@ -336,19 +331,6 @@
   "source": "pluto",
   "id": "580e87ff497c73ba2f321dd3"
  },
- "GalxyTV.us": {
-  "name": "Galxy TV",
-  "source": "plex",
-  "id": "697140a85d851f5e69414688-621672e42c2627c068e73ad8",
-  "alts": [
-   {
-    "source": "epgshare_plex",
-    "names": [
-     "Galxy TV"
-    ]
-   }
-  ]
- },
  "5e54187aae660e00093561d6": {
   "name": "Game Show Central",
   "source": "pluto",
@@ -393,11 +375,6 @@
   "name": "HerSphere",
   "source": "roku",
   "id": "1b5062d4ed345baeaceb0f0777057d2e"
- },
- "66c79221b1a34600087e264d": {
-  "name": "Hey Arnold!",
-  "source": "pluto",
-  "id": "66c79221b1a34600087e264d"
  },
  "HiYAH.us": {
   "name": "Hi-YAH!",
@@ -530,11 +507,6 @@
     ]
    }
   ]
- },
- "63eb95baa99571000898a078": {
-  "name": "MacGyver",
-  "source": "pluto",
-  "id": "63eb95baa99571000898a078"
  },
  "MadeInHollywood.us": {
   "name": "Made In Hollywood",
@@ -672,11 +644,6 @@
   "source": "pluto",
   "id": "65cf8d7428730900087c5907"
  },
- "63eb947c4e83e70008ab877b": {
-  "name": "NCIS",
-  "source": "pluto",
-  "id": "63eb947c4e83e70008ab877b"
- },
  "66a106c8a79dea0008aa5ef3": {
   "name": "NCIS: Los Angeles",
   "source": "pluto",
@@ -696,11 +663,6 @@
   "name": "Nicktoons",
   "source": "pluto",
   "id": "654ca7f92c1d3300086b608c"
- },
- "67f960c5441853fe50e7afc1": {
-  "name": "Numbers",
-  "source": "pluto",
-  "id": "67f960c5441853fe50e7afc1"
  },
  "5f7790b3ed0c88000720b241": {
   "name": "One Piece",
@@ -859,21 +821,6 @@
   "source": "pluto",
   "id": "64b585f84ea480000838e446"
  },
- "5dcde2ac4bc6c500094ab45b": {
-  "name": "Pluto TV Junior",
-  "source": "pluto",
-  "id": "5dcde2ac4bc6c500094ab45b"
- },
- "5dd6dae8ce788b0009eaf77b": {
-  "name": "Pluto TV Kids",
-  "source": "pluto",
-  "id": "5dd6dae8ce788b0009eaf77b"
- },
- "66c8cae7fed35b0008580ec0": {
-  "name": "Pluto TV Kids Club",
-  "source": "pluto",
-  "id": "66c8cae7fed35b0008580ec0"
- },
  "5d8beeb39b5d5d5f8c672530": {
   "name": "Pluto TV Lives",
   "source": "pluto",
@@ -919,11 +866,6 @@
   "source": "pluto",
   "id": "5b4fc274694c027be6ed3eea"
  },
- "5de802659167b10009e7deba": {
-  "name": "Pluto TV Series Retro",
-  "source": "pluto",
-  "id": "5de802659167b10009e7deba"
- },
  "5ba3fb9c4b078e0f37ad34e8": {
   "name": "Pluto TV Spotlight",
   "source": "pluto",
@@ -938,11 +880,6 @@
   "name": "Pluto TV Terror",
   "source": "pluto",
   "id": "5c6dc88fcd232425a6e0f06e"
- },
- "66aa67493a4ad2000806d91b": {
-  "name": "Pluto TV Terror Trash",
-  "source": "pluto",
-  "id": "66aa67493a4ad2000806d91b"
  },
  "67352ed93a61d4000881f9fa": {
   "name": "Pluto TV The Twilight Zone",
@@ -999,11 +936,6 @@
   "name": "RiffTrax",
   "source": "pluto",
   "id": "58d947b9e420d8656ee101ab"
- },
- "62c5d80dc6de440007e033eb": {
-  "name": "Runtime",
-  "source": "pluto",
-  "id": "62c5d80dc6de440007e033eb"
  },
  "5fb584b7613a31000789de5a": {
   "name": "Ryan and Friends",
@@ -1152,11 +1084,6 @@
   "source": "pluto",
   "id": "5ef3977e5d773400077de284"
  },
- "5ff608e60e2996000768c366": {
-  "name": "Tokusato",
-  "source": "pluto",
-  "id": "5ff608e60e2996000768c366"
- },
  "5dae084727c8af0009fe40a4": {
   "name": "Tosh.0",
   "source": "pluto",
@@ -1250,10 +1177,5 @@
   "name": "Yu-Gi-Oh!",
   "source": "pluto",
   "id": "5f4ec10ed9636f00089b8c89"
- },
- "66b227b446762a000846c208": {
-  "name": "Z Nation",
-  "source": "pluto",
-  "id": "66b227b446762a000846c208"
  }
 }
