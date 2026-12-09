@@ -165,6 +165,46 @@ fun GuideGrid(
         }
     }
 
+    // Held Up/Down is moved by hand: one row per frame, straight to the next channel, with any
+    // presses that arrive meanwhile dropped. Leaving it to Compose's focus search on every repeat
+    // could stall the main thread on a TV box until Android killed the app (an ANR).
+    val holdScope = rememberCoroutineScope()
+    val rowRequesters = remember { HashMap<Any, FocusRequester>() }
+    var focusedIndex by remember { mutableStateOf(-1) }
+    var holdMoveRunning by remember { mutableStateOf(false) }
+    val currentRows by androidx.compose.runtime.rememberUpdatedState(rows)
+    val currentVisibleRows by androidx.compose.runtime.rememberUpdatedState(visibleRows)
+    val heldVerticalKeys = Modifier.onPreviewKeyEvent { event ->
+        val direction = event.key.guideVerticalDirection()
+        if (event.type != KeyEventType.KeyDown || direction == null) return@onPreviewKeyEvent false
+        GuideScrollPace.onVerticalPress(event.nativeKeyEvent.eventTime, event.nativeKeyEvent.repeatCount)
+        if (!GuideScrollPace.held || focusedIndex < 0) return@onPreviewKeyEvent false
+        if (holdMoveRunning) return@onPreviewKeyEvent true
+        val target = focusedIndex + if (direction == GuideDirectionRepeatGate.Direction.UP) -1 else 1
+        val list = currentRows
+        if (target !in list.indices) return@onPreviewKeyEvent true // held: stop at the ends
+        holdMoveRunning = true
+        holdScope.launch {
+            try {
+                val info = listState.layoutInfo
+                val fully = info.visibleItemsInfo.filter {
+                    it.offset >= 0 && it.offset + it.size <= info.viewportEndOffset
+                }
+                val first = fully.firstOrNull()?.index ?: listState.firstVisibleItemIndex
+                val last = fully.lastOrNull()?.index ?: first
+                when {
+                    target < first -> listState.scrollToItem(target)
+                    target > last -> listState.scrollToItem((target - (currentVisibleRows - 1)).coerceAtLeast(0))
+                }
+                androidx.compose.runtime.withFrameNanos { }
+                rowRequesters[list[target].key]?.let { runCatching { it.requestFocus() } }
+            } finally {
+                holdMoveRunning = false
+            }
+        }
+        true
+    }
+
     Column(modifier.fillMaxSize()) {
         // No pager buttons: the programme blocks are d-pad focusable, so moving right along a row
         // scrolls the whole timeline (header and every row in lock-step) on its own.
@@ -188,7 +228,8 @@ fun GuideGrid(
                         }
                     }
                 }
-                .focusGroup(),
+                .focusGroup()
+                .then(heldVerticalKeys),
         ) {
         val density = LocalDensity.current
         // Whole pixels, and the list exactly five rows tall, so every step lands on a row edge.
@@ -206,7 +247,13 @@ fun GuideGrid(
             modifier = Modifier.fillMaxWidth().height(listHeight),
         ) {
             itemsIndexed(rows, key = { _, row -> row.key }) { index, row ->
+                val holdRequester = remember(row.key) { FocusRequester() }
+                androidx.compose.runtime.DisposableEffect(row.key) {
+                    rowRequesters[row.key] = holdRequester
+                    onDispose { if (rowRequesters[row.key] === holdRequester) rowRequesters.remove(row.key) }
+                }
                 GuideRow(
+                    holdRequester = holdRequester,
                     row = row,
                     isFirstRow = index == 0,
                     isLastRow = index == rows.lastIndex,
@@ -227,10 +274,14 @@ fun GuideGrid(
                     onOptionsRelease = onRowOptionsRelease,
                     onFocus = {
                         focusedRowKey = row.key
+                        focusedIndex = index
                         onFocusRow(row)
                     },
                     onProgramme = { programme -> onProgramme(row, programme) },
-                    onFocusProgramme = { programme -> onFocusProgramme(row, programme) },
+                    onFocusProgramme = { programme ->
+                        focusedIndex = index
+                        onFocusProgramme(row, programme)
+                    },
                     onExitLeft = onExitLeftFromChannel,
                     rowHeight = rowHeight,
                 )
@@ -579,6 +630,7 @@ private fun TimeHeader(windowStartMillis: Long, scroll: androidx.compose.foundat
 
 @Composable
 private fun GuideRow(
+    holdRequester: FocusRequester? = null,
     row: ChannelsViewModel.Row,
     isFirstRow: Boolean,
     isLastRow: Boolean,
@@ -614,7 +666,6 @@ private fun GuideRow(
             .onPreviewKeyEvent { event ->
                 val direction = event.key.guideVerticalDirection()
                 if (event.type != KeyEventType.KeyDown || direction == null) return@onPreviewKeyEvent false
-                GuideScrollPace.onVerticalPress(event.nativeKeyEvent.eventTime, event.nativeKeyEvent.repeatCount)
                 val atEdge = GuideVerticalFocusBoundary.shouldConsume(
                     blockUp = isFirstRow,
                     blockDown = isLastRow,
@@ -643,7 +694,7 @@ private fun GuideRow(
                         2.dp, MaterialTheme.colorScheme.primary, CELL_SHAPE,
                     ) else Modifier,
                 )
-                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+                .then(if (holdRequester != null) Modifier.focusRequester(holdRequester) else Modifier)
                 // LEFT from this leftmost column asks the host to reopen the collapsed category
                 // rail; onExitLeft consumes the key only when it handled it (rail was hidden), so
                 // moving left onto programme blocks and into an already-visible rail still works.
@@ -993,9 +1044,9 @@ private const val HALF_HOUR_MS = 30 * 60 * 1000L
 private val CHANNEL_COLUMN = 220.dp
 private val ROW_HEIGHT = 64.dp
 /**
- * When the last Up/Down press arrived. While a direction is held (presses closer together than
- * [HELD_GAP_MILLIS]) the guide jumps row to row with no animation, so it keeps pace with the remote
- * instead of queueing up half-finished glides; a single press still glides smoothly.
+ * When the last Up/Down press arrived. While a direction is held (a key repeat, or presses closer
+ * together than [HELD_GAP_MILLIS]) GuideGrid moves row to row itself, one per frame; a single press
+ * is left to normal focus movement and glides.
  */
 internal object GuideScrollPace {
     @Volatile var lastVerticalPressMillis = 0L
@@ -1018,7 +1069,7 @@ private val GLIDE = androidx.compose.animation.core.tween<Float>(
 @OptIn(ExperimentalFoundationApi::class)
 private object WholeRowBringIntoView : BringIntoViewSpec {
     override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float>
-        get() = if (GuideScrollPace.held) androidx.compose.animation.core.snap() else GLIDE
+        get() = GLIDE
 
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         val trailing = offset + size

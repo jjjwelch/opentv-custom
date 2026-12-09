@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.4-9
+
+Custom build (jjjwelch/opentv-custom).
+
+- **Fixed the guide freezing (and Android closing the app) when Up or Down is held.** Held keys
+  now move the guide one channel per frame directly, and presses that arrive while a move is
+  still finishing are dropped rather than queued. The no-animation scrolling from 0.14.4-8 is gone.
+  While held, the highlight moves down the channel column; single presses work as before.
+
 ## 0.14.4-8
 
 Custom build (jjjwelch/opentv-custom).
