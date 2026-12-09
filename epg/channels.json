@@ -990,19 +990,6 @@
   "source": "pluto",
   "id": "634f307c7a068e00072c9982"
  },
- "RetroTV.us": {
-  "name": "Retro TV",
-  "source": "epgshare_us2",
-  "names": [
-   "RETRO",
-   "Retro TV"
-  ]
- },
- "RetroCrush.us": {
-  "name": "RetroCrush",
-  "source": "samsung",
-  "id": "USBC36000073J"
- },
  "6996296087742204bff43147": {
   "name": "Ridiculousness",
   "source": "pluto",
@@ -1196,14 +1183,6 @@
      "Transformers TV"
     ]
    }
-  ]
- },
- "TrueCrimeNetwork.us": {
-  "name": "True Crime Network",
-  "source": "epgshare_us2",
-  "names": [
-   "True Crime Network",
-   "TrueReal"
   ]
  },
  "TrueCrimeNow.us": {
