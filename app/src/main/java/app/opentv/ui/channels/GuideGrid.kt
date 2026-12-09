@@ -7,6 +7,9 @@
 
 package app.opentv.ui.channels
 
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.produceState
@@ -187,14 +190,19 @@ fun GuideGrid(
                 .focusGroup(),
         ) {
         val density = LocalDensity.current
-        val rowHeight = with(density) {
-            val gapPx = ROW_GAP.roundToPx()
-            ((constraints.maxHeight - gapPx * (VISIBLE_ROWS - 1)) / VISIBLE_ROWS).coerceAtLeast(1).toDp()
-        }
+        // Whole pixels, and the list exactly five rows tall, so every step lands on a row edge.
+        val gapPx = with(density) { ROW_GAP.roundToPx() }
+        val rowPx = ((constraints.maxHeight - gapPx * (VISIBLE_ROWS - 1)) / VISIBLE_ROWS).coerceAtLeast(1)
+        val rowHeight = with(density) { rowPx.toDp() }
+        val listHeight = with(density) { (rowPx * VISIBLE_ROWS + gapPx * (VISIBLE_ROWS - 1)).toDp() }
+        // Android TV's default keeps the focused row part-way up the list, which leaves part-rows
+        // at the top and bottom. Scroll only as far as needed instead: one whole row at a time.
+        @OptIn(ExperimentalFoundationApi::class)
+        CompositionLocalProvider(LocalBringIntoViewSpec provides WholeRowBringIntoView) {
         LazyColumn(
             state = listState,
             verticalArrangement = Arrangement.spacedBy(ROW_GAP),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxWidth().height(listHeight),
         ) {
             itemsIndexed(rows, key = { _, row -> row.key }) { index, row ->
                 GuideRow(
@@ -226,6 +234,7 @@ fun GuideGrid(
                     rowHeight = rowHeight,
                 )
             }
+        }
         }
         }
     }
@@ -983,6 +992,19 @@ private const val HALF_HOUR_MS = 30 * 60 * 1000L
 private val CHANNEL_COLUMN = 220.dp
 private val ROW_HEIGHT = 64.dp
 private const val VISIBLE_ROWS = 5
+
+/** Scrolls just enough to show the focused item, never more (see GuideGrid). */
+@OptIn(ExperimentalFoundationApi::class)
+private object WholeRowBringIntoView : BringIntoViewSpec {
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
+        val trailing = offset + size
+        return when {
+            offset < 0f -> offset
+            trailing > containerSize -> trailing - containerSize
+            else -> 0f
+        }
+    }
+}
 private val ROW_GAP = 3.dp
 // Floor for a programme block so a nearly-finished or very short show still shows its name.
 private val MIN_BLOCK_WIDTH = 72.dp

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.4-7
+
+Custom build (jjjwelch/opentv-custom).
+
+- **The guide keeps five whole rows while scrolling.** It now moves one row at a time instead of
+  keeping the highlighted row part-way up the screen.
+- **The Watch bubble shows the number of the channel playing in the video window**, not the one
+  highlighted in the guide.
+
 ## 0.14.4-6
 
 Custom build (jjjwelch/opentv-custom).

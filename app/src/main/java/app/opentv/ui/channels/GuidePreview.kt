@@ -92,6 +92,8 @@ fun GuidePreview(
     profileName: String,
     headerFocusRequester: FocusRequester? = null,
     previewPlayer: ExoPlayer?,
+    /** Number of the channel playing in the video window, shown on the Watch bubble. */
+    watchNumber: Int? = null,
     /** A programme focused in the grid; described in place of what's on now. */
     focusedProgramme: Programme? = null,
     dayLabel: String = "",
@@ -173,7 +175,7 @@ fun GuidePreview(
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    listOfNotNull(stringResource(R.string.guide_watch_label), row?.primary?.number?.toString())
+                    listOfNotNull(stringResource(R.string.guide_watch_label), watchNumber?.toString())
                         .joinToString(" "),
                     color = Color.White,
                     style = MaterialTheme.typography.labelMedium,
