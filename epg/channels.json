@@ -1,0 +1,1121 @@
+{
+ "62ba60f059624e000781c436": {
+  "name": "00s Replay",
+  "source": "pluto",
+  "id": "62ba60f059624e000781c436"
+ },
+ "21JumpStreet.us": {
+  "name": "21 Jump Street",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-66f6b947515e742745f5ca34"
+ },
+ "24HourFreeMovies.us": {
+  "name": "24 Hour Free Movies",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-5fd115bab7ef8d002dcf181d"
+ },
+ "6176f39e709f160007ec61c3": {
+  "name": "48 Hours",
+  "source": "pluto",
+  "id": "6176f39e709f160007ec61c3"
+ },
+ "68487fb3f212bedacf5a53e3": {
+  "name": "50 Cent Action",
+  "source": "pluto",
+  "id": "68487fb3f212bedacf5a53e3"
+ },
+ "5f4d878d3d19b30007d2e782": {
+  "name": "70s Cinema",
+  "source": "pluto",
+  "id": "5f4d878d3d19b30007d2e782"
+ },
+ "6452c814939a590008567a3b": {
+  "name": "90's Kids",
+  "source": "pluto",
+  "id": "6452c814939a590008567a3b"
+ },
+ "6452c77ed3fdde00080eb3a8": {
+  "name": "90s Kids TV 2",
+  "source": "pluto",
+  "id": "6452c77ed3fdde00080eb3a8"
+ },
+ "AdultSwimEast.us": {
+  "name": "Adult Swim East",
+  "source": "epgshare_us2",
+  "names": [
+   "Adult Swim East",
+   "Adult Swim"
+  ]
+ },
+ "AdultSwim.us": {
+  "name": "Adult Swim West",
+  "source": "epgshare_us2",
+  "names": [
+   "Adult Swim West",
+   "Adult Swim Pacific",
+   "Adult Swim"
+  ]
+ },
+ "AMCThrillers.us": {
+  "name": "AMC Thrillers",
+  "source": "roku",
+  "id": "ee3feca0341056b7ac74c27e37ef085f"
+ },
+ "617807a1a3a6160007f615e4": {
+  "name": "Andromeda",
+  "source": "pluto",
+  "id": "617807a1a3a6160007f615e4"
+ },
+ "6793eaa4bc03978b9bc63db1": {
+  "name": "Anime x HIDIVE",
+  "source": "pluto",
+  "id": "6793eaa4bc03978b9bc63db1"
+ },
+ "AreWeThereYet.us": {
+  "name": "Are We There Yet?",
+  "source": "roku",
+  "id": "1c235612cec3540f85bb5e2bf7982047"
+ },
+ "ARTFLIXMovieClassics.us": {
+  "name": "ARTFLIX Movie Classics",
+  "source": "roku",
+  "id": "205560cb5f4b7d87ad7073c53a81f931"
+ },
+ "69d7ebff029c431826bd328e": {
+  "name": "Battlestar Galactica",
+  "source": "pluto",
+  "id": "69d7ebff029c431826bd328e"
+ },
+ "58af4c093a41ca9d4ecabe96": {
+  "name": "BET Cinema",
+  "source": "pluto",
+  "id": "58af4c093a41ca9d4ecabe96"
+ },
+ "60f85644a9493e0007a1f035": {
+  "name": "BET Classics Pluto TV",
+  "source": "pluto",
+  "id": "60f85644a9493e0007a1f035"
+ },
+ "68c32d88f56983aba40052bd": {
+  "name": "BET Comedy Movies",
+  "source": "pluto",
+  "id": "68c32d88f56983aba40052bd"
+ },
+ "5ca670f6593a5d78f0e85aed": {
+  "name": "BET Pluto TV",
+  "source": "pluto",
+  "id": "5ca670f6593a5d78f0e85aed"
+ },
+ "61326275b3c86a00078e4833": {
+  "name": "BET Throwbacks",
+  "source": "pluto",
+  "id": "61326275b3c86a00078e4833"
+ },
+ "663946c1b18d700008d9c168": {
+  "name": "BET Visionaries",
+  "source": "pluto",
+  "id": "663946c1b18d700008d9c168"
+ },
+ "687ff00ff6bc08130f16ab81": {
+  "name": "Beyond the Gates",
+  "source": "pluto",
+  "id": "687ff00ff6bc08130f16ab81"
+ },
+ "68e9913c4a666b9054849832": {
+  "name": "Bonanza",
+  "source": "pluto",
+  "id": "68e9913c4a666b9054849832"
+ },
+ "6176fd25e83a5f0007a464c9": {
+  "name": "Bounce XL",
+  "source": "pluto",
+  "id": "6176fd25e83a5f0007a464c9"
+ },
+ "65244c403fd33c0008ffff31": {
+  "name": "Car Chase",
+  "source": "pluto",
+  "id": "65244c403fd33c0008ffff31"
+ },
+ "CinevaultWesterns.us": {
+  "name": "Cinevault Westerns",
+  "source": "roku",
+  "id": "7ef5e16ef5d95718b8e14b7bd657fa81"
+ },
+ "Clarity4K.us": {
+  "name": "Clarity 4K",
+  "source": "samsung",
+  "id": "USBA3800005NI"
+ },
+ "61f33318210549000806a530": {
+  "name": "Classic Movie Westerns",
+  "source": "pluto",
+  "id": "61f33318210549000806a530"
+ },
+ "561c5b0dada51f8004c4d855": {
+  "name": "Classic Movies Channel",
+  "source": "pluto",
+  "id": "561c5b0dada51f8004c4d855"
+ },
+ "5f15e32b297f96000768f928": {
+  "name": "Classic TV Comedy",
+  "source": "pluto",
+  "id": "5f15e32b297f96000768f928"
+ },
+ "61325c4f982acd000723287e": {
+  "name": "Classic TV Crime Drama",
+  "source": "pluto",
+  "id": "61325c4f982acd000723287e"
+ },
+ "5f15e3cccf49290007053c67": {
+  "name": "Classic TV Drama",
+  "source": "pluto",
+  "id": "5f15e3cccf49290007053c67"
+ },
+ "61325d18f5166c00081b84e0": {
+  "name": "Classic TV: Families",
+  "source": "pluto",
+  "id": "61325d18f5166c00081b84e0"
+ },
+ "5ca671f215a62078d2ec0abf": {
+  "name": "Comedy Central Pluto TV",
+  "source": "pluto",
+  "id": "5ca671f215a62078d2ec0abf"
+ },
+ "609ae5cd48d3200007b0a98e": {
+  "name": "Comedy Central South Park",
+  "source": "pluto",
+  "id": "609ae5cd48d3200007b0a98e"
+ },
+ "ComedyDynamics.us": {
+  "name": "Comedy Dynamics",
+  "source": "roku",
+  "id": "bc68164868385873a0f2b1c649fa2495"
+ },
+ "CrimePlusInvestigation.us": {
+  "name": "Crime + Investigation",
+  "source": "epgshare_us2",
+  "names": [
+   "Crime + Investigation",
+   "Crime & Investigation",
+   "Crime and Investigation"
+  ]
+ },
+ "65652f7fc0fc88000883537a": {
+  "name": "Crunchyroll",
+  "source": "pluto",
+  "id": "65652f7fc0fc88000883537a"
+ },
+ "DarkMatterTV.us": {
+  "name": "Dark Matter TV",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-5eea605674085f0040ddc7a6"
+ },
+ "5e9debf8c881310007d7bde1": {
+  "name": "Deal or No Deal",
+  "source": "pluto",
+  "id": "5e9debf8c881310007d7bde1"
+ },
+ "668bf9be0642e5000815102d": {
+  "name": "Diagnosis Murder",
+  "source": "pluto",
+  "id": "668bf9be0642e5000815102d"
+ },
+ "61f1d27a189ed10007b7393e": {
+  "name": "Diff'rent Strokes Arnold",
+  "source": "pluto",
+  "id": "61f1d27a189ed10007b7393e"
+ },
+ "62e922f6675f71000736db3b": {
+  "name": "Doc Martin",
+  "source": "pluto",
+  "id": "62e922f6675f71000736db3b"
+ },
+ "62e951258a26d40007b3034c": {
+  "name": "Dora TV",
+  "source": "pluto",
+  "id": "62e951258a26d40007b3034c"
+ },
+ "DryBarComedyPlus.us": {
+  "name": "Dry Bar Comedy+",
+  "source": "samsung",
+  "id": "USAJ30000039U"
+ },
+ "ElectricNow.us": {
+  "name": "Electric Now",
+  "source": "roku",
+  "id": "15cc44e50d8453e18f21ea37713319c5"
+ },
+ "ESTV.us": {
+  "name": "ES.TV",
+  "source": "epgshare_us2",
+  "names": [
+   "ES.TV",
+   "ESTV"
+  ]
+ },
+ "554158e864526b29254ff105": {
+  "name": "FailArmy",
+  "source": "pluto",
+  "id": "554158e864526b29254ff105"
+ },
+ "FairgroundAICreatorTV.us": {
+  "name": "Fairground AI Creator TV",
+  "source": "roku",
+  "id": "b484db42f3d31b6dc2f604d453c694a0"
+ },
+ "5f77939a630f530007dde654": {
+  "name": "Family Ties",
+  "source": "pluto",
+  "id": "5f77939a630f530007dde654"
+ },
+ "699c1c633d27d6da460bbcae": {
+  "name": "Farscape",
+  "source": "pluto",
+  "id": "699c1c633d27d6da460bbcae"
+ },
+ "65775af3b3801200084a3aa4": {
+  "name": "Feel Good Drama",
+  "source": "pluto",
+  "id": "65775af3b3801200084a3aa4"
+ },
+ "FilmRiseAnime.us": {
+  "name": "FilmRise Anime",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-6449369eb3ff17382cae5819"
+ },
+ "FilmRiseClassicTV.us": {
+  "name": "FilmRise Classic TV",
+  "source": "roku",
+  "id": "e2e10d08139b56aba73a448f5555b6fd"
+ },
+ "FilmRiseForensicFiles.us": {
+  "name": "FilmRise Forensic Files",
+  "source": "roku",
+  "id": "62945e18ab825bfd8b4995d9bd14917b"
+ },
+ "FilmRiseWestern.us": {
+  "name": "FilmRise Western",
+  "source": "roku",
+  "id": "c5a72a598a355db4b1781ca075280773"
+ },
+ "58e55b14ad8e9c364d55f717": {
+  "name": "Flicks of Fury",
+  "source": "pluto",
+  "id": "58e55b14ad8e9c364d55f717"
+ },
+ "56171fafada51f8004c4b40f": {
+  "name": "Forever Kids",
+  "source": "pluto",
+  "id": "56171fafada51f8004c4b40f"
+ },
+ "580e87ff497c73ba2f321dd3": {
+  "name": "Funny AF",
+  "source": "pluto",
+  "id": "580e87ff497c73ba2f321dd3"
+ },
+ "GalxyTV.us": {
+  "name": "Galxy TV",
+  "source": "plex",
+  "id": "697140a85d851f5e69414688-621672e42c2627c068e73ad8"
+ },
+ "5e54187aae660e00093561d6": {
+  "name": "Game Show Central",
+  "source": "pluto",
+  "id": "5e54187aae660e00093561d6"
+ },
+ "60faf9ddfcc1f200070a5932": {
+  "name": "Garfield and Friends",
+  "source": "pluto",
+  "id": "60faf9ddfcc1f200070a5932"
+ },
+ "619e4726b9997a00072a4059": {
+  "name": "Ghost Dimension",
+  "source": "pluto",
+  "id": "619e4726b9997a00072a4059"
+ },
+ "64e561a4354251000823a0e0": {
+  "name": "Ghost Hunters",
+  "source": "pluto",
+  "id": "64e561a4354251000823a0e0"
+ },
+ "60f75771dfc72a00071fd0e0": {
+  "name": "Gunsmoke",
+  "source": "pluto",
+  "id": "60f75771dfc72a00071fd0e0"
+ },
+ "5f7794162a4559000781fc12": {
+  "name": "Happy Days",
+  "source": "pluto",
+  "id": "5f7794162a4559000781fc12"
+ },
+ "HappyKids.us": {
+  "name": "HappyKids",
+  "source": "samsung",
+  "id": "USBC44000072I"
+ },
+ "61f07513227feb00073ee6bc": {
+  "name": "Heartland",
+  "source": "pluto",
+  "id": "61f07513227feb00073ee6bc"
+ },
+ "HerSphere.us": {
+  "name": "HerSphere",
+  "source": "roku",
+  "id": "1b5062d4ed345baeaceb0f0777057d2e"
+ },
+ "66c79221b1a34600087e264d": {
+  "name": "Hey Arnold!",
+  "source": "pluto",
+  "id": "66c79221b1a34600087e264d"
+ },
+ "HiYAH.us": {
+  "name": "Hi-YAH!",
+  "source": "roku",
+  "id": "2deae9b4e83550f88f6776c45df08315"
+ },
+ "68c015dc6523408b14f54dee": {
+  "name": "Highway to Heaven",
+  "source": "pluto",
+  "id": "68c015dc6523408b14f54dee"
+ },
+ "68939e206727ec919bb39061": {
+  "name": "Hogan's Heroes",
+  "source": "pluto",
+  "id": "68939e206727ec919bb39061"
+ },
+ "5dc1cb279c91420009db261d": {
+  "name": "Home.Made.Nation",
+  "source": "pluto",
+  "id": "5dc1cb279c91420009db261d"
+ },
+ "HomesUnderHammer.us": {
+  "name": "Homes Under Hammer",
+  "source": "samsung",
+  "id": "GBBC900013K9"
+ },
+ "634f3011f4fff20007431641": {
+  "name": "I Love Lucy",
+  "source": "pluto",
+  "id": "634f3011f4fff20007431641"
+ },
+ "6450209d939a5900084dba1d": {
+  "name": "iCarly",
+  "source": "pluto",
+  "id": "6450209d939a5900084dba1d"
+ },
+ "ImpossibleQuizShow.us": {
+  "name": "Impossible Quiz Show",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-6308fa9c0417b7074a4ad959"
+ },
+ "61c49f1495f417000731cef0": {
+  "name": "Inside Crime",
+  "source": "pluto",
+  "id": "61c49f1495f417000731cef0"
+ },
+ "IONPlus.us": {
+  "name": "ION Plus",
+  "source": "roku",
+  "id": "ec00d5b4b8e651b499d3063f48d9e516"
+ },
+ "IONTV.us": {
+  "name": "ION TV",
+  "source": "roku",
+  "id": "7df7b616c8b2562191428c1eea9550bf"
+ },
+ "66a105f4a79dea0008aa5e0f": {
+  "name": "JAG",
+  "source": "pluto",
+  "id": "66a105f4a79dea0008aa5e0f"
+ },
+ "60fb040d4795a6000762fe8f": {
+  "name": "Kartoon Channel!",
+  "source": "pluto",
+  "id": "60fb040d4795a6000762fe8f"
+ },
+ "5db0ad56edc89300090d2ebb": {
+  "name": "Kids Movie Club",
+  "source": "pluto",
+  "id": "5db0ad56edc89300090d2ebb"
+ },
+ "KidsFlix.us": {
+  "name": "KidsFlix",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-5eea605574085f0040ddc797"
+ },
+ "60fb01a24795a6000762fe83": {
+  "name": "LEGO Kids TV",
+  "source": "pluto",
+  "id": "60fb01a24795a6000762fe83"
+ },
+ "51c75f7bb6f26ba1cd00002f": {
+  "name": "Little Stars Universe",
+  "source": "pluto",
+  "id": "51c75f7bb6f26ba1cd00002f"
+ },
+ "5ce5a8954311f992edbe1da2": {
+  "name": "Logo Pluto TV",
+  "source": "pluto",
+  "id": "5ce5a8954311f992edbe1da2"
+ },
+ "LoneStar.us": {
+  "name": "Lone Star",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-6196c9241d310bf925e02616"
+ },
+ "LoveThyNeighbor.us": {
+  "name": "Love Thy Neighbor",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-685f0e1fa7111a932d28f1a6"
+ },
+ "63eb95baa99571000898a078": {
+  "name": "MacGyver",
+  "source": "pluto",
+  "id": "63eb95baa99571000898a078"
+ },
+ "MadeInHollywood.us": {
+  "name": "Made In Hollywood",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-60db63d29ec966002c9ea6f0"
+ },
+ "66bb3212fe11e5000883ea6b": {
+  "name": "Married with Children",
+  "source": "pluto",
+  "id": "66bb3212fe11e5000883ea6b"
+ },
+ "60f754f98185580007eb0754": {
+  "name": "Matlock",
+  "source": "pluto",
+  "id": "60f754f98185580007eb0754"
+ },
+ "McLeodsDaughters.us": {
+  "name": "McLeod's Daughters",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-6515fd4f2ff655e77635c628"
+ },
+ "MidnightPulp.us": {
+  "name": "Midnight Pulp",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-5ef4e1b40d9ad000423c4427"
+ },
+ "5cbf6a868a1bce4a3d52a5e9": {
+  "name": "Midsomer Murders",
+  "source": "pluto",
+  "id": "5cbf6a868a1bce4a3d52a5e9"
+ },
+ "5f77977bd924d80007eee60c": {
+  "name": "Mission Impossible",
+  "source": "pluto",
+  "id": "5f77977bd924d80007eee60c"
+ },
+ "62e91c3add66e00007eeb24c": {
+  "name": "More Pluto TV Comedy",
+  "source": "pluto",
+  "id": "62e91c3add66e00007eeb24c"
+ },
+ "6532e6a9bdf3cf000887ab29": {
+  "name": "More True Crime",
+  "source": "pluto",
+  "id": "6532e6a9bdf3cf000887ab29"
+ },
+ "613260e4bdb71c00070d63fa": {
+  "name": "More TV Drama",
+  "source": "pluto",
+  "id": "613260e4bdb71c00070d63fa"
+ },
+ "6132619f9ddaa50007e7dd86": {
+  "name": "More TV Sitcoms",
+  "source": "pluto",
+  "id": "6132619f9ddaa50007e7dd86"
+ },
+ "Movies.us": {
+  "name": "Movies!",
+  "source": "epgshare_us2",
+  "names": [
+   "Movies!",
+   "Movies"
+  ]
+ },
+ "645e7828e1979c00087b75b4": {
+  "name": "MovieSphere",
+  "source": "pluto",
+  "id": "645e7828e1979c00087b75b4"
+ },
+ "545943f1c9f133a519bbac92": {
+  "name": "MST3K",
+  "source": "pluto",
+  "id": "545943f1c9f133a519bbac92"
+ },
+ "66a01b52a4ee27000808ea36": {
+  "name": "MTV Rocks",
+  "source": "pluto",
+  "id": "66a01b52a4ee27000808ea36"
+ },
+ "61c4a09d6c959f0007189c93": {
+  "name": "Mystery TV",
+  "source": "pluto",
+  "id": "61c4a09d6c959f0007189c93"
+ },
+ "66e0b4866ad04d0008fff4d8": {
+  "name": "Mythbusters",
+  "source": "pluto",
+  "id": "66e0b4866ad04d0008fff4d8"
+ },
+ "MyTimeMovieNetworkEast.us": {
+  "name": "MyTime Movie Network East",
+  "source": "roku",
+  "id": "be3c81de355c56f89cbf99301735cfd2"
+ },
+ "5da0c85bd2c9c10009370984": {
+  "name": "Naruto",
+  "source": "pluto",
+  "id": "5da0c85bd2c9c10009370984"
+ },
+ "6675c742ca74680008566b88": {
+  "name": "Nash Bridges",
+  "source": "pluto",
+  "id": "6675c742ca74680008566b88"
+ },
+ "65cf8d7428730900087c5907": {
+  "name": "Nashville",
+  "source": "pluto",
+  "id": "65cf8d7428730900087c5907"
+ },
+ "63eb947c4e83e70008ab877b": {
+  "name": "NCIS",
+  "source": "pluto",
+  "id": "63eb947c4e83e70008ab877b"
+ },
+ "66a106c8a79dea0008aa5ef3": {
+  "name": "NCIS: Los Angeles",
+  "source": "pluto",
+  "id": "66a106c8a79dea0008aa5ef3"
+ },
+ "5ca6748a37b88b269472dad9": {
+  "name": "Nick Jr. Pluto TV",
+  "source": "pluto",
+  "id": "5ca6748a37b88b269472dad9"
+ },
+ "5ca673e0d0bd6c2689c94ce3": {
+  "name": "Nickelodeon Pluto TV",
+  "source": "pluto",
+  "id": "5ca673e0d0bd6c2689c94ce3"
+ },
+ "654ca7f92c1d3300086b608c": {
+  "name": "Nicktoons",
+  "source": "pluto",
+  "id": "654ca7f92c1d3300086b608c"
+ },
+ "NOST.us": {
+  "name": "NOST",
+  "source": "epgshare_us2",
+  "names": [
+   "NOST"
+  ]
+ },
+ "67f960c5441853fe50e7afc1": {
+  "name": "Numbers",
+  "source": "pluto",
+  "id": "67f960c5441853fe50e7afc1"
+ },
+ "5f7790b3ed0c88000720b241": {
+  "name": "One Piece",
+  "source": "pluto",
+  "id": "5f7790b3ed0c88000720b241"
+ },
+ "66c638726838ee00085ac20d": {
+  "name": "OuterSphere",
+  "source": "pluto",
+  "id": "66c638726838ee00085ac20d"
+ },
+ "Outlaw.us": {
+  "name": "Outlaw",
+  "source": "roku",
+  "id": "560b0094d453cc82e2a38674aa56c072"
+ },
+ "5cb0cae7a461406ffe3f5213": {
+  "name": "Paramount Movie Channel",
+  "source": "pluto",
+  "id": "5cb0cae7a461406ffe3f5213"
+ },
+ "5ff8c708653d080007361b14": {
+  "name": "Paramount+ Picks",
+  "source": "pluto",
+  "id": "5ff8c708653d080007361b14"
+ },
+ "60804d85858bd00007c5d591": {
+  "name": "Paranormal State",
+  "source": "pluto",
+  "id": "60804d85858bd00007c5d591"
+ },
+ "640a64bd73e013000893d4e0": {
+  "name": "PBS Nature",
+  "source": "pluto",
+  "id": "640a64bd73e013000893d4e0"
+ },
+ "PeopleAreAwesome.us": {
+  "name": "People Are Awesome",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-5f0ff263d71dcb00449ec021"
+ },
+ "6197086891ddd4000739941a": {
+  "name": "Perry Mason",
+  "source": "pluto",
+  "id": "6197086891ddd4000739941a"
+ },
+ "66dad50215d2c60008d7afbd": {
+  "name": "Pluto Classic Movie Westerns",
+  "source": "pluto",
+  "id": "66dad50215d2c60008d7afbd"
+ },
+ "66d717d2abec540008ba7ec4": {
+  "name": "Pluto TV 80's Action",
+  "source": "pluto",
+  "id": "66d717d2abec540008ba7ec4"
+ },
+ "561d7d484dc7c8770484914a": {
+  "name": "Pluto TV Action",
+  "source": "pluto",
+  "id": "561d7d484dc7c8770484914a"
+ },
+ "62ea3c2e4823db00072788ed": {
+  "name": "Pluto TV Action Movies",
+  "source": "pluto",
+  "id": "62ea3c2e4823db00072788ed"
+ },
+ "5812b7d3249444e05d09cc49": {
+  "name": "Pluto TV Anime",
+  "source": "pluto",
+  "id": "5812b7d3249444e05d09cc49"
+ },
+ "67ed8f7e443f0671bc2b2368": {
+  "name": "Pluto TV Anime Movies",
+  "source": "pluto",
+  "id": "67ed8f7e443f0671bc2b2368"
+ },
+ "663b9dc7cb3ea10008f1a0ce": {
+  "name": "Pluto TV Bang Bang",
+  "source": "pluto",
+  "id": "663b9dc7cb3ea10008f1a0ce"
+ },
+ "68d25c623175a2780d051d3a": {
+  "name": "Pluto TV Classic TV Variety",
+  "source": "pluto",
+  "id": "68d25c623175a2780d051d3a"
+ },
+ "5a4d3a00ad95e4718ae8d8db": {
+  "name": "Pluto TV Comedy",
+  "source": "pluto",
+  "id": "5a4d3a00ad95e4718ae8d8db"
+ },
+ "62ea3d24b8e02600071fa296": {
+  "name": "Pluto TV Comedy Movies",
+  "source": "pluto",
+  "id": "62ea3d24b8e02600071fa296"
+ },
+ "5f31fd1b4c510e00071c3103": {
+  "name": "Pluto TV Crime Drama",
+  "source": "pluto",
+  "id": "5f31fd1b4c510e00071c3103"
+ },
+ "5f4d8594eb979c0007706de7": {
+  "name": "Pluto TV Crime Movies",
+  "source": "pluto",
+  "id": "5f4d8594eb979c0007706de7"
+ },
+ "5c665db3e6c01b72c4977bc2": {
+  "name": "Pluto TV Cult Films",
+  "source": "pluto",
+  "id": "5c665db3e6c01b72c4977bc2"
+ },
+ "5b4e92e4694c027be6ecece1": {
+  "name": "Pluto TV Drama",
+  "source": "pluto",
+  "id": "5b4e92e4694c027be6ecece1"
+ },
+ "62bdb0bcd707b9000739d2e5": {
+  "name": "Pluto TV Drama Movies",
+  "source": "pluto",
+  "id": "62bdb0bcd707b9000739d2e5"
+ },
+ "5b64a245a202b3337f09e51d": {
+  "name": "Pluto TV Fantastic",
+  "source": "pluto",
+  "id": "5b64a245a202b3337f09e51d"
+ },
+ "693adae77f21340ef9746f56": {
+  "name": "Pluto TV FBI",
+  "source": "pluto",
+  "id": "693adae77f21340ef9746f56"
+ },
+ "68fbf8101d26140175db8b58": {
+  "name": "Pluto TV Franchise Favorites",
+  "source": "pluto",
+  "id": "68fbf8101d26140175db8b58"
+ },
+ "6036e7c385749f00075dbd3b": {
+  "name": "Pluto TV Game Shows",
+  "source": "pluto",
+  "id": "6036e7c385749f00075dbd3b"
+ },
+ "569546031a619b8f07ce6e25": {
+  "name": "Pluto TV Horror",
+  "source": "pluto",
+  "id": "569546031a619b8f07ce6e25"
+ },
+ "64b585f84ea480000838e446": {
+  "name": "Pluto TV Icons",
+  "source": "pluto",
+  "id": "64b585f84ea480000838e446"
+ },
+ "5dcde2ac4bc6c500094ab45b": {
+  "name": "Pluto TV Junior",
+  "source": "pluto",
+  "id": "5dcde2ac4bc6c500094ab45b"
+ },
+ "5dd6dae8ce788b0009eaf77b": {
+  "name": "Pluto TV Kids",
+  "source": "pluto",
+  "id": "5dd6dae8ce788b0009eaf77b"
+ },
+ "66c8cae7fed35b0008580ec0": {
+  "name": "Pluto TV Kids Club",
+  "source": "pluto",
+  "id": "66c8cae7fed35b0008580ec0"
+ },
+ "5d8beeb39b5d5d5f8c672530": {
+  "name": "Pluto TV Lives",
+  "source": "pluto",
+  "id": "5d8beeb39b5d5d5f8c672530"
+ },
+ "62a0b070d4566c0007a0d1bd": {
+  "name": "Pluto TV Melrose Place",
+  "source": "pluto",
+  "id": "62a0b070d4566c0007a0d1bd"
+ },
+ "5bb3fea0f711fd76340eebff": {
+  "name": "Pluto TV Military",
+  "source": "pluto",
+  "id": "5bb3fea0f711fd76340eebff"
+ },
+ "617b37b361e0fd0008cfd8c5": {
+  "name": "Pluto TV Reaction",
+  "source": "pluto",
+  "id": "617b37b361e0fd0008cfd8c5"
+ },
+ "5f1212ad1728050007a523b8": {
+  "name": "Pluto TV Retro",
+  "source": "pluto",
+  "id": "5f1212ad1728050007a523b8"
+ },
+ "69a9ae4d3bd16a4ed04240d7": {
+  "name": "Pluto TV Retro Action Movies",
+  "source": "pluto",
+  "id": "69a9ae4d3bd16a4ed04240d7"
+ },
+ "69aee8a1acb7eb0bb68df641": {
+  "name": "Pluto TV Retro Crime Action",
+  "source": "pluto",
+  "id": "69aee8a1acb7eb0bb68df641"
+ },
+ "630f1e6073bd1800082107f0": {
+  "name": "Pluto TV Retro Crime Drama",
+  "source": "pluto",
+  "id": "630f1e6073bd1800082107f0"
+ },
+ "6408b41b83f58900081d91ad": {
+  "name": "Pluto TV Retro Kid",
+  "source": "pluto",
+  "id": "6408b41b83f58900081d91ad"
+ },
+ "5a66795ef91fef2c7031c599": {
+  "name": "Pluto TV Romance",
+  "source": "pluto",
+  "id": "5a66795ef91fef2c7031c599"
+ },
+ "5b4fc274694c027be6ed3eea": {
+  "name": "Pluto TV Sci-Fi",
+  "source": "pluto",
+  "id": "5b4fc274694c027be6ed3eea"
+ },
+ "5de802659167b10009e7deba": {
+  "name": "Pluto TV Series Retro",
+  "source": "pluto",
+  "id": "5de802659167b10009e7deba"
+ },
+ "5ba3fb9c4b078e0f37ad34e8": {
+  "name": "Pluto TV Spotlight",
+  "source": "pluto",
+  "id": "5ba3fb9c4b078e0f37ad34e8"
+ },
+ "5f4d863b98b41000076cd061": {
+  "name": "Pluto TV Staff Picks",
+  "source": "pluto",
+  "id": "5f4d863b98b41000076cd061"
+ },
+ "5c6dc88fcd232425a6e0f06e": {
+  "name": "Pluto TV Terror",
+  "source": "pluto",
+  "id": "5c6dc88fcd232425a6e0f06e"
+ },
+ "66aa67493a4ad2000806d91b": {
+  "name": "Pluto TV Terror Trash",
+  "source": "pluto",
+  "id": "66aa67493a4ad2000806d91b"
+ },
+ "67352ed93a61d4000881f9fa": {
+  "name": "Pluto TV The Twilight Zone",
+  "source": "pluto",
+  "id": "67352ed93a61d4000881f9fa"
+ },
+ "5b4e69e08291147bd04a9fd7": {
+  "name": "Pluto TV Thrillers",
+  "source": "pluto",
+  "id": "5b4e69e08291147bd04a9fd7"
+ },
+ "673247127d5da5000817b4d6": {
+  "name": "Pluto TV Trending Now",
+  "source": "pluto",
+  "id": "673247127d5da5000817b4d6"
+ },
+ "5b4e94282d4ec87bdcbb87cd": {
+  "name": "Pluto TV Westerns",
+  "source": "pluto",
+  "id": "5b4e94282d4ec87bdcbb87cd"
+ },
+ "Portlandia.us": {
+  "name": "Portlandia",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-61d735fea7b7c7f703418512"
+ },
+ "634f307c7a068e00072c9982": {
+  "name": "Rawhide",
+  "source": "pluto",
+  "id": "634f307c7a068e00072c9982"
+ },
+ "6996296087742204bff43147": {
+  "name": "Ridiculousness",
+  "source": "pluto",
+  "id": "6996296087742204bff43147"
+ },
+ "58d947b9e420d8656ee101ab": {
+  "name": "RiffTrax",
+  "source": "pluto",
+  "id": "58d947b9e420d8656ee101ab"
+ },
+ "62c5d80dc6de440007e033eb": {
+  "name": "Runtime",
+  "source": "pluto",
+  "id": "62c5d80dc6de440007e033eb"
+ },
+ "5fb584b7613a31000789de5a": {
+  "name": "Ryan and Friends",
+  "source": "pluto",
+  "id": "5fb584b7613a31000789de5a"
+ },
+ "ShoutFactoryTV.us": {
+  "name": "Shout! Factory TV",
+  "source": "samsung",
+  "id": "USBD1200021JM"
+ },
+ "633354b63df9700007f6a1b7": {
+  "name": "Sitcom Legends",
+  "source": "pluto",
+  "id": "633354b63df9700007f6a1b7"
+ },
+ "67882c1c7b11714b795c2008": {
+  "name": "Sketchy AF",
+  "source": "pluto",
+  "id": "67882c1c7b11714b795c2008"
+ },
+ "5f21ea08007a49000762d349": {
+  "name": "Smithsonian Channel Selects",
+  "source": "pluto",
+  "id": "5f21ea08007a49000762d349"
+ },
+ "SonyMovies.us": {
+  "name": "Sony Movies",
+  "source": "epgshare_us2",
+  "names": [
+   "Sony Movies",
+   "Sony Movie Channel"
+  ]
+ },
+ "62bdb1c5e25122000798ac79": {
+  "name": "South Park",
+  "source": "pluto",
+  "id": "62bdb1c5e25122000798ac79"
+ },
+ "663115d923e24f000843b49c": {
+  "name": "South Park: Welcome to Canada!",
+  "source": "pluto",
+  "id": "663115d923e24f000843b49c"
+ },
+ "63f87d057533d80008ab9549": {
+  "name": "SpongeBob SquarePants",
+  "source": "pluto",
+  "id": "63f87d057533d80008ab9549"
+ },
+ "5efbd39f8c4ce900075d7698": {
+  "name": "Star Trek",
+  "source": "pluto",
+  "id": "5efbd39f8c4ce900075d7698"
+ },
+ "StarzKidsFamily.us": {
+  "name": "Starz Kids & Family",
+  "source": "epgshare_us2",
+  "names": [
+   "Starz Kids & Family",
+   "Starz Kids and Family",
+   "Starz Kids"
+  ]
+ },
+ "5f24662bebe0f0000767de32": {
+  "name": "Supernatural Drama",
+  "source": "pluto",
+  "id": "5f24662bebe0f0000767de32"
+ },
+ "TCM.us": {
+  "name": "TCM",
+  "source": "epgshare_us2",
+  "names": [
+   "Turner Classic Movies",
+   "TCM"
+  ]
+ },
+ "5d81607ab737153ea3c1c80e": {
+  "name": "The Addams Family",
+  "source": "pluto",
+  "id": "5d81607ab737153ea3c1c80e"
+ },
+ "TheAsylum.us": {
+  "name": "The Asylum",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-6627ab12580825e8a7bc4f04"
+ },
+ "TheConners.us": {
+  "name": "The Conners",
+  "source": "roku",
+  "id": "f2d2afeb40ccfeaf7c4c02b75e710b6f"
+ },
+ "5f7794a788d29000079d2f07": {
+  "name": "The Love Boat",
+  "source": "pluto",
+  "id": "5f7794a788d29000079d2f07"
+ },
+ "5aea40b35126c2157123aa64": {
+  "name": "The New Detectives",
+  "source": "pluto",
+  "id": "5aea40b35126c2157123aa64"
+ },
+ "643f035d5a0cd50008361534": {
+  "name": "The Price Is Right",
+  "source": "pluto",
+  "id": "643f035d5a0cd50008361534"
+ },
+ "5f7791b8372da90007fd45e6": {
+  "name": "The Price Is Right: The Barker Era",
+  "source": "pluto",
+  "id": "5f7791b8372da90007fd45e6"
+ },
+ "5e825550e758c700077b0aef": {
+  "name": "The Rifleman",
+  "source": "pluto",
+  "id": "5e825550e758c700077b0aef"
+ },
+ "62fa8176b9884200074ef5ae": {
+  "name": "The Walking Dead Universe",
+  "source": "pluto",
+  "id": "62fa8176b9884200074ef5ae"
+ },
+ "664e640a0120f40008be4582": {
+  "name": "The Wild Wild West",
+  "source": "pluto",
+  "id": "664e640a0120f40008be4582"
+ },
+ "5d51e791b7dba3b2ae990ab2": {
+  "name": "This Old House",
+  "source": "pluto",
+  "id": "5d51e791b7dba3b2ae990ab2"
+ },
+ "5ef3977e5d773400077de284": {
+  "name": "Three's Company",
+  "source": "pluto",
+  "id": "5ef3977e5d773400077de284"
+ },
+ "5ff608e60e2996000768c366": {
+  "name": "Tokusato",
+  "source": "pluto",
+  "id": "5ff608e60e2996000768c366"
+ },
+ "5dae084727c8af0009fe40a4": {
+  "name": "Tosh.0",
+  "source": "pluto",
+  "id": "5dae084727c8af0009fe40a4"
+ },
+ "5d0c16d686454ead733d08f8": {
+  "name": "Totally Turtles",
+  "source": "pluto",
+  "id": "5d0c16d686454ead733d08f8"
+ },
+ "TransformersTV.us": {
+  "name": "Transformers TV",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-644a675d5b1d51b6a8d18607"
+ },
+ "TrueCrimeNow.us": {
+  "name": "True Crime Now",
+  "source": "roku",
+  "id": "4f4e0f3d9e1f5c8c9e627514fc5a071d"
+ },
+ "5c2d64ffbdf11b71587184b8": {
+  "name": "TV Land Sitcoms",
+  "source": "pluto",
+  "id": "5c2d64ffbdf11b71587184b8"
+ },
+ "6549341853fc9700083901ac": {
+  "name": "Universal Crime",
+  "source": "pluto",
+  "id": "6549341853fc9700083901ac"
+ },
+ "5b4e96a0423e067bd6df6901": {
+  "name": "Unsolved Mysteries",
+  "source": "pluto",
+  "id": "5b4e96a0423e067bd6df6901"
+ },
+ "WatchitScream.us": {
+  "name": "Watch it Scream!",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-621671d05abdd3d5556a1baf"
+ },
+ "WeedsNurseJackie.us": {
+  "name": "Weeds & Nurse Jackie",
+  "source": "plex",
+  "id": "6a1610bebdf296985fd95603-66915d35086cb6d46eae12c8"
+ },
+ "5e8df4bc16e34700077e77d3": {
+  "name": "Western TV",
+  "source": "pluto",
+  "id": "5e8df4bc16e34700077e77d3"
+ },
+ "5d48678d34ceb37d3c458a55": {
+  "name": "Wild 'N Out",
+  "source": "pluto",
+  "id": "5d48678d34ceb37d3c458a55"
+ },
+ "60817936fd2d70000763d2b2": {
+  "name": "Wild at Heart",
+  "source": "pluto",
+  "id": "60817936fd2d70000763d2b2"
+ },
+ "5f4ec10ed9636f00089b8c89": {
+  "name": "Yu-Gi-Oh!",
+  "source": "pluto",
+  "id": "5f4ec10ed9636f00089b8c89"
+ },
+ "66b227b446762a000846c208": {
+  "name": "Z Nation",
+  "source": "pluto",
+  "id": "66b227b446762a000846c208"
+ }
+}

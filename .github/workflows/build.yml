@@ -3,6 +3,7 @@ name: Build
 on:
   push:
     branches: [main]
+    paths-ignore: ['epg/**', '.github/workflows/guide.yml']
   pull_request:
   workflow_dispatch:
 
