@@ -69,7 +69,6 @@ fun SettingsHubScreen(
     onOpenWebManager: () -> Unit,
     onOpenDisplay: () -> Unit,
     onOpenParental: () -> Unit,
-    onOpenSync: () -> Unit,
     onOpenDiagnostics: () -> Unit,
     onOpenAbout: () -> Unit,
     onBack: () -> Unit,
@@ -82,7 +81,6 @@ fun SettingsHubScreen(
         HubEntry(Icons.Filled.PhoneAndroid, stringResource(R.string.settings_webmanager_title), stringResource(R.string.settings_webmanager_subtitle), onOpenWebManager),
         HubEntry(Icons.Filled.Tune, stringResource(R.string.settings_display_title), stringResource(R.string.settings_display_subtitle), onOpenDisplay),
         HubEntry(Icons.Filled.Lock, stringResource(R.string.settings_parental_title), stringResource(R.string.settings_parental_subtitle), onOpenParental),
-        HubEntry(Icons.Filled.Sync, stringResource(R.string.settings_sync_title), stringResource(R.string.settings_sync_subtitle), onOpenSync),
         HubEntry(Icons.Filled.Speed, stringResource(R.string.settings_diagnostics_title), stringResource(R.string.settings_diagnostics_subtitle), onOpenDiagnostics),
         HubEntry(Icons.Filled.Info, stringResource(R.string.settings_about_title), stringResource(R.string.settings_about_subtitle), onOpenAbout),
     )

@@ -79,7 +79,6 @@ import app.opentv.ui.settings.EpgSettingsScreen
 import app.opentv.ui.settings.ParentalControlsScreen
 import app.opentv.ui.settings.ProfilesScreen
 import app.opentv.ui.settings.ProvidersScreen
-import app.opentv.ui.settings.SyncScreen
 import app.opentv.ui.settings.SettingsHubScreen
 import app.opentv.ui.settings.WebManagerScreen
 import app.opentv.ui.theme.OpenTvTheme
@@ -223,7 +222,6 @@ object Routes {
     const val WEB_MANAGER = "web-manager"
     const val PROFILES = "profiles"
     const val PARENTAL = "parental"
-    const val SYNC = "sync"
     const val ABOUT = "about"
     const val DIAGNOSTICS = "diagnostics"
     const val OPTIMISE = "optimise"
@@ -383,16 +381,12 @@ private fun OpenTvApp(isTelevision: Boolean) {
                     onOpenWebManager = { navController.navigate(Routes.WEB_MANAGER) },
                     onOpenDisplay = { navController.navigate(Routes.APP_SETTINGS) },
                     onOpenParental = { navController.navigate(Routes.PARENTAL) },
-                    onOpenSync = { navController.navigate(Routes.SYNC) },
                     onOpenDiagnostics = { navController.navigate(Routes.DIAGNOSTICS) },
                     onOpenAbout = { navController.navigate(Routes.ABOUT) },
                     onBack = { navController.popBackStack() },
                 )
             }
 
-            composable(Routes.SYNC) {
-                SyncScreen(onBack = { navController.popBackStack() })
-            }
 
             composable(Routes.CHANNELS) {
                 ChannelManagerScreen(onBack = { navController.popBackStack() })

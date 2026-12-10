@@ -402,6 +402,8 @@ fun HomeScreen(
     val previewVisible = previewEnabled
     // The number of the channel actually playing in the preview window (shown on the Watch bubble).
     var previewChannelNumber by remember { mutableStateOf<Int?>(null) }
+    // The channel itself, so Watch goes back to what's playing rather than what's highlighted.
+    var previewChannel by remember { mutableStateOf<Channel?>(null) }
     LaunchedEffect(
         previewChannelId,
         previewEnabled,
@@ -411,6 +413,7 @@ fun HomeScreen(
         if (!screenResumed) return@LaunchedEffect
         if (!previewEnabled || previewChannelId == null) {
             previewChannelNumber = null
+            previewChannel = null
             liveSession.stop()
             return@LaunchedEffect
         }
@@ -423,6 +426,7 @@ fun HomeScreen(
             return@LaunchedEffect
         }
         previewChannelNumber = channel.number
+        previewChannel = channel
         val source = graph.sourceRepository.byId(channel.sourceId)
         liveSession.playPreview(
             PlayerController.Request(
@@ -666,7 +670,7 @@ fun HomeScreen(
                 if (!compact) GuidePreview(
                     row = highlightedRow,
                     nowMillis = nowMillis,
-                    onWatch = { highlightedRow?.let { goFullscreen(it.primary) } },
+                    onWatch = { (previewChannel ?: highlightedRow?.primary)?.let { goFullscreen(it) } },
                     onRefresh = onRefresh,
                     onOpenSettings = onOpenSettings,
                     onOpenSearch = onOpenSearch,

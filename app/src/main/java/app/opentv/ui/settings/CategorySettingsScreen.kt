@@ -70,7 +70,7 @@ import app.opentv.ui.CategoriesViewModel
 import app.opentv.ui.ScreenHeader
 
 /**
- * Settings screen to hide or reorder entire categories of TV channels, shows and VOD.
+ * Settings screen to hide or reorder entire categories of TV channels.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -102,32 +102,6 @@ fun CategorySettingsScreen(
         }
 
         Spacer(Modifier.height(18.dp))
-
-        // Kind selection tabs: TV Channels, Shows, VOD. They wrap on a narrow phone, where three
-        // in a row don't fit and the last one would be squeezed to a letter per line.
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            CategoryKindTab(
-                title = stringResource(R.string.nav_live_tv),
-                icon = Icons.Filled.LiveTv,
-                selected = selectedKind == StreamKind.LIVE,
-                onClick = { viewModel.selectKind(StreamKind.LIVE) },
-            )
-            CategoryKindTab(
-                title = stringResource(R.string.nav_shows),
-                icon = Icons.Filled.Tv,
-                selected = selectedKind == StreamKind.SERIES,
-                onClick = { viewModel.selectKind(StreamKind.SERIES) },
-            )
-            CategoryKindTab(
-                title = stringResource(R.string.nav_movies),
-                icon = Icons.Filled.Movie,
-                selected = selectedKind == StreamKind.MOVIE,
-                onClick = { viewModel.selectKind(StreamKind.MOVIE) },
-            )
-        }
 
         // Provider filter if multiple sources configured
         if (sources.size > 1) {
@@ -240,58 +214,6 @@ fun CategorySettingsScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun CategoryKindTab(
-    title: String,
-    icon: ImageVector,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    var focused by remember { mutableStateOf(false) }
-    Row(
-        modifier = Modifier
-            .onFocusChanged { focused = it.isFocused }
-            .clip(RoundedCornerShape(20.dp))
-            .background(
-                when {
-                    focused -> MaterialTheme.colorScheme.primary
-                    selected -> MaterialTheme.colorScheme.primaryContainer
-                    else -> MaterialTheme.colorScheme.surfaceVariant
-                },
-            )
-            .then(
-                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.onPrimary, RoundedCornerShape(20.dp))
-                else Modifier,
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            modifier = Modifier.size(18.dp),
-            tint = when {
-                focused -> MaterialTheme.colorScheme.onPrimary
-                selected -> MaterialTheme.colorScheme.onPrimaryContainer
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            title,
-            maxLines = 1,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-            color = when {
-                focused -> MaterialTheme.colorScheme.onPrimary
-                selected -> MaterialTheme.colorScheme.onPrimaryContainer
-                else -> MaterialTheme.colorScheme.onSurfaceVariant
-            },
-        )
     }
 }
 

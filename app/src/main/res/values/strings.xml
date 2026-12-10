@@ -127,7 +127,7 @@
     <string name="settings_guide_subtitle">Guide sources and free XMLTV feeds</string>
     <string name="settings_channels_subtitle">Hide or favorite individual channels</string>
     <string name="settings_categories_title">Categories</string>
-    <string name="settings_categories_subtitle">Hide or reorder TV channels, shows and VOD categories</string>
+    <string name="settings_categories_subtitle">Hide or reorder TV channel categories</string>
     <string name="settings_manage_categories_button">Manage categories (reorder or hide)</string>
     <string name="categories_count_summary">%1$d categories (%2$d hidden)</string>
     <string name="categories_show_all">Show all</string>
@@ -143,8 +143,6 @@
     <string name="settings_display_subtitle">Theme, subtitles, live guide preview</string>
     <string name="settings_parental_title">Parental controls</string>
     <string name="settings_parental_subtitle">PIN lock and hide adult categories</string>
-    <string name="settings_sync_title">Sync watch history</string>
-    <string name="settings_sync_subtitle">Copy continue-watching to another device over wifi</string>
     <string name="settings_about_title">About</string>
     <string name="settings_about_subtitle">Version, updates, license and links</string>
 
@@ -306,22 +304,6 @@
     <string name="epg_suggestion_body">Your channels look like they are from one region, and a free guide covers it: %1$s. Turning it on downloads it from a third-party server, so it only happens if you say so.</string>
     <string name="epg_suggestion_accept">Turn it on</string>
     <string name="epg_suggestion_dismiss">Not now</string>
-    <!-- ============================ Sync watch history ============================ -->
-    <string name="sync_desc">Copy your continue-watching between two OpenTV devices over your own wifi — nothing leaves the house, and no account is involved.</string>
-    <string name="sync_share_from_here">Share from here</string>
-    <string name="sync_receive">Receive</string>
-    <string name="sync_ready_to_share">Ready to share</string>
-    <string name="sync_on_other_device">On the other device: Settings → Sync → Receive, and enter:</string>
-    <string name="sync_address">Address</string>
-    <string name="sync_code">Code</string>
-    <string name="sync_type_in_one_go">Or type it in one go:  %1$s#%2$s</string>
-    <string name="sync_stop_sharing">Stop sharing</string>
-    <string name="sync_will_share">This device will share its watch history for a few minutes, behind a code.</string>
-    <string name="sync_start_sharing">Start sharing</string>
-    <string name="sync_type_what_shows">Type what the other device shows</string>
-    <string name="sync_connect">Connect</string>
-    <string name="sync_connecting">Connecting…</string>
-    <string name="sync_synced_items">Synced %1$d item(s).</string>
 
     <!-- ============================ About ============================ -->
     <string name="about_title">About OpenTV</string>

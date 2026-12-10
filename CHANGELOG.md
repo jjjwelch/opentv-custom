@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.4-11
+
+Custom build (jjjwelch/opentv-custom).
+
+- **Watch goes back to what's playing.** Selecting the video window (or its Watch button) opens the
+  channel playing in it, not the one highlighted in the guide.
+- **Categories settings are TV-only.** The Shows and Movies tabs are gone.
+- **"Sync watch history" removed**, with its device-to-device sharing code and its text in every
+  language.
+
 ## 0.14.4-10
 
 Custom build (jjjwelch/opentv-custom).
