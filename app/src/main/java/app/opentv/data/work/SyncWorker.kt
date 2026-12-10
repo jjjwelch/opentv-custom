@@ -43,10 +43,10 @@ class SyncWorker(
         for (source in sources) {
             when (val result = graph.catalogRepository.sync(source, now)) {
                 is CatalogRepository.SyncResult.Success ->
-                    Log.i(TAG, "Catalogue for ${source.name}: ${result.channelCount} channels")
+                    Log.i(TAG, "Catalog for ${source.name}: ${result.channelCount} channels")
                 is CatalogRepository.SyncResult.Failed -> {
                     anyFailed = true
-                    Log.w(TAG, "Catalogue for ${source.name} failed: ${result.reason}")
+                    Log.w(TAG, "Catalog for ${source.name} failed: ${result.reason}")
                 }
             }
 
@@ -58,7 +58,7 @@ class SyncWorker(
         if (summary.feedsFailed > 0) anyFailed = true
         Log.i(
             TAG,
-            "Guide: ${summary.programmesWritten} programmes from ${summary.feedsSucceeded} " +
+            "Guide: ${summary.programmesWritten} programs from ${summary.feedsSucceeded} " +
                 "feed(s), ${summary.channelsMatched}/${summary.channelsTotal} channels matched",
         )
 

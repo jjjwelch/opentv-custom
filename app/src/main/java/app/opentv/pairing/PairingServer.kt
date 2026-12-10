@@ -225,7 +225,7 @@ class PairingServer(private val scope: CoroutineScope) {
                     ),
                 )
                 stop()
-                _state.value = State.Failed("Too many incorrect codes. Pairing cancelled.")
+                _state.value = State.Failed("Too many incorrect codes. Pairing canceled.")
                 return
             }
             output.write(

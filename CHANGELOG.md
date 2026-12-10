@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.4-10
+
+Custom build (jjjwelch/opentv-custom).
+
+- **US English spelling** throughout the app and the browser channel manager: favorite, program,
+  license, optimize, organize, catalog, canceled.
+- **14 more color themes:** Teal, Cyan, Sky blue, Indigo, Lavender, Magenta, Pink, Coral, Crimson,
+  Gold, Lime, Mint, Brown and Slate (Settings → Appearance → Color theme).
+
 ## 0.14.4-9
 
 Custom build (jjjwelch/opentv-custom).

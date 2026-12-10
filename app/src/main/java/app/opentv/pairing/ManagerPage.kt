@@ -159,7 +159,7 @@ object ManagerPage {
               <div id="back" class="back">&#8249;&nbsp;Categories</div>
               <h2 id="chanHead" class="chanhead"></h2>
               <div id="catToggle" class="cattoggle"><span class="txt" id="catToggleTxt"></span><div class="btn eye" id="catToggleBtn"></div></div>
-              <p class="hint" id="chanHint">Tap a name to rename. Star to favourite, eye to hide, arrows to reorder.</p>
+              <p class="hint" id="chanHint">Tap a name to rename. Star to favorite, eye to hide, arrows to reorder.</p>
               <div id="chanList" class="list"></div>
               <div id="chanEmpty" class="empty" hidden></div>
             </section>
@@ -363,11 +363,11 @@ object ManagerPage {
             var star = document.createElement('div');
             star.className = 'btn star' + (c.favourite ? ' on' : '');
             star.innerHTML = c.favourite ? '&#9733;' : '&#9734;';
-            star.title = 'Favourite';
+            star.title = 'Favorite';
             star.onclick = function(){
               var target = !c.favourite;
               post('/channel', { id: c.id, favourite: target })
-                .then(function(){ c.favourite = target; star.className = 'btn star' + (target ? ' on' : ''); star.innerHTML = target ? '&#9733;' : '&#9734;'; setStatus(target ? 'Favourited' : 'Unfavourited', 'ok'); })
+                .then(function(){ c.favourite = target; star.className = 'btn star' + (target ? ' on' : ''); star.innerHTML = target ? '&#9733;' : '&#9734;'; setStatus(target ? 'Favorited' : 'Unfavorited', 'ok'); })
                 .catch(function(){ setStatus(UNREACH, 'err'); });
             };
 

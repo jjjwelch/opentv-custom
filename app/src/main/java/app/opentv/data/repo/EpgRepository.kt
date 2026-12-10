@@ -247,7 +247,7 @@ class EpgRepository(
                         feedDao.markSynced(
                             feed.id,
                             nowUtcMillis,
-                            "${result.programmes} programmes, ${result.channels} channels",
+                            "${result.programmes} programs, ${result.channels} channels",
                         )
                     }
                     is FeedResult.Empty -> {
@@ -371,7 +371,7 @@ class EpgRepository(
                 }
 
                 if (written == 0 && stats.programmeCount == 0) {
-                    return FeedResult.Empty("Downloaded, but contained no programmes.")
+                    return FeedResult.Empty("Downloaded, but contained no programs.")
                 }
                 return FeedResult.Success(written, stats.channelCount)
             }

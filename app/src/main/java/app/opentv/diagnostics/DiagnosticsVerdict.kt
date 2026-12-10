@@ -124,7 +124,7 @@ object DiagnosticsVerdict {
             out += Finding(
                 Severity.WARN,
                 "The picture jumping back a few seconds: found the cause",
-                "The provider's server closed the stream mid-programme $reconnects times recently" +
+                "The provider's server closed the stream mid-program $reconnects times recently" +
                     (if (worstHost.isNotEmpty()) " (mostly $worstHost)" else "") +
                     ". Each time, the app reconnects by itself within a second or two, and the server starts the " +
                     "new connection slightly behind where the old one ended — so you see the last few seconds again" +

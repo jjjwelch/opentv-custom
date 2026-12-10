@@ -21,8 +21,8 @@
     <string name="exit_body">You\'ll go back to your TV\'s home screen.</string>
     <string name="exit_confirm">Leave</string>
     <string name="exit_cancel">Stay</string>
-    <string name="common_favourite">Favourite</string>
-    <string name="common_remove_favourite">Remove favourite</string>
+    <string name="common_favourite">Favorite</string>
+    <string name="common_remove_favourite">Remove favorite</string>
     <string name="common_keep_typing">Keep typing…</string>
     <string name="common_channels">Channels</string>
     <string name="common_try_again">Try again</string>
@@ -38,7 +38,7 @@
     <!-- ============================ My View / playback history ============================ -->
 
     <!-- ============================ Live TV guide / home ============================ -->
-    <string name="guide_favourites">★ Favourites</string>
+    <string name="guide_favourites">★ Favorites</string>
     <string name="guide_all_channels">All channels</string>
     <string name="guide_watch_from_start">▶  Watch from start (catch-up)</string>
     <string name="guide_catchup_link_failed">Couldn\'t build the catch-up link</string>
@@ -55,8 +55,8 @@
     <string name="guide_play_channel_with">Play channel with</string>
     <string name="guide_no_external_player">No external player installed</string>
     <string name="guide_watch_in_app">Watch in OpenTV</string>
-    <string name="guide_favourite_added">Added “%1$s” to favourites</string>
-    <string name="guide_favourite_removed">Removed “%1$s” from favourites</string>
+    <string name="guide_favourite_added">Added “%1$s” to favorites</string>
+    <string name="guide_favourite_removed">Removed “%1$s” from favorites</string>
     <string name="guide_later_header">Later — record or remind</string>
     <string name="catchup_yesterday">Yesterday %1$s</string>
     <string name="guide_no_info">No guide information</string>
@@ -64,7 +64,7 @@
     <string name="guide_loading_channels">Loading your channels</string>
     <string name="guide_fetching_desc">Fetching the channel list and guide from your provider. A large provider can take a couple of minutes the first time.</string>
     <string name="guide_building_desc">Building your guide from the channels saved on this device. On a big provider this takes a moment — it\'ll appear shortly.</string>
-    <string name="guide_no_favourites_title">No favourites yet</string>
+    <string name="guide_no_favourites_title">No favorites yet</string>
     <string name="guide_no_favourites_desc">Press the star on any channel and it lands here.</string>
     <string name="guide_no_channels_title">No channels yet</string>
     <string name="guide_add_provider_desc">Add a provider to get started.</string>
@@ -98,7 +98,7 @@
     <string name="player_turn_off">Turn off</string>
     <string name="player_last">Last</string>
     <string name="player_info">Info</string>
-    <string name="player_info_hint">Press Info for full programme details</string>
+    <string name="player_info_hint">Press Info for full program details</string>
     <string name="player_quality_standard">Standard</string>
     <string name="player_aspect_fit">Fit</string>
     <string name="player_aspect_fill">Fill</string>
@@ -125,7 +125,7 @@
     <string name="settings_providers_subtitle">Add, remove and re-test your IPTV sources</string>
     <string name="settings_guide_title">TV guide</string>
     <string name="settings_guide_subtitle">Guide sources and free XMLTV feeds</string>
-    <string name="settings_channels_subtitle">Hide or favourite individual channels</string>
+    <string name="settings_channels_subtitle">Hide or favorite individual channels</string>
     <string name="settings_categories_title">Categories</string>
     <string name="settings_categories_subtitle">Hide or reorder TV channels, shows and VOD categories</string>
     <string name="settings_manage_categories_button">Manage categories (reorder or hide)</string>
@@ -138,7 +138,7 @@
     <string name="categories_hidden_badge">Hidden</string>
     <string name="categories_empty">No categories found for this section. Add or refresh a provider first.</string>
     <string name="settings_webmanager_title">Manage on phone or laptop</string>
-    <string name="settings_webmanager_subtitle">Organise channels in a browser, with a keyboard and mouse</string>
+    <string name="settings_webmanager_subtitle">Organize channels in a browser, with a keyboard and mouse</string>
     <string name="settings_display_title">Display &amp; playback</string>
     <string name="settings_display_subtitle">Theme, subtitles, live guide preview</string>
     <string name="settings_parental_title">Parental controls</string>
@@ -146,7 +146,7 @@
     <string name="settings_sync_title">Sync watch history</string>
     <string name="settings_sync_subtitle">Copy continue-watching to another device over wifi</string>
     <string name="settings_about_title">About</string>
-    <string name="settings_about_subtitle">Version, updates, licence and links</string>
+    <string name="settings_about_subtitle">Version, updates, license and links</string>
 
     <!-- ============================ Display & playback settings ============================ -->
     <string name="settings_section_mode">Interface mode</string>
@@ -168,6 +168,20 @@
     <string name="settings_color_theme_green">Green</string>
     <string name="settings_color_theme_orange">Orange</string>
     <string name="settings_color_theme_purple">Purple</string>
+    <string name="settings_color_theme_teal">Teal</string>
+    <string name="settings_color_theme_cyan">Cyan</string>
+    <string name="settings_color_theme_sky">Sky blue</string>
+    <string name="settings_color_theme_indigo">Indigo</string>
+    <string name="settings_color_theme_lavender">Lavender</string>
+    <string name="settings_color_theme_magenta">Magenta</string>
+    <string name="settings_color_theme_pink">Pink</string>
+    <string name="settings_color_theme_coral">Coral</string>
+    <string name="settings_color_theme_crimson">Crimson</string>
+    <string name="settings_color_theme_gold">Gold</string>
+    <string name="settings_color_theme_lime">Lime</string>
+    <string name="settings_color_theme_mint">Mint</string>
+    <string name="settings_color_theme_brown">Brown</string>
+    <string name="settings_color_theme_slate">Slate</string>
     <string name="settings_ui_size_title">Interface size</string>
     <string name="settings_ui_size_small">Small</string>
     <string name="settings_ui_size_compact">Compact</string>
@@ -202,7 +216,7 @@
     <string name="settings_guide_history_one">One day</string>
     <string name="settings_guide_history_three">Three days</string>
     <string name="settings_guide_history_seven">Seven days</string>
-    <string name="settings_guide_history_note">How much guide to keep, so the programmes that already aired are still there to watch from the archive. A provider only serves what its own archive holds, and more history means a bigger database and a longer download.</string>
+    <string name="settings_guide_history_note">How much guide to keep, so the programs that already aired are still there to watch from the archive. A provider only serves what its own archive holds, and more history means a bigger database and a longer download.</string>
     <string name="settings_section_playback">Playback</string>
     <string name="settings_subtitles_title">Show subtitles when available</string>
     <string name="settings_subtitles_subtitle">The default for new channels. While watching, the Subtitles button on the player lets you pick a specific track or turn them off.</string>
@@ -327,8 +341,8 @@
     <string name="about_donate_paypal">Donate via PayPal</string>
     <string name="about_scan_to_donate">Scan to donate</string>
     <string name="about_donation_goes_to_upstream">These donations go to the upstream maintainer of OpenTV, who wrote the original — this fork keeps the credit where it is due.</string>
-    <string name="about_licence_links_title">Licence &amp; links</string>
-    <string name="about_licence_label">Licence</string>
+    <string name="about_licence_links_title">License &amp; links</string>
+    <string name="about_licence_label">License</string>
     <string name="about_source_code">Source code</string>
     <string name="about_report_bug">Report a bug / request a feature</string>
     <string name="about_install_page">Install page</string>
@@ -378,7 +392,7 @@
 
     <!-- ============================ Manage on phone / laptop (web) ============================ -->
     <string name="webmanager_title">Manage on your phone or laptop</string>
-    <string name="webmanager_desc">Open this on a phone or laptop on the same wifi to browse, hide, favourite, rename and reorder your channels — with a real keyboard and mouse. Changes apply to this TV straight away.</string>
+    <string name="webmanager_desc">Open this on a phone or laptop on the same wifi to browse, hide, favorite, rename and reorder your channels — with a real keyboard and mouse. Changes apply to this TV straight away.</string>
     <string name="webmanager_qr_desc">QR code linking to the channel manager on this device</string>
     <string name="webmanager_open_browser">Camera won\'t scan it? Open this in any browser on the same wifi:</string>
     <string name="webmanager_local_only">This page is served by this television, over your own network — it never leaves your home.</string>
@@ -398,7 +412,7 @@
     <string name="channels_showing">Showing</string>
     <string name="channels_show">Show</string>
     <string name="channels_category_in_guide">Show this category in Live TV</string>
-    <string name="channels_category_off_hint">Switched off — this category and its channels aren\'t loaded in Live TV, search or favourites.</string>
+    <string name="channels_category_off_hint">Switched off — this category and its channels aren\'t loaded in Live TV, search or favorites.</string>
     <string name="channels_category_off_suffix">%1$s (off)</string>
     <string name="guide_category_hidden_toast">“%1$s” hidden. Turn it back on in Channel manager.</string>
 
@@ -424,8 +438,8 @@
     <!-- ============================ Reminder notification ============================ -->
     <string name="reminder_starting_now">Starting now on %1$s</string>
     <string name="reminder_watch_now">Watch now</string>
-    <string name="reminder_channel_name">Programme reminders</string>
-    <string name="reminder_channel_desc">Alerts you when a programme you set a reminder for begins</string>
+    <string name="reminder_channel_name">Program reminders</string>
+    <string name="reminder_channel_desc">Alerts you when a program you set a reminder for begins</string>
     <!-- Recording quality picker + clash -->
 
     <!-- Recordings: sections, scheduling detail, retry, profile -->
@@ -482,24 +496,24 @@
     <string name="diag_section_providers">Your providers</string>
     <string name="diag_section_copies">Best copy of a channel</string>
     <string name="diag_section_vpn">Does a VPN help?</string>
-    <string name="optimise_title">Optimise streams</string>
+    <string name="optimise_title">Optimize streams</string>
     <string name="optimise_entry_subtitle">Test the copies of your channels and open the one that actually plays best.</string>
     <string name="optimise_entry_action">Open</string>
     <string name="optimise_explain_title">What this does</string>
     <string name="optimise_explain_1">Most providers carry the same channel several times — 4K, FHD, HD, SD — and each copy can sit on a different server. Some of those servers are fast and some cannot keep up, which is why one copy buffers while another plays perfectly.</string>
-    <string name="optimise_explain_2">Optimising opens each copy for a few seconds, measures how fast it arrives against how fast it needs to, and remembers the answer. From then on a channel opens on the best quality that really plays, and a copy that buffers is passed over.</string>
+    <string name="optimise_explain_2">Optimizing opens each copy for a few seconds, measures how fast it arrives against how fast it needs to, and remembers the answer. From then on a channel opens on the best quality that really plays, and a copy that buffers is passed over.</string>
     <string name="optimise_explain_3">It tests one stream at a time and waits whenever you are watching or recording, so it never takes your connection. That makes it slow — which is why overnight is the best time to run it.</string>
     <string name="optimise_section_scope">What to test</string>
-    <string name="optimise_scope_favourites">Favourites</string>
+    <string name="optimise_scope_favourites">Favorites</string>
     <string name="optimise_scope_favourites_sub">Every copy of the channels you have starred. Quickest.</string>
     <string name="optimise_scope_categories">Chosen categories</string>
     <string name="optimise_scope_categories_none">Press OK to choose categories.</string>
     <string name="optimise_scope_categories_some">%1$d chosen. Press OK to change.</string>
     <string name="optimise_scope_all">Everything</string>
-    <string name="optimise_scope_all_sub">Every live channel from every provider. Takes several nights; favourites go first.</string>
+    <string name="optimise_scope_all_sub">Every live channel from every provider. Takes several nights; favorites go first.</string>
     <string name="optimise_estimate">%1$d streams to test · about %2$s</string>
     <string name="optimise_estimate_none">Nothing to test here yet.</string>
-    <string name="optimise_estimate_no_favourites">You have no favourites yet. Star some channels, or choose categories instead.</string>
+    <string name="optimise_estimate_no_favourites">You have no favorites yet. Star some channels, or choose categories instead.</string>
     <string name="optimise_estimate_no_categories">No categories chosen yet.</string>
     <string name="optimise_estimate_counting">Counting…</string>
     <string name="optimise_minutes">%1$d min</string>
@@ -536,7 +550,7 @@
     <string name="optimise_clear">Clear results</string>
     <string name="optimise_clear_sub">Forget every measurement and go back to opening the highest quality.</string>
     <string name="optimise_pick_title">Choose categories</string>
-    <string name="optimise_channel_name">Stream optimising</string>
+    <string name="optimise_channel_name">Stream optimizing</string>
     <string name="optimise_channel_desc">Shown while streams are being tested in the background.</string>
     <string name="diag_section_options">When a stream struggles</string>
     <string name="diag_section_trouble">Recent trouble</string>

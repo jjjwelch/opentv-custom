@@ -36,7 +36,10 @@ class AppSettings private constructor(context: Context) {
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
     /** Accent palette, independent of the light/dark appearance mode. */
-    enum class ColorTheme { BLUE, FOREST, AMBER, ROSE, RED, YELLOW, GREEN, ORANGE, PURPLE }
+    enum class ColorTheme {
+        BLUE, FOREST, AMBER, ROSE, RED, YELLOW, GREEN, ORANGE, PURPLE,
+        TEAL, CYAN, SKY, INDIGO, LAVENDER, MAGENTA, PINK, CORAL, CRIMSON, GOLD, LIME, MINT, BROWN, SLATE,
+    }
 
     private val _colorTheme = MutableStateFlow(readColorTheme())
     val colorTheme: StateFlow<ColorTheme> = _colorTheme.asStateFlow()

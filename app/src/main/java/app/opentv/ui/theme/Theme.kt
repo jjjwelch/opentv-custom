@@ -163,6 +163,64 @@ private val Purple = accented(
     Color(0xFF6A3FB5), Color(0xFFEBDCFF), Color(0xFF22005D),
 )
 
+// The wider palette: each built from one hue (see accented above).
+private val TealAccent = accented(
+    Color(0xFF89E6DD), Color(0xFF0D312D), Color(0xFF25746C), Color(0xFFDAF1EF),
+    Color(0xFF20978C), Color(0xFFD8F3F0), Color(0xFF092A27),
+)
+private val CyanAccent = accented(
+    Color(0xFF82DBED), Color(0xFF0A2C33), Color(0xFF1F6B7A), Color(0xFFD8EEF3),
+    Color(0xFF178AA1), Color(0xFFD6F0F5), Color(0xFF06262D),
+)
+private val SkyAccent = accented(
+    Color(0xFF7EC1F1), Color(0xFF092235), Color(0xFF1C557D), Color(0xFFD7E8F4),
+    Color(0xFF1268A5), Color(0xFFD5E8F6), Color(0xFF051D2E),
+)
+private val IndigoAccent = accented(
+    Color(0xFF8D94E2), Color(0xFF0E112F), Color(0xFF282E71), Color(0xFFDBDDF0),
+    Color(0xFF252E93), Color(0xFFD9DBF2), Color(0xFF0A0D29),
+)
+private val LavenderAccent = accented(
+    Color(0xFFAD90DF), Color(0xFF1B0F2E), Color(0xFF442B6E), Color(0xFFE3DCEF),
+    Color(0xFF4E298E), Color(0xFFE3DAF1), Color(0xFF160B28),
+)
+private val MagentaAccent = accented(
+    Color(0xFFE689E6), Color(0xFF310D31), Color(0xFF742574), Color(0xFFF1DAF1),
+    Color(0xFF972097), Color(0xFFF3D8F3), Color(0xFF2A092A),
+)
+private val PinkAccent = accented(
+    Color(0xFFED82B8), Color(0xFF330A1F), Color(0xFF7A1F4D), Color(0xFFF3D8E6),
+    Color(0xFFA1175C), Color(0xFFF5D6E6), Color(0xFF2D061A),
+)
+private val CoralAccent = accented(
+    Color(0xFFF18E7E), Color(0xFF350E09), Color(0xFF7D291C), Color(0xFFF4DBD7),
+    Color(0xFFA52612), Color(0xFFF6DAD5), Color(0xFF2E0B05),
+)
+private val CrimsonAccent = accented(
+    Color(0xFFEA8696), Color(0xFF320B12), Color(0xFF772230), Color(0xFFF2D9DD),
+    Color(0xFF9C1C31), Color(0xFFF4D7DC), Color(0xFF2B080E),
+)
+private val GoldAccent = accented(
+    Color(0xFFF1D27E), Color(0xFF352909), Color(0xFF7D631C), Color(0xFFF4ECD7),
+    Color(0xFFA57E12), Color(0xFFF6EDD5), Color(0xFF2E2305),
+)
+private val LimeAccent = accented(
+    Color(0xFFC4E689), Color(0xFF23310D), Color(0xFF577425), Color(0xFFE9F1DA),
+    Color(0xFF6C9720), Color(0xFFE9F3D8), Color(0xFF1E2A09),
+)
+private val MintAccent = accented(
+    Color(0xFF90DFB8), Color(0xFF0F2E1F), Color(0xFF2B6E4D), Color(0xFFDCEFE6),
+    Color(0xFF298E5C), Color(0xFFDAF1E6), Color(0xFF0B281A),
+)
+private val BrownAccent = accented(
+    Color(0xFFD3B49C), Color(0xFF291D14), Color(0xFF644935), Color(0xFFECE5DF),
+    Color(0xFF7F5739), Color(0xFFEDE4DE), Color(0xFF231810),
+)
+private val SlateAccent = accented(
+    Color(0xFFABB5C4), Color(0xFF1A1E24), Color(0xFF414B58), Color(0xFFE2E5E9),
+    Color(0xFF4B596C), Color(0xFFE2E5E9), Color(0xFF15191E),
+)
+
 /** Scaled up from the Material defaults: ten-foot viewing needs bigger text than a phone. */
 private val OpenTvTypography = Typography(
     displaySmall = TextStyle(fontSize = 34.sp, fontWeight = FontWeight.SemiBold),
@@ -209,6 +267,20 @@ fun OpenTvTheme(
             AppSettings.ColorTheme.GREEN -> if (darkTheme) Green.dark else Green.light
             AppSettings.ColorTheme.ORANGE -> if (darkTheme) Orange.dark else Orange.light
             AppSettings.ColorTheme.PURPLE -> if (darkTheme) Purple.dark else Purple.light
+            AppSettings.ColorTheme.TEAL -> if (darkTheme) TealAccent.dark else TealAccent.light
+            AppSettings.ColorTheme.CYAN -> if (darkTheme) CyanAccent.dark else CyanAccent.light
+            AppSettings.ColorTheme.SKY -> if (darkTheme) SkyAccent.dark else SkyAccent.light
+            AppSettings.ColorTheme.INDIGO -> if (darkTheme) IndigoAccent.dark else IndigoAccent.light
+            AppSettings.ColorTheme.LAVENDER -> if (darkTheme) LavenderAccent.dark else LavenderAccent.light
+            AppSettings.ColorTheme.MAGENTA -> if (darkTheme) MagentaAccent.dark else MagentaAccent.light
+            AppSettings.ColorTheme.PINK -> if (darkTheme) PinkAccent.dark else PinkAccent.light
+            AppSettings.ColorTheme.CORAL -> if (darkTheme) CoralAccent.dark else CoralAccent.light
+            AppSettings.ColorTheme.CRIMSON -> if (darkTheme) CrimsonAccent.dark else CrimsonAccent.light
+            AppSettings.ColorTheme.GOLD -> if (darkTheme) GoldAccent.dark else GoldAccent.light
+            AppSettings.ColorTheme.LIME -> if (darkTheme) LimeAccent.dark else LimeAccent.light
+            AppSettings.ColorTheme.MINT -> if (darkTheme) MintAccent.dark else MintAccent.light
+            AppSettings.ColorTheme.BROWN -> if (darkTheme) BrownAccent.dark else BrownAccent.light
+            AppSettings.ColorTheme.SLATE -> if (darkTheme) SlateAccent.dark else SlateAccent.light
         },
         typography = OpenTvTypography,
     ) {

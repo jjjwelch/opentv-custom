@@ -133,7 +133,7 @@ class SyncServer(private val scope: CoroutineScope) {
             if (wrongAttempts >= MAX_ATTEMPTS) {
                 output.write(PairingHttp.httpResponse("403 Forbidden", "text/plain", "Too many attempts."))
                 stop()
-                _state.value = State.Failed("Too many incorrect codes. Sharing cancelled.")
+                _state.value = State.Failed("Too many incorrect codes. Sharing canceled.")
                 return
             }
             output.write(PairingHttp.httpResponse("401 Unauthorized", "text/plain", "Wrong code."))
