@@ -196,59 +196,59 @@ fun AppSettingsScreen(
                 stringResource(R.string.settings_color_theme_rose), Color(0xFFB96873),
                 colorTheme == AppSettings.ColorTheme.ROSE,
             ) { settings.setColorTheme(AppSettings.ColorTheme.ROSE) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_teal), Color(0xFF89E6DD),
                 colorTheme == AppSettings.ColorTheme.TEAL,
             ) { settings.setColorTheme(AppSettings.ColorTheme.TEAL) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_cyan), Color(0xFF82DBED),
                 colorTheme == AppSettings.ColorTheme.CYAN,
             ) { settings.setColorTheme(AppSettings.ColorTheme.CYAN) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_sky), Color(0xFF7EC1F1),
                 colorTheme == AppSettings.ColorTheme.SKY,
             ) { settings.setColorTheme(AppSettings.ColorTheme.SKY) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_indigo), Color(0xFF8D94E2),
                 colorTheme == AppSettings.ColorTheme.INDIGO,
             ) { settings.setColorTheme(AppSettings.ColorTheme.INDIGO) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_lavender), Color(0xFFAD90DF),
                 colorTheme == AppSettings.ColorTheme.LAVENDER,
             ) { settings.setColorTheme(AppSettings.ColorTheme.LAVENDER) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_magenta), Color(0xFFE689E6),
                 colorTheme == AppSettings.ColorTheme.MAGENTA,
             ) { settings.setColorTheme(AppSettings.ColorTheme.MAGENTA) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_pink), Color(0xFFED82B8),
                 colorTheme == AppSettings.ColorTheme.PINK,
             ) { settings.setColorTheme(AppSettings.ColorTheme.PINK) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_coral), Color(0xFFF18E7E),
                 colorTheme == AppSettings.ColorTheme.CORAL,
             ) { settings.setColorTheme(AppSettings.ColorTheme.CORAL) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_crimson), Color(0xFFEA8696),
                 colorTheme == AppSettings.ColorTheme.CRIMSON,
             ) { settings.setColorTheme(AppSettings.ColorTheme.CRIMSON) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_gold), Color(0xFFF1D27E),
                 colorTheme == AppSettings.ColorTheme.GOLD,
             ) { settings.setColorTheme(AppSettings.ColorTheme.GOLD) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_lime), Color(0xFFC4E689),
                 colorTheme == AppSettings.ColorTheme.LIME,
             ) { settings.setColorTheme(AppSettings.ColorTheme.LIME) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_mint), Color(0xFF90DFB8),
                 colorTheme == AppSettings.ColorTheme.MINT,
             ) { settings.setColorTheme(AppSettings.ColorTheme.MINT) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_brown), Color(0xFFD3B49C),
                 colorTheme == AppSettings.ColorTheme.BROWN,
             ) { settings.setColorTheme(AppSettings.ColorTheme.BROWN) }
-            ThemeOption(
+            ColorThemeOption(
                 stringResource(R.string.settings_color_theme_slate), Color(0xFFABB5C4),
                 colorTheme == AppSettings.ColorTheme.SLATE,
             ) { settings.setColorTheme(AppSettings.ColorTheme.SLATE) }
