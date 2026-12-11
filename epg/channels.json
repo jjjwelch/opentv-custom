@@ -660,9 +660,13 @@
   "source": "epgshare_us2",
   "names": [
    "MTV",
+   "MTV HD",
    "MTV East",
-   "MTV - Music Television"
-  ]
+   "MTV (East)",
+   "MTV - East",
+   "MTV Music Television"
+  ],
+  "exact": true
  },
  "654100b4bdf3cf0008aa49c7": {
   "name": "MTV Classic",

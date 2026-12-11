@@ -44,13 +44,15 @@ def shifted(stamp, hours):
     return t.strftime("%Y%m%d%H%M%S")
 
 
-def pick_by_name(channels, wanted):
+def pick_by_name(channels, wanted, exact_only=False):
     """channels: {id: [display names]}. Returns (id, display name) or None."""
     for want in wanted:
         w = norm(want)
         exact = [(cid, dn) for cid, dns in channels.items() for dn in dns if norm(dn) == w]
         if exact:
             return exact[0]
+    if exact_only:
+        return None
     for want in wanted:
         w = norm(want)
         loose = [(cid, dn) for cid, dns in channels.items() for dn in dns
@@ -99,7 +101,7 @@ def main():
             name = channels[tid]["name"]
             src_id = cand.get("id")
             if "names" in cand:
-                hit = pick_by_name({k: v for k, v in names.items() if k in progs}, cand["names"])
+                hit = pick_by_name({k: v for k, v in names.items() if k in progs}, cand["names"], cand.get("exact", False))
                 src_id = hit[0] if hit else None
                 if not hit:
                     close = sorted({dn for dns in names.values() for dn in dns
