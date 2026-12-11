@@ -1054,13 +1054,6 @@
   "source": "pluto",
   "id": "663115d923e24f000843b49c"
  },
- "SpaceScienceNow.us": {
-  "name": "Space Science Now",
-  "source": "epgshare_plex",
-  "names": [
-   "Space Science Now"
-  ]
- },
  "5812bcc8237a6ff45d16c407": {
   "name": "Spike Pluto TV",
   "source": "pluto",
@@ -1207,13 +1200,6 @@
   "name": "TV Land Sitcoms",
   "source": "pluto",
   "id": "5c2d64ffbdf11b71587184b8"
- },
- "UniversalCinema.us": {
-  "name": "Universal Cinema",
-  "source": "epgshare_us2",
-  "names": [
-   "Universal Cinema"
-  ]
  },
  "6549341853fc9700083901ac": {
   "name": "Universal Crime",
