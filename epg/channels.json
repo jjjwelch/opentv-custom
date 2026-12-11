@@ -59,10 +59,37 @@
   "source": "pluto",
   "id": "6452c77ed3fdde00080eb3a8"
  },
+ "AdultSwimEast.us": {
+  "name": "Adult Swim East",
+  "source": "epgshare_us2",
+  "names": [
+   "AdultSwim com Cartoon Network",
+   "Adult Swim East",
+   "Adult Swim"
+  ]
+ },
+ "AdultSwim.us": {
+  "name": "Adult Swim West",
+  "source": "epgshare_us2",
+  "names": [
+   "AdultSwim com Cartoon Network",
+   "Adult Swim East",
+   "Adult Swim"
+  ],
+  "shift_hours": 3
+ },
  "AMCThrillers.us": {
   "name": "AMC Thrillers",
   "source": "roku",
   "id": "ee3feca0341056b7ac74c27e37ef085f"
+ },
+ "AnimalPlanet.us": {
+  "name": "Animal Planet",
+  "source": "epgshare_us2",
+  "names": [
+   "Animal Planet",
+   "Animal Planet East"
+  ]
  },
  "AnimationPlus.us": {
   "name": "Animation+",
@@ -142,13 +169,13 @@
   "source": "pluto",
   "id": "65244c403fd33c0008ffff31"
  },
- "AdultSwim.us": {
+ "CartoonNetworkWest.us": {
   "name": "Cartoon Network West",
   "source": "epgshare_us2",
   "names": [
-   "AdultSwim com Cartoon Network",
-   "Adult Swim West",
-   "Adult Swim"
+   "Cartoon Network East",
+   "Cartoon Network",
+   "AdultSwim com Cartoon Network"
   ],
   "shift_hours": 3
  },
@@ -191,6 +218,15 @@
   "name": "Classic TV: Families",
   "source": "pluto",
   "id": "61325d18f5166c00081b84e0"
+ },
+ "CMT.us": {
+  "name": "CMT",
+  "source": "epgshare_us2",
+  "names": [
+   "CMT",
+   "CMT East",
+   "Country Music Television"
+  ]
  },
  "5ca671f215a62078d2ec0abf": {
   "name": "Comedy Central Pluto TV",
@@ -356,15 +392,15 @@
   "source": "pluto",
   "id": "60f75771dfc72a00071fd0e0"
  },
+ "628e685ba3811100070551a8": {
+  "name": "Hallmark Movies & More",
+  "source": "pluto",
+  "id": "628e685ba3811100070551a8"
+ },
  "5f7794162a4559000781fc12": {
   "name": "Happy Days",
   "source": "pluto",
   "id": "5f7794162a4559000781fc12"
- },
- "HappyKids.us": {
-  "name": "HappyKids",
-  "source": "samsung",
-  "id": "USBC44000072I"
  },
  "61f07513227feb00073ee6bc": {
   "name": "Heartland",
@@ -385,6 +421,16 @@
   "name": "Highway to Heaven",
   "source": "pluto",
   "id": "68c015dc6523408b14f54dee"
+ },
+ "History.us": {
+  "name": "History Channel",
+  "source": "epgshare_us2",
+  "names": [
+   "History",
+   "History Channel",
+   "The History Channel",
+   "History East"
+  ]
  },
  "68939e206727ec919bb39061": {
   "name": "Hogan's Heroes",
@@ -609,6 +655,20 @@
   "source": "pluto",
   "id": "545943f1c9f133a519bbac92"
  },
+ "MTV.us": {
+  "name": "MTV",
+  "source": "epgshare_us2",
+  "names": [
+   "MTV",
+   "MTV East",
+   "MTV - Music Television"
+  ]
+ },
+ "654100b4bdf3cf0008aa49c7": {
+  "name": "MTV Classic",
+  "source": "pluto",
+  "id": "654100b4bdf3cf0008aa49c7"
+ },
  "66a01b52a4ee27000808ea36": {
   "name": "MTV Rocks",
   "source": "pluto",
@@ -643,6 +703,16 @@
   "name": "Nashville",
   "source": "pluto",
   "id": "65cf8d7428730900087c5907"
+ },
+ "NationalGeographic.us": {
+  "name": "National Geographic",
+  "source": "epgshare_us2",
+  "names": [
+   "National Geographic",
+   "National Geographic Channel",
+   "Nat Geo",
+   "National Geographic East"
+  ]
  },
  "66a106c8a79dea0008aa5ef3": {
   "name": "NCIS: Los Angeles",
@@ -866,6 +936,11 @@
   "source": "pluto",
   "id": "5b4fc274694c027be6ed3eea"
  },
+ "563a970aa1a1f7fe7c9daad7": {
+  "name": "Pluto TV Science",
+  "source": "pluto",
+  "id": "563a970aa1a1f7fe7c9daad7"
+ },
  "5ba3fb9c4b078e0f37ad34e8": {
   "name": "Pluto TV Spotlight",
   "source": "pluto",
@@ -979,6 +1054,18 @@
   "name": "South Park: Welcome to Canada!",
   "source": "pluto",
   "id": "663115d923e24f000843b49c"
+ },
+ "SpaceScienceNow.us": {
+  "name": "Space Science Now",
+  "source": "epgshare_plex",
+  "names": [
+   "Space Science Now"
+  ]
+ },
+ "5812bcc8237a6ff45d16c407": {
+  "name": "Spike Pluto TV",
+  "source": "pluto",
+  "id": "5812bcc8237a6ff45d16c407"
  },
  "63f87d057533d80008ab9549": {
   "name": "SpongeBob SquarePants",
@@ -1122,6 +1209,13 @@
   "source": "pluto",
   "id": "5c2d64ffbdf11b71587184b8"
  },
+ "UniversalCinema.us": {
+  "name": "Universal Cinema",
+  "source": "epgshare_us2",
+  "names": [
+   "Universal Cinema"
+  ]
+ },
  "6549341853fc9700083901ac": {
   "name": "Universal Crime",
   "source": "pluto",
@@ -1131,6 +1225,17 @@
   "name": "Unsolved Mysteries",
   "source": "pluto",
   "id": "5b4e96a0423e067bd6df6901"
+ },
+ "VICETV.us": {
+  "name": "Vice",
+  "source": "samsung",
+  "id": "USBB1900006NY",
+  "alts": [
+   {
+    "source": "plex",
+    "id": "6a1610bebdf296985fd95603-62c47062085f5c338b9c6360"
+   }
+  ]
  },
  "WatchitScream.us": {
   "name": "Watch it Scream!",
