@@ -209,6 +209,8 @@ fun HomeScreen(
     // The Categories icon in the guide's top-right corner: the panel returns focus here when it
     // closes, and Up from the top of the panel lands here too.
     val headerFocusRequester = remember { FocusRequester() }
+    // The video window at the top left: Right from the channel list jumps up to it.
+    val videoFocusRequester = remember { FocusRequester() }
     val railListState = rememberLazyListState()
     var railHasFocus by remember { mutableStateOf(false) }
     // Set when LEFT reopens the rail. It remains true until the rail confirms that one of its
@@ -720,6 +722,7 @@ fun HomeScreen(
                     onOpenCategories = { if (railExpanded) closeCategories() else openCategories() },
                     headerFocusRequester = headerFocusRequester,
                     onHeaderFocusChanged = { headerHasFocus = it },
+                    videoFocusRequester = videoFocusRequester,
                     previewPlayer = if (previewVisible && screenResumed) previewController.player else null,
                     watchNumber = previewChannelNumber,
                     focusedProgramme = focusedProgramme?.takeIf { it.first == highlightedRow?.key }?.second,
@@ -737,6 +740,14 @@ fun HomeScreen(
                     pendingRailFocus = false
                 }
                 val onExitLeftChannel: () -> Boolean = { true }
+                // Right from the channel list goes up to the video window (then Right again to the
+                // icons); if the window isn't there, straight to the icons.
+                val onExitRightChannel: () -> Boolean = {
+                    if (runCatching { videoFocusRequester.requestFocus() }.isFailure) {
+                        runCatching { headerFocusRequester.requestFocus() }
+                    }
+                    true
+                }
                 if (channelLayout == AppSettings.ChannelLayout.LIST) {
                     ChannelList(
                         rows = rows,
@@ -753,6 +764,7 @@ fun HomeScreen(
                         },
                         onFocusRow = onFocusChannel,
                         onExitLeftFromChannel = onExitLeftChannel,
+                        onExitRightFromChannel = onExitRightChannel,
                         modifier = Modifier.weight(1f).padding(start = 12.dp, end = 12.dp),
                     )
                 } else {
@@ -782,6 +794,7 @@ fun HomeScreen(
                             pendingRailFocus = false
                         },
                         onExitLeftFromChannel = onExitLeftChannel,
+                        onExitRightFromChannel = onExitRightChannel,
                         visibleRows = guideRows,
                         modifier = Modifier.weight(1f).padding(start = 12.dp, end = 12.dp),
                     )

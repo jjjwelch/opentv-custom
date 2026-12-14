@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.4-15
+
+Custom build (jjjwelch/opentv-custom).
+
+- **Right from the channel list** jumps up to the video window at the top of the guide; Right again
+  reaches the header icons, and Down goes back into the guide.
+
 ## 0.14.4-14
 
 Custom build (jjjwelch/opentv-custom).

@@ -101,6 +101,7 @@ fun GuidePreview(
     onOpenCategories: () -> Unit,
     headerFocusRequester: FocusRequester? = null,
     onHeaderFocusChanged: (Boolean) -> Unit = {},
+    videoFocusRequester: FocusRequester? = null,
     previewPlayer: ExoPlayer?,
     /** Number of the channel playing in the video window, shown on the Watch bubble. */
     watchNumber: Int? = null,
@@ -123,6 +124,7 @@ fun GuidePreview(
             logoUrl = row?.primary?.logoUrl,
             watchNumber = watchNumber,
             onWatch = onWatch,
+            modifier = if (videoFocusRequester != null) Modifier.focusRequester(videoFocusRequester) else Modifier,
         )
         Spacer(Modifier.width(18.dp))
 

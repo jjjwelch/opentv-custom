@@ -126,6 +126,7 @@ fun GuideGrid(
     // Returns true if it handled the key (rail was hidden, so consume it); false to let normal
     // left-navigation carry focus into the already-visible rail.
     onExitLeftFromChannel: () -> Boolean = { false },
+    onExitRightFromChannel: () -> Boolean = { false },
     dayOffset: Int = 0,
     /** Whole channel rows on screen at once (the "Guide rows on screen" setting). */
     visibleRows: Int = 5,
@@ -283,6 +284,8 @@ fun GuideGrid(
                         onFocusProgramme(row, programme)
                     },
                     onExitLeft = onExitLeftFromChannel,
+                onExitRight = onExitRightFromChannel,
+                    onExitRight = onExitRightFromChannel,
                     rowHeight = rowHeight,
                 )
             }
@@ -310,6 +313,7 @@ fun ChannelList(
     onRowOptionsRelease: () -> Unit,
     onFocusRow: (ChannelsViewModel.Row) -> Unit,
     onExitLeftFromChannel: () -> Boolean = { false },
+    onExitRightFromChannel: () -> Boolean = { false },
     modifier: Modifier = Modifier,
     /** Touch only: what a long press does (a remote has no long press — OK is [onSelectRow]). */
     onLongPressRow: ((ChannelsViewModel.Row) -> Unit)? = null,
@@ -450,6 +454,7 @@ private fun ChannelListRow(
     onOptionsRelease: () -> Unit,
     onFocus: () -> Unit,
     onExitLeft: () -> Boolean,
+    onExitRight: () -> Boolean = { false },
     onLongPress: (() -> Unit)? = null,
     onWrapUp: () -> Unit = {},
     onWrapDown: () -> Unit = {},
@@ -482,6 +487,7 @@ private fun ChannelListRow(
                         true
                     }
                     e.key == Key.DirectionLeft -> onExitLeft()
+                    e.key == Key.DirectionRight -> onExitRight()
                     else -> false
                 }
             }
@@ -647,6 +653,7 @@ private fun GuideRow(
     onProgramme: (Programme) -> Unit,
     onFocusProgramme: (Programme) -> Unit = {},
     onExitLeft: () -> Boolean = { false },
+    onExitRight: () -> Boolean = { false },
     onWrapUp: () -> Unit = {},
     onWrapDown: () -> Unit = {},
     rowHeight: Dp = ROW_HEIGHT,
@@ -700,7 +707,7 @@ private fun GuideRow(
                 // moving left onto programme blocks and into an already-visible rail still works.
                 // The remote's Menu / Info key opens the channel menu too, for remotes (Fire TV)
                 // where holding OK is awkward.
-                .onPreviewKeyEvent { e -> handleChannelKey(e, onExitLeft, onOpenOptions) }
+                .onPreviewKeyEvent { e -> handleChannelKey(e, onExitLeft, onExitRight, onOpenOptions) }
                 .onFocusChanged {
                     focused = it.isFocused
                     if (it.isFocused) onFocus()
@@ -900,11 +907,13 @@ private fun ProgrammeBlock(
 private fun handleChannelKey(
     e: androidx.compose.ui.input.key.KeyEvent,
     onExitLeft: () -> Boolean,
+    onExitRight: () -> Boolean,
     onMenu: () -> Unit,
 ): Boolean {
     if (e.type != KeyEventType.KeyDown) return false
     return when (e.key) {
         Key.DirectionLeft -> onExitLeft()
+        Key.DirectionRight -> onExitRight()
         Key.Menu, Key.Info -> { onMenu(); true }
         else -> false
     }
