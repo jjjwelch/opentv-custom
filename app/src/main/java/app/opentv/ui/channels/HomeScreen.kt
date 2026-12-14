@@ -209,7 +209,7 @@ fun HomeScreen(
     // The Categories icon in the guide's top-right corner: the panel returns focus here when it
     // closes, and Up from the top of the panel lands here too.
     val headerFocusRequester = remember { FocusRequester() }
-    // The video window at the top left: Right from the channel list jumps up to it.
+    // The video window at the top left: Left from the channel list jumps up to it.
     val videoFocusRequester = remember { FocusRequester() }
     val railListState = rememberLazyListState()
     var railHasFocus by remember { mutableStateOf(false) }
@@ -739,10 +739,9 @@ fun HomeScreen(
                     railExpanded = false
                     pendingRailFocus = false
                 }
-                val onExitLeftChannel: () -> Boolean = { true }
-                // Right from the channel list goes up to the video window (then Right again to the
-                // icons); if the window isn't there, straight to the icons.
-                val onExitRightChannel: () -> Boolean = {
+                // Left from the channel list goes up to the video window (then Right to the icons);
+                // if the window isn't there, straight to the icons.
+                val onExitLeftChannel: () -> Boolean = {
                     if (runCatching { videoFocusRequester.requestFocus() }.isFailure) {
                         runCatching { headerFocusRequester.requestFocus() }
                     }
@@ -764,7 +763,6 @@ fun HomeScreen(
                         },
                         onFocusRow = onFocusChannel,
                         onExitLeftFromChannel = onExitLeftChannel,
-                        onExitRightFromChannel = onExitRightChannel,
                         modifier = Modifier.weight(1f).padding(start = 12.dp, end = 12.dp),
                     )
                 } else {
@@ -794,7 +792,6 @@ fun HomeScreen(
                             pendingRailFocus = false
                         },
                         onExitLeftFromChannel = onExitLeftChannel,
-                        onExitRightFromChannel = onExitRightChannel,
                         visibleRows = guideRows,
                         modifier = Modifier.weight(1f).padding(start = 12.dp, end = 12.dp),
                     )
