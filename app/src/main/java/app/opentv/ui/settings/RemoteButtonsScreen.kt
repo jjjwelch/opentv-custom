@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,9 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -52,6 +50,7 @@ import app.opentv.core.RemoteAction
 import app.opentv.core.RemoteButtons
 import app.opentv.core.RemoteCommands
 import app.opentv.ui.ScreenHeader
+import kotlinx.coroutines.flow.first
 
 /**
  * Settings → Remote buttons: which remote button opens the guide, Categories, Search, Refresh and
@@ -73,24 +72,24 @@ fun RemoteButtonsScreen(onBack: () -> Unit) {
     }
     BackHandler(enabled = listeningFor != null) { listeningFor = null }
 
+    // The button pressed while waiting comes from the activity, so nothing on screen can swallow it.
+    LaunchedEffect(listeningFor) {
+        val action = listeningFor ?: return@LaunchedEffect
+        val code = RemoteCommands.captured.first()
+        buttons.assign(action, code)
+        listeningFor = null
+        message = null
+    }
+    val lastKey by RemoteCommands.lastKey.collectAsState()
+    // A movement button pressed while waiting: say why it was not taken.
+    LaunchedEffect(lastKey) {
+        val code = lastKey?.first ?: return@LaunchedEffect
+        if (listeningFor != null && code in RemoteButtons.reserved && code !in MOVE_KEYS) message = reservedText
+    }
+
     Column(
         Modifier
             .fillMaxSize()
-            .onPreviewKeyEvent { event ->
-                val action = listeningFor ?: return@onPreviewKeyEvent false
-                val code = event.nativeKeyEvent.keyCode
-                if (code in RemoteButtons.reserved) {
-                    // Back still cancels (BackHandler); the d-pad keeps working.
-                    if (event.type == KeyEventType.KeyDown && code != android.view.KeyEvent.KEYCODE_BACK) message = reservedText
-                    return@onPreviewKeyEvent false
-                }
-                if (event.type == KeyEventType.KeyDown) {
-                    buttons.assign(action, code)
-                    listeningFor = null
-                    message = null
-                }
-                true
-            }
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 32.dp, vertical = 24.dp),
     ) {
@@ -119,12 +118,30 @@ fun RemoteButtonsScreen(onBack: () -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
         }
+        Spacer(Modifier.height(16.dp))
+        Text(
+            stringResource(
+                R.string.remote_last_button,
+                lastKey?.let { (code, scan) -> "${RemoteButtons.nameOf(code)} (key $code, scan $scan)" }
+                    ?: stringResource(R.string.remote_last_none),
+            ),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         message?.let {
             Spacer(Modifier.height(8.dp))
             Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }
+
+/** Buttons that move around the screen; pressing them while waiting is not a mistake. */
+private val MOVE_KEYS = setOf(
+    android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_DPAD_DOWN,
+    android.view.KeyEvent.KEYCODE_DPAD_LEFT, android.view.KeyEvent.KEYCODE_DPAD_RIGHT,
+    android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER,
+    android.view.KeyEvent.KEYCODE_NUMPAD_ENTER, android.view.KeyEvent.KEYCODE_BACK,
+)
 
 private fun RemoteAction.labelRes(): Int = when (this) {
     RemoteAction.GUIDE -> R.string.remote_action_guide

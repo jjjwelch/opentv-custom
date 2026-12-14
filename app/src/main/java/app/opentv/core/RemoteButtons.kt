@@ -110,4 +110,10 @@ object RemoteCommands {
 
     /** While true, buttons go to the Remote buttons screen instead of doing their jobs. */
     @Volatile var learning = false
+
+    /** The last button the app saw (key code to scan code), shown on the Remote buttons screen. */
+    val lastKey = MutableStateFlow<Pair<Int, Int>?>(null)
+
+    /** While [learning], the next button that can be given a job. */
+    val captured = kotlinx.coroutines.flow.MutableSharedFlow<Int>(extraBufferCapacity = 4)
 }

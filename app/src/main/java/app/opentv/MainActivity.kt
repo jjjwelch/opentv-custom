@@ -165,7 +165,19 @@ class MainActivity : ComponentActivity() {
      * buttons gives the jobs) work from any screen, including the full-screen player.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (!app.opentv.core.RemoteCommands.learning) {
+        val commands = app.opentv.core.RemoteCommands
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            commands.lastKey.value = event.keyCode to event.scanCode
+        }
+        // Learning: the Remote buttons screen takes the next button here, before any screen can
+        // swallow it. Buttons needed to move around (d-pad, OK, Back) still work as usual.
+        if (commands.learning && event.keyCode !in app.opentv.core.RemoteButtons.reserved) {
+            if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                commands.captured.tryEmit(event.keyCode)
+            }
+            return true
+        }
+        if (!commands.learning) {
             val action = app.opentv.core.RemoteButtons.get(this).actionFor(event.keyCode)
             if (action != null) {
                 if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {

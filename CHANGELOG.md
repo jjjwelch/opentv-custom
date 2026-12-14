@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.4-13
+
+Custom build (jjjwelch/opentv-custom).
+
+- **Remote buttons:** the button you press is now picked up before any screen can take it, and the
+  page shows the last button the app received (name, key code and scan code), so any remote's
+  buttons can be checked.
+
 ## 0.14.4-12
 
 Custom build (jjjwelch/opentv-custom).

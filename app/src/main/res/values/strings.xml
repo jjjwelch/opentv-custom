@@ -37,6 +37,8 @@
     <string name="remote_reserved">That button is needed to move around the app. Try another.</string>
     <string name="remote_reset">Reset to defaults</string>
     <string name="remote_clear">Clear</string>
+    <string name="remote_last_button">Last button pressed: %1$s</string>
+    <string name="remote_last_none">none yet. Press any button to see what the app receives.</string>
     <string name="remote_action_guide">Open the guide</string>
     <string name="remote_action_categories">Categories</string>
     <string name="remote_action_search">Search</string>
