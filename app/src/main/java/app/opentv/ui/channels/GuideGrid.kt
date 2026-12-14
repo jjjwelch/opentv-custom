@@ -284,7 +284,6 @@ fun GuideGrid(
                         onFocusProgramme(row, programme)
                     },
                     onExitLeft = onExitLeftFromChannel,
-                onExitRight = onExitRightFromChannel,
                     onExitRight = onExitRightFromChannel,
                     rowHeight = rowHeight,
                 )
