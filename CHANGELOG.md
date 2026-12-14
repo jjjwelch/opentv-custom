@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.4-14
+
+Custom build (jjjwelch/opentv-custom).
+
+- **Right (or Back) from the Categories panel** now reliably lands on the Categories icon at the top
+  of the guide; it keeps trying until the icon has focus.
+- **The focused header icon is highlighted** with a filled circle, so you can see where you are.
+
 ## 0.14.4-13
 
 Custom build (jjjwelch/opentv-custom).

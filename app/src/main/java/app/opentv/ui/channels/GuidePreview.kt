@@ -45,6 +45,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -95,6 +100,7 @@ fun GuidePreview(
     onOpenSearch: () -> Unit,
     onOpenCategories: () -> Unit,
     headerFocusRequester: FocusRequester? = null,
+    onHeaderFocusChanged: (Boolean) -> Unit = {},
     previewPlayer: ExoPlayer?,
     /** Number of the channel playing in the video window, shown on the Watch bubble. */
     watchNumber: Int? = null,
@@ -154,6 +160,7 @@ fun GuidePreview(
                     onRefresh = onRefresh,
                     onOpenSettings = onOpenSettings,
                     categoriesFocusRequester = headerFocusRequester,
+                    onCategoriesFocusChanged = onHeaderFocusChanged,
                 )
             }
 
@@ -278,6 +285,7 @@ fun GuideHeaderActions(
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
     categoriesFocusRequester: FocusRequester? = null,
+    onCategoriesFocusChanged: (Boolean) -> Unit = {},
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val buttons = remember { app.opentv.core.RemoteButtons.get(context) }
@@ -288,7 +296,8 @@ fun GuideHeaderActions(
     HeaderIcon(
         Icons.AutoMirrored.Filled.List, stringResource(R.string.guide_categories_title),
         pill(app.opentv.core.RemoteAction.CATEGORIES), onCategories,
-        if (categoriesFocusRequester != null) Modifier.focusRequester(categoriesFocusRequester) else Modifier,
+        (if (categoriesFocusRequester != null) Modifier.focusRequester(categoriesFocusRequester) else Modifier)
+            .onFocusChanged { onCategoriesFocusChanged(it.isFocused) },
     )
     HeaderIcon(Icons.Default.Search, stringResource(R.string.nav_search), pill(app.opentv.core.RemoteAction.SEARCH), onOpenSearch)
     HeaderIcon(Icons.Default.Refresh, stringResource(R.string.guide_cd_refresh), pill(app.opentv.core.RemoteAction.REFRESH), onRefresh)
@@ -319,8 +328,20 @@ private fun HeaderIcon(
                     } else Modifier,
                 ),
         )
-        IconButton(onClick = onClick, modifier = modifier) {
-            Icon(icon, contentDescription = label)
+        // A filled circle marks the focused icon, so it is plain where the cursor is.
+        var focused by remember { mutableStateOf(false) }
+        IconButton(
+            onClick = onClick,
+            modifier = modifier
+                .onFocusChanged { focused = it.isFocused }
+                .clip(CircleShape)
+                .background(if (focused) MaterialTheme.colorScheme.primary else Color.Transparent),
+        ) {
+            Icon(
+                icon,
+                contentDescription = label,
+                tint = if (focused) MaterialTheme.colorScheme.onPrimary else LocalContentColor.current,
+            )
         }
     }
 }

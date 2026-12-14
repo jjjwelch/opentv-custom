@@ -219,13 +219,23 @@ fun HomeScreen(
         railExpanded = true
         pendingRailFocus = true
     }
+    // Set when the panel closes: keep asking for the Categories icon until it really has focus,
+    // because the closing panel and the guide can both still be settling focus for a few frames.
+    var headerHasFocus by remember { mutableStateOf(false) }
+    var pendingHeaderFocus by remember { mutableStateOf(false) }
     fun closeCategories() {
         railExpanded = false
         pendingRailFocus = false
-        recordScope.launch {
+        pendingHeaderFocus = true
+    }
+    LaunchedEffect(pendingHeaderFocus) {
+        var tries = 0
+        while (pendingHeaderFocus && !headerHasFocus && tries < 40) {
             delay(RAIL_FOCUS_RETRY_MILLIS)
             runCatching { headerFocusRequester.requestFocus() }
+            tries++
         }
+        pendingHeaderFocus = false
     }
     // The remote's Categories button (handled by the app shell) asks for the panel this way.
     val categoriesRequested by app.opentv.core.RemoteCommands.openCategories.collectAsState()
@@ -665,6 +675,7 @@ fun HomeScreen(
                         onRefresh = onRefresh,
                         onOpenSettings = ::openSettings,
                         categoriesFocusRequester = headerFocusRequester,
+                        onCategoriesFocusChanged = { headerHasFocus = it },
                     )
                 }
                 when {
@@ -708,6 +719,7 @@ fun HomeScreen(
                     onOpenSearch = onOpenSearch,
                     onOpenCategories = { if (railExpanded) closeCategories() else openCategories() },
                     headerFocusRequester = headerFocusRequester,
+                    onHeaderFocusChanged = { headerHasFocus = it },
                     previewPlayer = if (previewVisible && screenResumed) previewController.player else null,
                     watchNumber = previewChannelNumber,
                     focusedProgramme = focusedProgramme?.takeIf { it.first == highlightedRow?.key }?.second,
