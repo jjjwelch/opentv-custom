@@ -28,7 +28,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import app.opentv.ui.isCompactWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -118,15 +117,12 @@ import kotlinx.coroutines.launch
  */
 @Composable
 fun HomeScreen(
-    isTelevision: Boolean,
     hasSources: Boolean,
     isSyncing: Boolean,
     onPlayChannel: (Channel) -> Unit,
     onAddSource: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenSearch: () -> Unit,
-    onOpenProfiles: () -> Unit,
-    profileName: String,
     onRefresh: () -> Unit,
     onPlayCatchup: (mediaKey: String, url: String, title: String, ua: String) -> Unit = { _, _, _, _ -> },
     viewModel: ChannelsViewModel = viewModel(),
@@ -135,11 +131,7 @@ fun HomeScreen(
     val graph = remember { ServiceLocator.get(context) }
     val settings = remember { graph.settings }
     val previewSetting by settings.guidePreviewVideo.collectAsState()
-    // A phone held upright gets a single-column layout: categories as a strip of chips, channels
-    // as a list, tap to watch. No preview pane there — it has nowhere to go, and a preview is a
-    // second stream a phone on mobile data should not be opening unasked.
-    val compact = isCompactWidth()
-    val previewEnabled = previewSetting && !compact
+    val previewEnabled = previewSetting
     val liveSession = remember { graph.livePlaybackSession }
     val previewMode by settings.guidePreviewMode.collectAsState()
     val channelLayout by settings.channelLayout.collectAsState()
@@ -205,20 +197,17 @@ fun HomeScreen(
         guardChannelMenuSelectUntilRelease = false
     }
 
-    // ---- Category rail collapse (Change 2) ---------------------------------------------------
-    // The rail is full-width while focus is on it, then slides shut once focus moves into the
-    // guide (onFocusRow) so the grid gets the whole width. Pressing d-pad LEFT from the guide's
-    // leftmost (channel) column slides it back and drops focus on the selected category.
-    var railExpanded by remember { mutableStateOf(true) }
-    // Only a remote can bring a collapsed rail back (LEFT from the guide). On a touch screen there's
-    // nothing to tap, so there the rail always stays open.
+    // ---- Categories panel ---------------------------------------------------------------------
+    // Closed until the Categories icon (or the remote's Categories button) opens it, so the guide
+    // gets the whole width. Right or Back closes it again and returns to the icons.
+    var railExpanded by remember { mutableStateOf(false) }
     val railWidth by animateDpAsState(
-        targetValue = if (railExpanded || !isTelevision) 240.dp else 0.dp,
+        targetValue = if (railExpanded) RAIL_WIDTH else 0.dp,
         label = "railWidth",
     )
     val railFocusRequester = remember { FocusRequester() }
-    // Up from the top of the Categories list jumps to the Search / Refresh / Profile / Settings
-    // icons, since Up on the first channel wraps round to the bottom of the guide instead.
+    // The Categories icon in the guide's top-right corner: the panel returns focus here when it
+    // closes, and Up from the top of the panel lands here too.
     val headerFocusRequester = remember { FocusRequester() }
     val railListState = rememberLazyListState()
     var railHasFocus by remember { mutableStateOf(false) }
@@ -226,6 +215,39 @@ fun HomeScreen(
     // entries owns focus, so another LEFT cannot escape to the app-wide navigation rail while the
     // width animation or a busy guide frame is still in progress.
     var pendingRailFocus by remember { mutableStateOf(false) }
+    fun openCategories() {
+        railExpanded = true
+        pendingRailFocus = true
+    }
+    fun closeCategories() {
+        railExpanded = false
+        pendingRailFocus = false
+        recordScope.launch {
+            delay(RAIL_FOCUS_RETRY_MILLIS)
+            runCatching { headerFocusRequester.requestFocus() }
+        }
+    }
+    // The remote's Categories button (handled by the app shell) asks for the panel this way.
+    val categoriesRequested by app.opentv.core.RemoteCommands.openCategories.collectAsState()
+    LaunchedEffect(categoriesRequested) {
+        if (categoriesRequested) {
+            app.opentv.core.RemoteCommands.openCategories.value = false
+            if (railExpanded) closeCategories() else openCategories()
+        }
+    }
+    // A category picked from the panel: close it and move into the guide's first channel once
+    // the filtered list arrives.
+    var focusGuideAfterPick by remember { mutableStateOf(false) }
+    fun pickedFromPanel() {
+        railExpanded = false
+        pendingRailFocus = false
+        focusGuideAfterPick = true
+    }
+    // Settings keeps the preview playing: tell the shared player the settings screen will take it.
+    fun openSettings() {
+        liveSession.prepareHandoff(LivePlaybackSession.Surface.SETTINGS)
+        onOpenSettings()
+    }
     val railFocusCategoryKey = remember(selectedCategory, categories) {
         selectedCategory?.takeIf { selected -> categories.any { it.key == selected } }
     }
@@ -268,6 +290,14 @@ fun HomeScreen(
         if (selectedCategory != null && categories.isNotEmpty() && categories.none { it.key == selectedCategory }) {
             viewModel.selectCategory(null)
         }
+    }
+
+    LaunchedEffect(rows, focusGuideAfterPick) {
+        if (!focusGuideAfterPick || rows.isEmpty()) return@LaunchedEffect
+        focusGuideAfterPick = false
+        highlightedRow = rows.first()
+        guideFocusTargetKey = rows.first().key
+        guideFocusRequestId++
     }
 
     // Returning from full-screen playback selects and focuses the row that contains the channel
@@ -491,10 +521,10 @@ fun HomeScreen(
             },
     ) {
 
-        // ---- Category rail -----------------------------------------------------------------
-        // Width animates to 0 while focus is in the guide (see onFocusRow) so the grid gets the
-        // whole screen; d-pad LEFT from the guide's channel column slides it back (onExitLeft…).
-        if (!compact) Column(
+        // ---- Categories panel ---------------------------------------------------------------
+        // Only there while open (the Categories icon or button). Right or Back closes it and puts
+        // focus back on the icons; picking a category closes it and moves into the guide.
+        if (railWidth > 0.dp) Column(
             Modifier
                 .width(railWidth)
                 .fillMaxHeight()
@@ -505,19 +535,27 @@ fun HomeScreen(
                     railHasFocus = it.hasFocus
                     if (it.hasFocus) pendingRailFocus = false
                 }
+                .onPreviewKeyEvent { event ->
+                    val closes = event.key == Key.DirectionRight || event.key == Key.Back || event.key == Key.Escape
+                    if (!closes) return@onPreviewKeyEvent false
+                    if (event.type == KeyEventType.KeyDown) closeCategories()
+                    true
+                }
                 .padding(vertical = 16.dp),
         ) {
             Text(
                 stringResource(R.string.guide_categories_title),
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(horizontal = 20.dp),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                modifier = Modifier.padding(horizontal = 14.dp),
             )
             Spacer(Modifier.height(12.dp))
             // The top "Search channels" bar was removed — Search now lives in the global nav rail.
 
             LazyColumn(
                 state = railListState,
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 // Provider switch — only when there's more than one source. Lets the user keep
@@ -535,7 +573,7 @@ fun HomeScreen(
                         RailEntry(
                             label = stringResource(R.string.channels_manager_all_sources),
                             selected = selectedSource == null,
-                            onClick = { viewModel.selectSource(null) },
+                            onClick = { viewModel.selectSource(null); pickedFromPanel() },
                             modifier = Modifier
                                 .upToHeader(headerFocusRequester)
                                 .containRailVerticalFocus(blockUp = true),
@@ -545,7 +583,7 @@ fun HomeScreen(
                         RailEntry(
                             label = source.name,
                             selected = selectedSource == source.id,
-                            onClick = { viewModel.selectSource(source.id) },
+                            onClick = { viewModel.selectSource(source.id); pickedFromPanel() },
                         )
                     }
                     item(key = "provider-divider") { Spacer(Modifier.height(10.dp)) }
@@ -556,7 +594,7 @@ fun HomeScreen(
                     RailEntry(
                         label = stringResource(R.string.guide_favourites),
                         selected = favouritesOnly,
-                        onClick = viewModel::selectFavourites,
+                        onClick = { viewModel.selectFavourites(); pickedFromPanel() },
                         modifier = Modifier
                             .then(if (sources.size <= 1) Modifier.upToHeader(headerFocusRequester) else Modifier)
                             .containRailVerticalFocus(blockUp = sources.size <= 1)
@@ -572,7 +610,7 @@ fun HomeScreen(
                     RailEntry(
                         label = stringResource(R.string.guide_all_channels),
                         selected = allSelected,
-                        onClick = { viewModel.selectCategory(null) },
+                        onClick = { viewModel.selectCategory(null); pickedFromPanel() },
                         modifier = Modifier
                             .containRailVerticalFocus(blockDown = categories.isEmpty())
                             .then(
@@ -586,7 +624,7 @@ fun HomeScreen(
                     RailEntry(
                         label = group.label,
                         selected = groupSelected,
-                        onClick = { viewModel.selectCategory(group.key) },
+                        onClick = { viewModel.selectCategory(group.key); pickedFromPanel() },
                         // Long-press (hold OK on a remote) switches the whole category off, to
                         // declutter ones you never watch. Back on via Channel manager or the phone.
                         onLongClick = {
@@ -615,25 +653,19 @@ fun HomeScreen(
 
         // ---- Preview + guide ---------------------------------------------------------------
         Column(Modifier.weight(1f)) {
-            if (compact) {
-                CompactCategoryBar(
-                    sources = sources,
-                    selectedSource = selectedSource,
-                    onSelectSource = viewModel::selectSource,
-                    categories = categories,
-                    favouritesOnly = favouritesOnly,
-                    selectedCategory = selectedCategory,
-                    onFavourites = viewModel::selectFavourites,
-                    onCategory = viewModel::selectCategory,
-                )
-            }
             if (rows.isEmpty()) {
-                if (!compact) Row(
+                Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Spacer(Modifier.weight(1f))
-                    GuideHeaderActions(onOpenSearch, onRefresh, onOpenProfiles, profileName, onOpenSettings, headerFocusRequester)
+                    GuideHeaderActions(
+                        onCategories = { if (railExpanded) closeCategories() else openCategories() },
+                        onOpenSearch = onOpenSearch,
+                        onRefresh = onRefresh,
+                        onOpenSettings = ::openSettings,
+                        categoriesFocusRequester = headerFocusRequester,
+                    )
                 }
                 when {
                     favouritesOnly -> NoFavouritesState()
@@ -667,15 +699,14 @@ fun HomeScreen(
                         SimpleDateFormat("EEE d MMM", Locale.getDefault()).format(Date(windowStart))
                     }
                 }
-                if (!compact) GuidePreview(
+                GuidePreview(
                     row = highlightedRow,
                     nowMillis = nowMillis,
                     onWatch = { (previewChannel ?: highlightedRow?.primary)?.let { goFullscreen(it) } },
                     onRefresh = onRefresh,
-                    onOpenSettings = onOpenSettings,
+                    onOpenSettings = ::openSettings,
                     onOpenSearch = onOpenSearch,
-                    onOpenProfiles = onOpenProfiles,
-                    profileName = profileName,
+                    onOpenCategories = { if (railExpanded) closeCategories() else openCategories() },
                     headerFocusRequester = headerFocusRequester,
                     previewPlayer = if (previewVisible && screenResumed) previewController.player else null,
                     watchNumber = previewChannelNumber,
@@ -685,36 +716,16 @@ fun HomeScreen(
                     onPrevDay = { viewModel.nudgeGuideDay(-1) },
                     onNextDay = { viewModel.nudgeGuideDay(1) },
                 )
-                // Shared by both layouts: focus follows the highlight and collapses the rail; LEFT
-                // from the leftmost element reopens the rail (consumed only when it was hidden).
+                // Focus moving into the guide closes the Categories panel. LEFT from the channel
+                // column does nothing now: the panel opens only from its icon or button.
                 val onFocusChannel: (ChannelsViewModel.Row) -> Unit = {
                     highlightedRow = it
                     focusedProgramme = null
                     railExpanded = false
                     pendingRailFocus = false
                 }
-                val onExitLeftChannel: () -> Boolean = {
-                    if (!railHasFocus) {
-                        railExpanded = true
-                        pendingRailFocus = true
-                        true
-                    } else {
-                        false
-                    }
-                }
-                if (compact) {
-                    // Touch: a tap watches, a long press opens the same menu OK does on a remote.
-                    ChannelList(
-                        rows = rows,
-                        selectedKey = null,
-                        onSelectRow = { row -> goFullscreen(row.primary) },
-                        onLongPressRow = { row -> channelMenu = row },
-                        onOpenRowOptions = { row -> channelMenu = row },
-                        onRowOptionsRelease = {},
-                        onFocusRow = { highlightedRow = it },
-                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                    )
-                } else if (channelLayout == AppSettings.ChannelLayout.LIST) {
+                val onExitLeftChannel: () -> Boolean = { true }
+                if (channelLayout == AppSettings.ChannelLayout.LIST) {
                     ChannelList(
                         rows = rows,
                         selectedKey = highlightedRow?.key,
@@ -1038,51 +1049,6 @@ private suspend fun setReminder(
  * The category rail, laid on its side for a narrow screen: provider chips (only with more than
  * one provider) over a strip of Favourites / All channels / each category.
  */
-@Composable
-private fun CompactCategoryBar(
-    sources: List<app.opentv.data.model.Source>,
-    selectedSource: Long?,
-    onSelectSource: (Long?) -> Unit,
-    categories: List<ChannelsViewModel.CategoryGroup>,
-    favouritesOnly: Boolean,
-    selectedCategory: String?,
-    onFavourites: () -> Unit,
-    onCategory: (String?) -> Unit,
-) {
-    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)) {
-        if (sources.size > 1) {
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item(key = "src-all") {
-                    QualityChip(stringResource(R.string.channels_manager_all_sources), selectedSource == null) {
-                        onSelectSource(null)
-                    }
-                }
-                items(sources, key = { "src-${it.id}" }) { source ->
-                    QualityChip(source.name, selectedSource == source.id) { onSelectSource(source.id) }
-                }
-            }
-        }
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            item(key = "fav") {
-                QualityChip(stringResource(R.string.guide_favourites), favouritesOnly, onFavourites)
-            }
-            item(key = "all") {
-                QualityChip(stringResource(R.string.guide_all_channels), !favouritesOnly && selectedCategory == null) {
-                    onCategory(null)
-                }
-            }
-            items(categories, key = { it.key }) { group ->
-                QualityChip(group.label, !favouritesOnly && selectedCategory == group.key) { onCategory(group.key) }
-            }
-        }
-    }
-}
 
 @Composable
 private fun RecordActionRow(
@@ -1373,6 +1339,7 @@ private fun EmptyState(onAddSource: () -> Unit) {
 
 /** UTC in the database, device zone on screen. Converted here and nowhere else. */
 private const val CHANNEL_MENU_RELEASE_TAIL_MILLIS = 300L
+private val RAIL_WIDTH = 160.dp
 private const val RAIL_FOCUS_RETRY_MILLIS = 16L
 private val timeFormat = SimpleDateFormat("h:mm a", Locale.US)
 

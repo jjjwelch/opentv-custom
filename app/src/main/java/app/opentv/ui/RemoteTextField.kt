@@ -40,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.VisualTransformation
-import app.opentv.isRunningOnTelevision
 
 /**
  * The app's text box. On a phone or tablet it is a plain [OutlinedTextField].
@@ -65,24 +64,6 @@ fun RemoteTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
-    val context = LocalContext.current
-    val isTelevision = remember(context) { isRunningOnTelevision(context) }
-    if (!isTelevision) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier,
-            label = label,
-            placeholder = placeholder,
-            supportingText = supportingText,
-            trailingIcon = trailingIcon,
-            singleLine = singleLine,
-            visualTransformation = visualTransformation,
-            keyboardOptions = keyboardOptions,
-        )
-        return
-    }
-
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val fieldFocus = remember { FocusRequester() }

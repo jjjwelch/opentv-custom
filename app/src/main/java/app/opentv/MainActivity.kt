@@ -12,6 +12,7 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.util.Rational
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -62,10 +63,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.opentv.core.AppSettings
 import app.opentv.core.ServiceLocator
-import app.opentv.core.isTelevisionDevice
 import app.opentv.data.parser.displayTitle
 import app.opentv.ui.MainScreen
-import app.opentv.ui.ProfilesViewModel
 import app.opentv.ui.SourcesViewModel
 import app.opentv.ui.channels.ChannelManagerScreen
 import app.opentv.ui.channels.SearchScreen
@@ -77,7 +76,6 @@ import app.opentv.ui.settings.CategorySettingsScreen
 import app.opentv.ui.settings.DiagnosticsScreen
 import app.opentv.ui.settings.EpgSettingsScreen
 import app.opentv.ui.settings.ParentalControlsScreen
-import app.opentv.ui.settings.ProfilesScreen
 import app.opentv.ui.settings.ProvidersScreen
 import app.opentv.ui.settings.SettingsHubScreen
 import app.opentv.ui.settings.WebManagerScreen
@@ -105,15 +103,11 @@ class MainActivity : ComponentActivity() {
             val colorTheme by settings.colorTheme.collectAsState()
             val uiScale by settings.uiScale.collectAsState()
             val baseDensity = LocalDensity.current
-            // The mode the user chose — television or phone — decides the whole layout. It
-            // starts as the device's own opinion and can be changed in Settings, live.
-            val appMode by settings.appMode.collectAsState()
-            val isTelevision = appMode == AppSettings.AppMode.TV
             val darkTheme = when (themeMode) {
                 AppSettings.ThemeMode.DARK -> true
                 AppSettings.ThemeMode.LIGHT -> false
-                // A living-room screen defaults to dark; a phone/tablet follows the system.
-                AppSettings.ThemeMode.SYSTEM -> isTelevision || isSystemInDarkTheme()
+                // A living-room screen defaults to dark.
+                AppSettings.ThemeMode.SYSTEM -> true
             }
             OpenTvTheme(darkTheme = darkTheme, colorTheme = colorTheme) {
                 CompositionLocalProvider(
@@ -126,17 +120,8 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background,
                     ) {
-                        // The wide layout draws edge to edge and pads its own rail. The narrow
-                        // (portrait phone) one keeps everything clear of the status bar, the gesture
-                        // bar and the keyboard in one place, here.
-                        Box(
-                            if (app.opentv.ui.isCompactWidth()) {
-                                Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)
-                            } else {
-                                Modifier.fillMaxSize()
-                            },
-                        ) {
-                            OpenTvApp(isTelevision = isTelevision)
+                        Box(Modifier.fillMaxSize()) {
+                            OpenTvApp()
                         }
                     }
                 }
@@ -164,20 +149,38 @@ class MainActivity : ComponentActivity() {
 
     // ---- Picture-in-picture ------------------------------------------------------------------
 
-    /** Home pressed while a programme is playing → shrink to a floating window instead of stopping. */
-    override fun onUserLeaveHint() {
-        super.onUserLeaveHint()
-        maybeEnterPip()
+    /**
+     * Leaving the app (Home, another app, the screen going off) stops the picture and the sound:
+     * nothing keeps playing behind the launcher. The player's own pop-out button still works.
+     */
+    override fun onStop() {
+        super.onStop()
+        if (!isInPictureInPictureMode) {
+            runCatching { ServiceLocator.get(this).livePlaybackSession.stop() }
+        }
+    }
+
+    /**
+     * The remote's shortcut buttons (Guide and the colored ones, or whatever Settings → Remote
+     * buttons gives the jobs) work from any screen, including the full-screen player.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!app.opentv.core.RemoteCommands.learning) {
+            val action = app.opentv.core.RemoteButtons.get(this).actionFor(event.keyCode)
+            if (action != null) {
+                if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                    app.opentv.core.RemoteCommands.actions.tryEmit(action)
+                }
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     private fun supportsPip(): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
 
-    fun maybeEnterPip() {
-        if (!app.opentv.core.PipState.eligible || !app.opentv.core.PipState.isPlaying) return
-        enterPipNow()
-    }
 
     /** Explicit request from the player's PiP button — no eligibility guard, the user asked. */
     fun enterPipNow() {
@@ -215,12 +218,12 @@ object Routes {
     const val SEARCH = "search?q={q}"
     const val EPG_SETTINGS = "epg-settings"
     const val APP_SETTINGS = "app-settings"
+    const val REMOTE_BUTTONS = "remote-buttons"
     const val SETTINGS_HUB = "settings"
     const val PROVIDERS = "providers"
     const val CHANNELS = "channels"
     const val CATEGORIES = "categories"
     const val WEB_MANAGER = "web-manager"
-    const val PROFILES = "profiles"
     const val PARENTAL = "parental"
     const val ABOUT = "about"
     const val DIAGNOSTICS = "diagnostics"
@@ -241,15 +244,11 @@ object Routes {
 }
 
 @Composable
-private fun OpenTvApp(isTelevision: Boolean) {
+private fun OpenTvApp() {
     val navController = rememberNavController()
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val sourcesViewModel: SourcesViewModel = viewModel()
-    val profilesViewModel: ProfilesViewModel = viewModel()
     val sourcesUi by sourcesViewModel.ui.collectAsState()
-    val profiles by profilesViewModel.profiles.collectAsState()
-    val activeProfileId by profilesViewModel.activeProfileId.collectAsState()
-    val activeProfileName = profiles.firstOrNull { it.id == activeProfileId }?.name ?: "Me"
 
     // Until the saved sources have loaded from the database, we cannot tell a first run from a
     // returning user — and guessing "first run" drops a returning user on the setup screen and
@@ -310,7 +309,40 @@ private fun OpenTvApp(isTelevision: Boolean) {
         }
     }
 
+    // The remote's shortcut buttons, heard by the activity (see dispatchKeyEvent).
+    val graph = remember { ServiceLocator.get(bootContext) }
+    LaunchedEffect(start) {
+        app.opentv.core.RemoteCommands.actions.collect { action ->
+            // During first-run setup there is no guide to go to yet.
+            if (start != Routes.HOME) return@collect
+            val route = navController.currentBackStackEntry?.destination?.route
+            fun goToGuide() {
+                if (route == Routes.HOME) return
+                graph.livePlaybackSession.prepareHandoff(app.opentv.player.LivePlaybackSession.Surface.GUIDE)
+                if (!navController.popBackStack(Routes.HOME, inclusive = false)) navController.navigate(Routes.HOME)
+            }
+            when (action) {
+                app.opentv.core.RemoteAction.GUIDE -> goToGuide()
+                app.opentv.core.RemoteAction.CATEGORIES -> {
+                    goToGuide()
+                    app.opentv.core.RemoteCommands.openCategories.value = true
+                }
+                app.opentv.core.RemoteAction.SEARCH -> navController.navigate(Routes.search()) {
+                    popUpTo(Routes.SEARCH) { inclusive = true }
+                }
+                app.opentv.core.RemoteAction.REFRESH -> sourcesViewModel.refreshAll()
+                app.opentv.core.RemoteAction.SETTINGS -> if (route != Routes.SETTINGS_HUB) {
+                    graph.livePlaybackSession.prepareHandoff(app.opentv.player.LivePlaybackSession.Surface.SETTINGS)
+                    navController.navigate(Routes.SETTINGS_HUB) { launchSingleTop = true }
+                }
+            }
+        }
+    }
+
     Box(Modifier.fillMaxSize()) {
+      CompositionLocalProvider(
+          app.opentv.ui.LocalWatchChannel provides { id -> navController.navigate(Routes.player(id)) },
+      ) {
         NavHost(navController = navController, startDestination = start) {
             composable(Routes.ADD_SOURCE) {
                 AddSourceScreen(
@@ -337,7 +369,6 @@ private fun OpenTvApp(isTelevision: Boolean) {
             ) {
                 MainScreen(
                     isCurrentDestination = currentBackStackEntry?.destination?.route == Routes.HOME,
-                    isTelevision = isTelevision,
                     hasSources = sourcesUi.sources.isNotEmpty(),
                     isSyncing = sourcesUi.syncing,
                     onPlayChannel = { channel -> navController.navigate(Routes.player(channel.id)) },
@@ -345,19 +376,10 @@ private fun OpenTvApp(isTelevision: Boolean) {
                     onRefresh = sourcesViewModel::refreshAll,
                     onOpenSearch = { navController.navigate(Routes.search()) },
                     onOpenSettings = { navController.navigate(Routes.SETTINGS_HUB) },
-                    onOpenProfiles = { navController.navigate(Routes.PROFILES) },
                     onPlayCatchup = { key, url, title, ua ->
                         // Catch-up is a seekable archive stream — plays through the VOD player.
                         navController.navigate(Routes.vodPlayer(key, url, title, ua.orEmpty()))
                     },
-                    activeProfileName = activeProfileName,
-                )
-            }
-
-            composable(Routes.PROFILES) {
-                ProfilesScreen(
-                    viewModel = profilesViewModel,
-                    onBack = { navController.popBackStack() },
                 )
             }
 
@@ -380,6 +402,7 @@ private fun OpenTvApp(isTelevision: Boolean) {
                     onOpenCategories = { navController.navigate(Routes.CATEGORIES) },
                     onOpenWebManager = { navController.navigate(Routes.WEB_MANAGER) },
                     onOpenDisplay = { navController.navigate(Routes.APP_SETTINGS) },
+                    onOpenRemote = { navController.navigate(Routes.REMOTE_BUTTONS) },
                     onOpenParental = { navController.navigate(Routes.PARENTAL) },
                     onOpenDiagnostics = { navController.navigate(Routes.DIAGNOSTICS) },
                     onOpenAbout = { navController.navigate(Routes.ABOUT) },
@@ -431,6 +454,10 @@ private fun OpenTvApp(isTelevision: Boolean) {
                 EpgSettingsScreen(onBack = { navController.popBackStack() })
             }
 
+            composable(Routes.REMOTE_BUTTONS) {
+                app.opentv.ui.settings.RemoteButtonsScreen(onBack = { navController.popBackStack() })
+            }
+
             composable(Routes.APP_SETTINGS) {
                 AppSettingsScreen(
                     onBack = { navController.popBackStack() },
@@ -467,20 +494,10 @@ private fun OpenTvApp(isTelevision: Boolean) {
             }
         }
 
+      }
         // Sits above the whole nav graph so a found update can prompt from any screen. The Play
         // build is updated by Play itself, so it never looks for one.
         if (!BuildConfig.PLAY_STORE) UpdateGate()
     }
 }
 
-/**
- * Detects a ten-foot device.
- *
- * Checked at runtime rather than by shipping a separate leanback build: one APK for phone,
- * tablet, Android TV and Fire TV means one thing to release and one thing to test.
- *
- * This is the device's *opinion*; the user can override it in Settings (see
- * [AppSettings.AppMode]) when the box lies about itself. The app's own layout follows the
- * mode, not this.
- */
-fun isRunningOnTelevision(context: Context): Boolean = context.isTelevisionDevice()

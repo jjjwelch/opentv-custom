@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -61,7 +60,6 @@ import app.opentv.R
 import app.opentv.data.model.shownName
 import app.opentv.ui.ChannelsViewModel
 import app.opentv.ui.RemoteTextField
-import app.opentv.ui.isCompactWidth
 import coil.compose.AsyncImage
 import kotlinx.coroutines.delay
 
@@ -130,112 +128,18 @@ fun ChannelManagerScreen(
         }
     }
 
-    // A phone held upright has no room for two panes side by side: a text field to search with,
-    // the sources and categories as rows of chips to swipe through, and the channels underneath
-    // at full width.
-    if (isCompactWidth()) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.channels_manager_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
-            }
-            Spacer(Modifier.height(12.dp))
-            RemoteTextField(
-                value = query,
-                onValueChange = { query = it.take(40) },
-                singleLine = true,
-                placeholder = { Text(stringResource(R.string.nav_search)) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(8.dp))
-            if (query.isNotBlank()) {
-                SearchResults(
-                    query = query,
-                    results = searchResults,
-                    onToggleHidden = { row, hidden -> viewModel.setRowHidden(row, !hidden) },
-                    onToggleFavourite = { viewModel.toggleFavourite(it) },
-                )
-                return@Column
-            }
-            if (sources.size > 1) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    item {
-                        RailEntry(
-                            label = stringResource(R.string.channels_manager_all_sources),
-                            selected = selectedSource == null,
-                            onClick = { viewModel.selectManagerSource(null) },
-                            fill = false,
-                        )
-                    }
-                    items(sources, key = { "src-${it.id}" }) { source ->
-                        RailEntry(
-                            label = source.name,
-                            selected = selectedSource == source.id,
-                            onClick = { viewModel.selectManagerSource(source.id) },
-                            fill = false,
-                        )
-                    }
-                }
-                Spacer(Modifier.height(6.dp))
-            }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                items(categoryGroups, key = { "cat-${it.key}" }) { group ->
-                    val groupSelected = selectedCategory == group.key
-                    RailEntry(
-                        label = if (isOff(group)) stringResource(R.string.channels_category_off_suffix, group.label) else group.label,
-                        selected = groupSelected,
-                        dimmed = isOff(group),
-                        onClick = { viewModel.selectManagerCategory(group.key) },
-                        modifier = if (groupSelected) Modifier.focusRequester(railFocusRequester) else Modifier,
-                        fill = false,
-                    )
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            val group = categoryGroups.firstOrNull { it.key == selectedCategory }
-            if (group != null) {
-                val off = isOff(group)
-                CategorySwitch(
-                    label = group.label,
-                    off = off,
-                    onToggle = { viewModel.setCategoryOff(group, !off) },
-                )
-            }
-            BrowsePane(
-                hasCategories = categoryGroups.isNotEmpty(),
-                categorySelected = selectedCategory != null,
-                rows = browseRows,
-                onExitLeft = onExitLeftToRail,
-                onToggleHidden = { row, hidden -> viewModel.setRowHidden(row, !hidden) },
-                onToggleFavourite = { viewModel.toggleFavourite(it) },
-            )
-        }
-        return
-    }
-
-    Column(Modifier.fillMaxSize()) {
-        // Top bar: title + Done (Back also exits via BackHandler). Kept out of the two panes so
-        // pressing RIGHT from a category lands in the channel list, not on this button.
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(stringResource(R.string.channels_manager_title), style = MaterialTheme.typography.headlineMedium)
-            Spacer(Modifier.weight(1f))
-            OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
-        }
-
-        Row(Modifier.weight(1f).fillMaxWidth()) {
+    // The live video sits top-left with the category list under it; the title, Done and the
+    // channels take the rest of the screen to the right.
+    Row(Modifier.fillMaxSize().padding(start = 20.dp, top = 16.dp, end = 20.dp)) {
+        Column(Modifier.width(app.opentv.ui.LIVE_VIDEO_HEIGHT * 16f / 9f).fillMaxHeight()) {
+            app.opentv.ui.SettingsLiveVideo()
+            Spacer(Modifier.height(16.dp))
             // ---- LEFT pane: Search, an optional source filter, and the category list ----------
             LazyColumn(
                 modifier = Modifier
-                    .width(280.dp)
-                    .fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.surface),
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .background(MaterialTheme.colorScheme.surface, androidx.compose.foundation.shape.RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)),
                 contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -281,13 +185,19 @@ fun ChannelManagerScreen(
                 }
             }
 
-            // ---- RIGHT pane: the search UI, or the selected category's channels ---------------
-            Column(
-                Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .padding(horizontal = 24.dp, vertical = 12.dp),
-            ) {
+        }
+
+        Spacer(Modifier.width(20.dp))
+
+        // ---- RIGHT: title + Done, then the search UI or the selected category's channels -------
+        Column(Modifier.weight(1f).fillMaxHeight()) {
+            // Kept above the channels so RIGHT from a category lands in the list, not on Done.
+            Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.channels_manager_title), style = MaterialTheme.typography.headlineMedium)
+                Spacer(Modifier.weight(1f))
+                OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
+            }
+            Column(Modifier.weight(1f).fillMaxWidth()) {
                 if (searchMode) {
                     SearchPane(
                         query = query,

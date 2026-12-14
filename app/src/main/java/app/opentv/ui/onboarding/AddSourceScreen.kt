@@ -80,21 +80,9 @@ fun AddSourceScreen(
     // "A TV" is the mode the user picked, not the device's guess: the mode is asked on this
     // screen, and the pairing screen follows the answer rather than the hardware.
     val settings = remember { AppSettings.get(context) }
-    val appMode by settings.appMode.collectAsState()
-    val isTelevision = appMode == AppSettings.AppMode.TV
     // Editing an existing provider always uses the direct form (the fields are pre-filled, and there
     // is nothing to pair); only a fresh add on a TV offers the phone-pairing QR first.
-    var usePhone by remember { mutableStateOf(isTelevision && editingSourceId == null) }
-    // Changing the mode here moves the screen with it: picking "phone" leaves the pairing
-    // screen for the direct form, picking "TV" goes back to the QR. Only on a change — the
-    // "type it here" button must not bounce the viewer back into the pairing screen.
-    var modeAtEntry by remember { mutableStateOf(appMode) }
-    LaunchedEffect(appMode) {
-        if (appMode != modeAtEntry) {
-            modeAtEntry = appMode
-            usePhone = appMode == AppSettings.AppMode.TV && editingSourceId == null
-        }
-    }
+    var usePhone by remember { mutableStateOf(editingSourceId == null) }
 
     if (usePhone) {
         PhonePairingScreen(
@@ -172,17 +160,6 @@ fun AddSourceScreen(
             )
 
             Spacer(Modifier.height(24.dp))
-
-            // The mode, asked once and up front — it decides how the whole app behaves, so it
-            // is worth asking before anything is typed. Skipped when editing a provider: by
-            // then the mode is already known.
-            if (editingSourceId == null) {
-                ModeSelector(
-                    mode = appMode,
-                    onSelect = { settings.setAppMode(it) },
-                )
-                Spacer(Modifier.height(20.dp))
-            }
 
             // The three provider names are long, and a phone in portrait has not the width
             // for all three: the last one used to be squeezed into a column of letters.
@@ -366,13 +343,10 @@ fun AddSourceScreen(
                 }
             }
 
-            // "Set up from your phone" (the QR pairing flow) is offered only on a TV — see the
-            // isTelevision note above. On a phone it would just show a QR to nowhere.
-            if (isTelevision) {
-                Spacer(Modifier.height(20.dp))
-                OutlinedButton(onClick = { usePhone = true }) {
-                    Text(stringResource(R.string.onboarding_use_phone))
-                }
+            // "Set up from your phone": the QR pairing flow.
+            Spacer(Modifier.height(20.dp))
+            OutlinedButton(onClick = { usePhone = true }) {
+                Text(stringResource(R.string.onboarding_use_phone))
             }
 
             Spacer(Modifier.height(28.dp))

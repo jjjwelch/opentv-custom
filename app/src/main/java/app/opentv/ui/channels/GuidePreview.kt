@@ -28,7 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -38,6 +38,9 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +59,8 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import app.opentv.ui.ChannelsViewModel
+import app.opentv.ui.LIVE_VIDEO_HEIGHT
+import app.opentv.ui.LiveVideoCard
 import coil.compose.AsyncImage
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -88,8 +93,7 @@ fun GuidePreview(
     onRefresh: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenSearch: () -> Unit,
-    onOpenProfiles: () -> Unit,
-    profileName: String,
+    onOpenCategories: () -> Unit,
     headerFocusRequester: FocusRequester? = null,
     previewPlayer: ExoPlayer?,
     /** Number of the channel playing in the video window, shown on the Watch bubble. */
@@ -102,89 +106,19 @@ fun GuidePreview(
     onNextDay: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    // Too narrow for the video card beside the details (a tablet held upright, split screen): the
-    // card is left out and the details get the width, as on a phone. Tapping a channel still plays it.
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-    val narrow = maxWidth < 600.dp
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
-            .height(212.dp)
+            .height(LIVE_VIDEO_HEIGHT + 24.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        if (!narrow) {
-        // ---- Logo / "watch" card ----------------------------------------------------------
-        Box(
-            Modifier
-                .fillMaxHeight()
-                .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Color.Black)
-                .clickable(onClick = onWatch),
-            contentAlignment = Alignment.Center,
-        ) {
-            // Logo sits behind everything as the fallback / shutter.
-            if (row != null) {
-                AsyncImage(
-                    model = row.primary.logoUrl,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(0.6f),
-                )
-            }
-
-            // Live video on top of the logo when preview playback is on. The transparent
-            // shutter means the logo behind shows through until the first frame arrives.
-            if (previewPlayer != null && row != null) {
-                AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = { ctx ->
-                        PlayerView(ctx).apply {
-                            useController = false
-                            resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                            setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
-                            setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                            player = previewPlayer
-                            layoutParams = ViewGroup.LayoutParams(
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                            )
-                        }
-                    },
-                    // Only when the player actually changes. This block runs on every
-                    // recomposition of the preview — which is every time the highlight moves
-                    // down a channel — and handing PlayerView the same player again makes it
-                    // re-attach: the surface is torn down and the decoder restarts, which is
-                    // a visible stall on a cheap box and the reason the guide felt slow.
-                    update = { view -> if (view.player !== previewPlayer) view.player = previewPlayer },
-                )
-            }
-
-            Row(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(10.dp)
-                    .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    Icons.Default.PlayArrow,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    listOfNotNull(stringResource(R.string.guide_watch_label), watchNumber?.toString())
-                        .joinToString(" "),
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
-        }
-
+        LiveVideoCard(
+            player = if (row != null) previewPlayer else null,
+            logoUrl = row?.primary?.logoUrl,
+            watchNumber = watchNumber,
+            onWatch = onWatch,
+        )
         Spacer(Modifier.width(18.dp))
-        }
 
         // ---- Now / next detail ------------------------------------------------------------
         Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -214,7 +148,13 @@ fun GuidePreview(
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                GuideHeaderActions(onOpenSearch, onRefresh, onOpenProfiles, profileName, onOpenSettings, headerFocusRequester)
+                GuideHeaderActions(
+                    onCategories = onOpenCategories,
+                    onOpenSearch = onOpenSearch,
+                    onRefresh = onRefresh,
+                    onOpenSettings = onOpenSettings,
+                    categoriesFocusRequester = headerFocusRequester,
+                )
             }
 
             if (row == null) {
@@ -304,7 +244,6 @@ fun GuidePreview(
             }
         }
     }
-    }
 }
 
 /** "Starts in 45 min", "Starts in 2 hr 10 min", "Thursday at 9:00 PM", or "Aired at" for past shows. */
@@ -328,31 +267,60 @@ private val previewTimeFormat = SimpleDateFormat("h:mm a", Locale.US)
 private fun formatTime(utcMillis: Long): String = previewTimeFormat.format(Date(utcMillis))
 
 /**
- * Search, Refresh, Profile, Settings: the side menu is gone, so everything it held lives in the
- * guide's top-right corner. Also shown above the empty/loading screens so Settings is always reachable.
+ * Categories, Search, Refresh, Settings in the guide's top-right corner. Each has a little pill
+ * above it in the color of the remote button that does the same thing (Settings → Remote buttons
+ * decides which). Also shown above the empty/loading screens so Settings is always reachable.
  */
 @Composable
 fun GuideHeaderActions(
+    onCategories: () -> Unit,
     onOpenSearch: () -> Unit,
     onRefresh: () -> Unit,
-    onOpenProfiles: () -> Unit,
-    profileName: String,
     onOpenSettings: () -> Unit,
-    searchFocusRequester: FocusRequester? = null,
+    categoriesFocusRequester: FocusRequester? = null,
 ) {
-    IconButton(
-        onClick = onOpenSearch,
-        modifier = if (searchFocusRequester != null) Modifier.focusRequester(searchFocusRequester) else Modifier,
-    ) {
-        Icon(Icons.Default.Search, contentDescription = stringResource(R.string.nav_search))
-    }
-    IconButton(onClick = onRefresh) {
-        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.guide_cd_refresh))
-    }
-    IconButton(onClick = onOpenProfiles) {
-        Icon(Icons.Default.Person, contentDescription = profileName)
-    }
-    IconButton(onClick = onOpenSettings) {
-        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.nav_settings))
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val buttons = remember { app.opentv.core.RemoteButtons.get(context) }
+    val assigned by buttons.assignments.collectAsState()
+    fun pill(action: app.opentv.core.RemoteAction) =
+        assigned[action]?.let { app.opentv.core.RemoteButtons.colorOf(it) }
+
+    HeaderIcon(
+        Icons.AutoMirrored.Filled.List, stringResource(R.string.guide_categories_title),
+        pill(app.opentv.core.RemoteAction.CATEGORIES), onCategories,
+        if (categoriesFocusRequester != null) Modifier.focusRequester(categoriesFocusRequester) else Modifier,
+    )
+    HeaderIcon(Icons.Default.Search, stringResource(R.string.nav_search), pill(app.opentv.core.RemoteAction.SEARCH), onOpenSearch)
+    HeaderIcon(Icons.Default.Refresh, stringResource(R.string.guide_cd_refresh), pill(app.opentv.core.RemoteAction.REFRESH), onRefresh)
+    HeaderIcon(Icons.Default.Settings, stringResource(R.string.nav_settings), pill(app.opentv.core.RemoteAction.SETTINGS), onOpenSettings)
+}
+
+@Composable
+private fun HeaderIcon(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    pill: Color?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // The remote button's color, or an empty gap the same size so the icons stay level.
+        Box(
+            Modifier
+                .size(width = 30.dp, height = 12.dp)
+                .then(
+                    if (pill != null) {
+                        Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(Color.Black)
+                            .padding(2.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(pill)
+                    } else Modifier,
+                ),
+        )
+        IconButton(onClick = onClick, modifier = modifier) {
+            Icon(icon, contentDescription = label)
+        }
     }
 }

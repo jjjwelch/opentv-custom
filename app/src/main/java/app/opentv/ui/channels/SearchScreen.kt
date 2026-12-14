@@ -65,7 +65,6 @@ import app.opentv.data.model.Channel
 import app.opentv.data.model.shownName
 import app.opentv.data.parser.displayTitle
 import app.opentv.ui.ChannelsViewModel
-import app.opentv.ui.isCompactWidth
 import coil.compose.AsyncImage
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -132,35 +131,6 @@ fun SearchScreen(
                 }
             }
         }
-    }
-
-    // A phone held upright has a real keyboard and no room for a d-pad one beside the results:
-    // an ordinary text field on top, results underneath.
-    if (isCompactWidth()) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.nav_search),
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
-            }
-            Spacer(Modifier.height(12.dp))
-            // Open ready to type; a search that arrived with its query already has what it needs.
-            val fieldFocus = remember { FocusRequester() }
-            LaunchedEffect(Unit) { if (initialQuery.isBlank()) runCatching { fieldFocus.requestFocus() } }
-            RemoteTextField(
-                value = query,
-                onValueChange = { query = it.take(DeepLinks.MAX_QUERY) },
-                singleLine = true,
-                placeholder = { Text(stringResource(R.string.search_type_name)) },
-                modifier = Modifier.fillMaxWidth().focusRequester(fieldFocus),
-            )
-            Spacer(Modifier.height(12.dp))
-            Box(Modifier.weight(1f).fillMaxWidth()) { results() }
-        }
-        return
     }
 
     Column(

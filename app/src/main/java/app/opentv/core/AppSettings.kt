@@ -66,29 +66,6 @@ class AppSettings private constructor(context: Context) {
     }
 
     /**
-     * Which surface the app is being used on: the television, or the phone/tablet.
-     *
-     * The device usually can tell — a leanback feature, a television UI mode — but not
-     * always: a Google TV stick that reports a phone profile, a phone driving a big screen
-     * over HDMI, a tablet in a dock. Guessing wrong is expensive, because the two surfaces
-     * want different things: a television is driven by a d-pad, wants a category folder to
-     * open as a plain list and wants a way to blank the picture with the programme still
-     * playing; a phone is driven by a finger and wants neither.
-     *
-     * So the app asks, once, and remembers the answer. Until it is answered, the device's
-     * own opinion stands.
-     */
-    enum class AppMode { TV, PHONE }
-
-    private val _appMode = MutableStateFlow(readAppMode(context))
-    val appMode: StateFlow<AppMode> = _appMode.asStateFlow()
-
-    fun setAppMode(mode: AppMode) {
-        prefs.edit().putString(KEY_APP_MODE, mode.name).apply()
-        _appMode.value = mode
-    }
-
-    /**
      * How the live-TV channel list is laid out: the scrolling EPG time-[ChannelLayout.GRID], or a
      * compact one-channel-per-row [ChannelLayout.LIST] (logo, name, now/next) for people who find
      * the full grid busy. Defaults to the grid.
@@ -639,16 +616,6 @@ class AppSettings private constructor(context: Context) {
         runCatching { UiScale.valueOf(prefs.getString(KEY_UI_SCALE, null) ?: "") }
             .getOrDefault(UiScale.RECOMMENDED)
 
-    /**
-     * The saved mode, or the device's own opinion while the user has not chosen one.
-     *
-     * A stored value that is not a mode we know (an older build, a hand-edited prefs file)
-     * falls back to detection rather than throwing the app into an unknown state.
-     */
-    private fun readAppMode(context: Context): AppMode =
-        runCatching { AppMode.valueOf(prefs.getString(KEY_APP_MODE, null) ?: "") }
-            .getOrElse { if (context.isTelevisionDevice()) AppMode.TV else AppMode.PHONE }
-
     private fun readChannelLayout(): ChannelLayout =
         runCatching { ChannelLayout.valueOf(prefs.getString(KEY_CHANNEL_LAYOUT, null) ?: "") }
             .getOrDefault(ChannelLayout.GRID)
@@ -753,7 +720,6 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_THEME = "theme_mode"
         private const val KEY_COLOR_THEME = "color_theme"
         private const val KEY_UI_SCALE = "ui_scale"
-        private const val KEY_APP_MODE = "app_mode"
         private const val KEY_CHANNEL_LAYOUT = "channel_layout"
         private const val KEY_GUIDE_ROWS = "guide_rows"
         private const val KEY_PLAYLIST_MODE = "playlist_mode"

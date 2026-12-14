@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -66,9 +69,13 @@ fun WebManagerScreen(
         }
     }
 
+    if (state is ManagerServer.State.Listening) {
+        Listening((state as ManagerServer.State.Listening).session, onBack)
+        return
+    }
     Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         when (val current = state) {
-            is ManagerServer.State.Listening -> Listening(current.session, onBack)
+            is ManagerServer.State.Listening -> Unit
 
             is ManagerServer.State.Failed -> Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -100,23 +107,36 @@ private fun Listening(session: ManagerServer.Session, onBack: () -> Unit) {
     // Generated once per session — encoding is not free and the content does not change.
     val qr = remember(session.url) { QrCodes.render(session.url, QR_SIZE_PX) }
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(48.dp),
-    ) {
-        if (qr != null) {
-            Image(
-                bitmap = qr.asImageBitmap(),
-                contentDescription = stringResource(R.string.webmanager_qr_desc),
-                modifier = Modifier
-                    .size(300.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(Color.White)
-                    .padding(12.dp),
-            )
+    // The live video top-left with the QR code under it; the instructions and Done on the right.
+    Row(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp)) {
+        Column(
+            Modifier.width(app.opentv.ui.LIVE_VIDEO_HEIGHT * 16f / 9f),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            app.opentv.ui.SettingsLiveVideo()
+            Spacer(Modifier.height(20.dp))
+            if (qr != null) {
+                Image(
+                    bitmap = qr.asImageBitmap(),
+                    contentDescription = stringResource(R.string.webmanager_qr_desc),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(Color.White)
+                        .padding(12.dp),
+                )
+            }
         }
 
-        Column(Modifier.widthIn(max = 520.dp)) {
+        Spacer(Modifier.width(48.dp))
+
+        Column(Modifier.weight(1f)) {
+            Row(Modifier.fillMaxWidth()) {
+                Spacer(Modifier.weight(1f))
+                OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
+            }
+            Spacer(Modifier.height(40.dp))
             Text(stringResource(R.string.webmanager_title), style = MaterialTheme.typography.displaySmall)
             Spacer(Modifier.height(12.dp))
             Text(
@@ -143,8 +163,6 @@ private fun Listening(session: ManagerServer.Session, onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Spacer(Modifier.height(32.dp))
-            OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
         }
     }
 }

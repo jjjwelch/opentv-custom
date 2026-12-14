@@ -88,7 +88,6 @@ enum class Tab(val labelRes: Int, val icon: ImageVector) {
 @Composable
 fun MainScreen(
     isCurrentDestination: Boolean,
-    isTelevision: Boolean,
     hasSources: Boolean,
     isSyncing: Boolean,
     onPlayChannel: (Channel) -> Unit,
@@ -96,9 +95,7 @@ fun MainScreen(
     onRefresh: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
-    onOpenProfiles: () -> Unit,
     onPlayCatchup: (mediaKey: String, url: String, title: String, ua: String) -> Unit,
-    activeProfileName: String,
 ) {
     // Live TV is the only thing this build does: one tab, always shown.
     val context = LocalContext.current
@@ -142,48 +139,20 @@ fun MainScreen(
 
     val tabContent: @Composable () -> Unit = {
         HomeScreen(
-            isTelevision = isTelevision,
             hasSources = hasSources,
             isSyncing = isSyncing,
             onPlayChannel = onPlayChannel,
             onAddSource = onAddSource,
             onOpenSettings = onOpenSettings,
             onOpenSearch = onOpenSearch,
-            onOpenProfiles = onOpenProfiles,
-            profileName = activeProfileName,
             onRefresh = onRefresh,
             onPlayCatchup = onPlayCatchup,
         )
     }
 
-    // A phone held upright: no room for a side rail next to the content, so the tabs move to a
-    // bar along the bottom and Search / profile / Settings to a slim bar along the top.
-    if (isCompactWidth()) {
-        Column(Modifier.fillMaxSize()) {
-            CompactTopBar(
-                title = stringResource(tab.labelRes),
-                activeProfileName = activeProfileName,
-                onOpenSearch = onOpenSearch,
-                onOpenProfiles = onOpenProfiles,
-                onOpenSettings = onOpenSettings,
-            )
-            Box(Modifier.weight(1f).fillMaxWidth()) { tabContent() }
-            StatusBar()
-        }
-        return
-    }
-
-    // The rail sits beside the content and pushes it, rather than floating over it. The Live TV
-    // screen has its own category rail down its left edge, and an overlaying menu would land on top
-    // of it and leave a sliver poking out — so they live side by side and never collide.
-    // Phones in landscape and tablets draw edge to edge: keep clear of the navigation bar and any
-    // camera cutout at the sides and bottom here, and of the status bar above the content below.
-    // A TV reports no insets, so nothing moves there.
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))) {
-      // No side menu: Search, profile and Settings live in the guide's top-right corner, and the
-      // guide's own category panel is the only thing down the left edge.
-      Box(Modifier.weight(1f).fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))) { tabContent() }
-      StatusBar()
+    Column(Modifier.fillMaxSize()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) { tabContent() }
+        StatusBar()
     }
 }
 
@@ -232,48 +201,6 @@ private fun StatusBar() {
                 modifier = Modifier.fillMaxWidth().height(3.dp),
                 color = MaterialTheme.colorScheme.primary,
             )
-        }
-    }
-}
-
-/** The portrait top bar: which tab you are on, and the three things the rail keeps at its foot. */
-@Composable
-private fun CompactTopBar(
-    title: String,
-    activeProfileName: String,
-    onOpenSearch: () -> Unit,
-    onOpenProfiles: () -> Unit,
-    onOpenSettings: () -> Unit,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Image(
-            painter = painterResource(R.drawable.ic_opentv_logo),
-            contentDescription = "OpenTV",
-            modifier = Modifier.size(28.dp),
-        )
-        Spacer(Modifier.width(12.dp))
-        Text(
-            title,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        IconButton(onClick = onOpenSearch) {
-            Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.nav_search))
-        }
-        IconButton(onClick = onOpenProfiles) {
-            Icon(Icons.Filled.Person, contentDescription = activeProfileName)
-        }
-        IconButton(onClick = onOpenSettings) {
-            Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.nav_settings))
         }
     }
 }

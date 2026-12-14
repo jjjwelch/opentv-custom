@@ -9,7 +9,6 @@ import android.content.Context
 import app.opentv.core.AppSettings
 import app.opentv.diagnostics.StreamHealthRecorder
 import app.opentv.diagnostics.StreamSession
-import java.util.EnumSet
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -34,10 +33,12 @@ class LivePlaybackSession(
     /** Where finished viewing sessions go for the playback diagnostics. */
     onSessionFinished: (StreamSession) -> Unit,
 ) {
-    enum class Surface { GUIDE, PLAYER }
+    enum class Surface { GUIDE, PLAYER, SETTINGS }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    private val attachedSurfaces = EnumSet.noneOf(Surface::class.java)
+    // Counted, not a set: two settings screens overlap for a moment while one replaces the other,
+    // and the first one leaving must not stop the video the second one is showing.
+    private val attachedSurfaces = HashMap<Surface, Int>()
     private var pendingHandoff: Surface? = null
     private var handoffExpiryJob: Job? = null
 
@@ -54,8 +55,12 @@ class LivePlaybackSession(
         diagnostics = recorder,
     )
 
+    /** The last thing asked to play, so a settings screen can show which channel it is. */
+    var nowPlaying: PlayerController.Request? = null
+        private set
+
     fun attach(surface: Surface) {
-        attachedSurfaces += surface
+        attachedSurfaces[surface] = (attachedSurfaces[surface] ?: 0) + 1
         if (pendingHandoff == surface) {
             pendingHandoff = null
             handoffExpiryJob?.cancel()
@@ -64,7 +69,8 @@ class LivePlaybackSession(
     }
 
     fun detach(surface: Surface) {
-        attachedSurfaces -= surface
+        val left = (attachedSurfaces[surface] ?: 0) - 1
+        if (left > 0) attachedSurfaces[surface] = left else attachedSurfaces.remove(surface)
         if (attachedSurfaces.isNotEmpty()) return
 
         // If navigation is between the two live surfaces, the destination gets a brief chance to
@@ -91,6 +97,7 @@ class LivePlaybackSession(
         debounce: Boolean,
         debounceMillis: Long? = null,
     ): Boolean {
+        nowPlaying = request
         if (controller.canReuse(request)) return true
         controller.play(request, debounce = debounce, debounceMillis = debounceMillis)
         return false
@@ -104,6 +111,7 @@ class LivePlaybackSession(
         )
 
     fun stop() {
+        nowPlaying = null
         pendingHandoff = null
         handoffExpiryJob?.cancel()
         handoffExpiryJob = null

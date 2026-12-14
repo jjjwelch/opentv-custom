@@ -144,7 +144,6 @@ fun VodPlayerScreen(
     onBack: () -> Unit,
 ) {
     // Full-screen video on a phone is watched sideways; rotation is handed back on the way out.
-    app.opentv.ui.LandscapeOnPhones()
     app.opentv.ui.HideSystemBars()
 
     val context = LocalContext.current
@@ -318,8 +317,6 @@ fun VodPlayerScreen(
     //
     // If the box sleeps anyway (standby), the film stops with the picture and picks up where it
     // was when the viewer comes back; stopping it for good is the transport bar's "Turn off".
-    val appMode by settings.appMode.collectAsState()
-    val isTelevision = appMode == AppSettings.AppMode.TV
     DisposableEffect(Unit) {
         val window = context.findActivity()?.window
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -391,10 +388,9 @@ fun VodPlayerScreen(
     // where it was when the viewer comes back.
     val lifecycleOwner = LocalLifecycleOwner.current
     var stoppedWithTheScreen by remember { mutableStateOf(false) }
-    DisposableEffect(lifecycleOwner, isTelevision) {
+    DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             when {
-                !isTelevision -> Unit
                 event == Lifecycle.Event.ON_STOP -> {
                     // Read where the film was before the stop — stopping resets the
                     // position to zero, so the save has to come first.
@@ -678,14 +674,12 @@ fun VodPlayerScreen(
                     // the app gets out of the way, and the box is left idle. The screen-off
                     // the system does on its own stops the film too, and picks it up where
                     // it was when the viewer comes back.
-                    if (isTelevision) {
-                        Spacer(Modifier.width(10.dp))
-                        VodChip(Icons.Filled.PowerSettingsNew, stringResource(R.string.player_turn_off)) {
-                            // Stop the stream before the window goes, so the audio does not
-                            // outlive the app by even a moment.
-                            controller.stop()
-                            context.findActivity()?.finish()
-                        }
+                    Spacer(Modifier.width(10.dp))
+                    VodChip(Icons.Filled.PowerSettingsNew, stringResource(R.string.player_turn_off)) {
+                        // Stop the stream before the window goes, so the audio does not
+                        // outlive the app by even a moment.
+                        controller.stop()
+                        context.findActivity()?.finish()
                     }
                 }
             }

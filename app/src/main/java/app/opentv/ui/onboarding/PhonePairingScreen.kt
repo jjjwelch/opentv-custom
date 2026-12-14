@@ -138,18 +138,6 @@ private fun Listening(session: PairingServer.Session, onCancel: () -> Unit) {
         }
 
         Column(Modifier.widthIn(max = 520.dp)) {
-            // The mode, asked here as well: on a television this is the first screen of the
-            // app, and it is the moment to say whether this is a television or a phone. Picking
-            // "phone" here drops straight to the direct form; picking "TV" stays here.
-            val context = LocalContext.current
-            val settings = remember { AppSettings.get(context) }
-            val appMode by settings.appMode.collectAsState()
-            ModeSelector(
-                mode = appMode,
-                onSelect = { settings.setAppMode(it) },
-            )
-
-            Spacer(Modifier.height(20.dp))
             Text(stringResource(R.string.pairing_setup_title), style = MaterialTheme.typography.displaySmall)
             Spacer(Modifier.height(12.dp))
             Text(

@@ -78,7 +78,6 @@ fun AppSettingsScreen(
     val themeMode by settings.themeMode.collectAsState()
     val playlistMode by settings.playlistMode.collectAsState()
     val colorTheme by settings.colorTheme.collectAsState()
-    val appMode by settings.appMode.collectAsState()
     val channelLayout by settings.channelLayout.collectAsState()
     val guideRows by settings.guideRows.collectAsState()
     val previewMode by settings.guidePreviewMode.collectAsState()
@@ -120,25 +119,6 @@ fun AppSettingsScreen(
         }
 
         Spacer(Modifier.height(20.dp))
-
-        // The mode comes first: it decides how everything else is drawn, so it is the one
-        // setting worth finding before the rest.
-        SettingsSection(stringResource(R.string.settings_section_mode)) {
-            ThemeOption(
-                stringResource(R.string.settings_mode_tv),
-                appMode == AppSettings.AppMode.TV,
-            ) { settings.setAppMode(AppSettings.AppMode.TV) }
-            ThemeOption(
-                stringResource(R.string.settings_mode_phone),
-                appMode == AppSettings.AppMode.PHONE,
-            ) { settings.setAppMode(AppSettings.AppMode.PHONE) }
-            Spacer(Modifier.height(4.dp))
-            Text(
-                stringResource(R.string.settings_mode_note),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
 
         Spacer(Modifier.height(16.dp))
 

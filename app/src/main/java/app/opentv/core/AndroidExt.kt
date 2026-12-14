@@ -29,22 +29,6 @@ tailrec fun Context.findActivity(): Activity? = when (this) {
 }
 
 /**
- * Whether this device is a television.
- *
- * Two signals, either of which is enough: the system is in television UI mode, or the
- * device declares a leanback/television feature. This is only the app's *opinion* — the
- * user can override it in Settings (see [AppSettings.AppMode]), because a Google TV stick
- * that reports a phone profile is a real thing and so is a phone on a wall-mounted screen.
- */
-fun Context.isTelevisionDevice(): Boolean {
-    val uiModeManager = getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
-    if (uiModeManager?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION) return true
-    val packageManager = packageManager
-    return packageManager.hasSystemFeature("android.software.leanback") ||
-        packageManager.hasSystemFeature("android.hardware.type.television")
-}
-
-/**
  * Whether the OS is currently exempting OpenTV from battery optimisation ("Doze"). When it isn't,
  * Android TV / Fire TV are free to freeze the app while the box is in standby, which stops an
  * in-progress or scheduled recording dead — the single biggest reason captures don't survive the

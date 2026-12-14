@@ -239,7 +239,9 @@ private fun PinGate(onCancel: () -> Unit, onSubmit: (String) -> Boolean) {
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
 
-    Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp)) {
+        ScreenHeader(stringResource(R.string.settings_parental_title)) {}
+    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.parental_enter_pin), style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(16.dp))
@@ -257,5 +259,6 @@ private fun PinGate(onCancel: () -> Unit, onSubmit: (String) -> Boolean) {
                 OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.common_back)) }
             }
         }
+    }
     }
 }

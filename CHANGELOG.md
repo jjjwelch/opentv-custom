@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.14.4-12
+
+Custom build (jjjwelch/opentv-custom).
+
+- **Leaving the app stops the video.** Home, switching apps or the TV sleeping stops the picture and
+  sound; it no longer keeps playing in a floating window behind the launcher.
+- **Android TV only.** Phone and touchscreen layouts, Interface mode and profiles are removed.
+- **Live TV keeps playing in Settings.** Every settings page shows the channel in a window at the top
+  left with its Watch button; Channel manager and Manage on phone are laid out around it.
+- **Settings → Remote buttons.** Pick which remote button does each job. Defaults: Guide opens the
+  guide; Red = Categories, Green = Search, Yellow = Refresh, Blue = Settings. They work from any screen.
+- **Guide header:** the profile button is gone; a Categories icon is added; each icon shows its
+  remote button's color above it.
+- **Categories** opens only from its icon (or its remote button), never at launch. Right or Back
+  closes it and returns to the header icons. The panel is narrower.
+
 ## 0.14.4-11
 
 Custom build (jjjwelch/opentv-custom).
