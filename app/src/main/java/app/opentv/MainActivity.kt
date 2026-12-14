@@ -121,7 +121,7 @@ class MainActivity : ComponentActivity() {
                         color = MaterialTheme.colorScheme.background,
                     ) {
                         Box(Modifier.fillMaxSize()) {
-                            OpenTvApp()
+                            OpenTvRoot()
                         }
                     }
                 }
@@ -244,7 +244,7 @@ object Routes {
 }
 
 @Composable
-private fun OpenTvApp() {
+private fun OpenTvRoot() {
     val navController = rememberNavController()
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val sourcesViewModel: SourcesViewModel = viewModel()
