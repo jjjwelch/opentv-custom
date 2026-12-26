@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Hotovo</string>
     <string name="common_cancel">Zrušit</string>
     <string name="common_back">Zpět</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Název (volitelné)</string>
     <string name="epg_xmltv_url">URL adresa XMLTV (.xml nebo .xml.gz)</string>
     <string name="epg_add_guide">Přidat program</string>
-    <string name="about_title">O aplikaci OpenTV</string>
+    <string name="about_title">O aplikaci IPTV</string>
     <string name="about_version">Verze</string>
     <string name="about_update_available">Dostupná aktualizace: %1$s — pokyny k instalaci najdete ve výzvě.</string>
     <string name="about_up_to_date">Máte nejnovější verzi.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Můj poskytovatel</string>
     <string name="onboarding_default_playlist_name">Můj playlist</string>
     <string name="onboarding_add_provider_title">Přidejte svého poskytovatele</string>
-    <string name="onboarding_add_provider_desc">OpenTV je přehrávač. Nedodává kanály — připojíte službu, kterou už platíte.</string>
+    <string name="onboarding_add_provider_desc">IPTV je přehrávač. Nedodává kanály — připojíte službu, kterou už platíte.</string>
     <string name="onboarding_xtream_login">Přihlášení Xtream Codes</string>
     <string name="onboarding_m3u_url">URL adresa playlistu M3U</string>
     <string name="onboarding_stalker_portal">Portál Stalker</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">Pracuje se…</string>
     <string name="onboarding_save_load">Uložit a načíst</string>
     <string name="onboarding_use_phone">Použít místo toho můj telefon</string>
-    <string name="onboarding_privacy_note">Údaje o vašem poskytovateli se ukládají pouze v tomto zařízení. OpenTV nemá žádný systém účtů ani vlastní server — nic, co sem zadáte, se nikam neodesílá, kromě komunikace s vaším poskytovatelem.</string>
+    <string name="onboarding_privacy_note">Údaje o vašem poskytovateli se ukládají pouze v tomto zařízení. IPTV nemá žádný systém účtů ani vlastní server — nic, co sem zadáte, se nikam neodesílá, kromě komunikace s vaším poskytovatelem.</string>
     <string name="pairing_stopped">Párování zastaveno</string>
     <string name="pairing_type_here">Zadat to místo toho zde</string>
     <string name="pairing_got_it">Rozumím — připojování k vašemu poskytovateli…</string>

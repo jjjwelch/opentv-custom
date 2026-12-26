@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Færdig</string>
     <string name="common_cancel">Annuller</string>
     <string name="common_back">Tilbage</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Navn (valgfrit)</string>
     <string name="epg_xmltv_url">XMLTV-URL (.xml eller .xml.gz)</string>
     <string name="epg_add_guide">Tilføj guide</string>
-    <string name="about_title">Om OpenTV</string>
+    <string name="about_title">Om IPTV</string>
     <string name="about_version">Version</string>
     <string name="about_update_available">Opdatering tilgængelig: %1$s – se prompten for at installere.</string>
     <string name="about_up_to_date">Du har den nyeste version.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Min udbyder</string>
     <string name="onboarding_default_playlist_name">Min playliste</string>
     <string name="onboarding_add_provider_title">Tilføj din udbyder</string>
-    <string name="onboarding_add_provider_desc">OpenTV er en afspiller. Den leverer ikke kanaler – du forbinder den tjeneste, du allerede betaler for.</string>
+    <string name="onboarding_add_provider_desc">IPTV er en afspiller. Den leverer ikke kanaler – du forbinder den tjeneste, du allerede betaler for.</string>
     <string name="onboarding_xtream_login">Xtream Codes-login</string>
     <string name="onboarding_m3u_url">M3U-playliste-URL</string>
     <string name="onboarding_stalker_portal">Stalker-portal</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">Arbejder…</string>
     <string name="onboarding_save_load">Gem og indlæs</string>
     <string name="onboarding_use_phone">Brug min telefon i stedet</string>
-    <string name="onboarding_privacy_note">Dine udbyderoplysninger gemmes kun på denne enhed. OpenTV har ikke noget kontosystem og ingen egen server – intet, du skriver her, sendes nogen steder hen bortset fra til din udbyder.</string>
+    <string name="onboarding_privacy_note">Dine udbyderoplysninger gemmes kun på denne enhed. IPTV har ikke noget kontosystem og ingen egen server – intet, du skriver her, sendes nogen steder hen bortset fra til din udbyder.</string>
     <string name="pairing_stopped">Parring stoppet</string>
     <string name="pairing_type_here">Indtast det her i stedet</string>
     <string name="pairing_got_it">Modtaget – opretter forbindelse til din udbyder…</string>

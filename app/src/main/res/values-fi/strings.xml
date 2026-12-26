@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Valmis</string>
     <string name="common_cancel">Peruuta</string>
     <string name="common_back">Takaisin</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Nimi (valinnainen)</string>
     <string name="epg_xmltv_url">XMLTV-URL (.xml tai .xml.gz)</string>
     <string name="epg_add_guide">Lisää opas</string>
-    <string name="about_title">Tietoja OpenTV:stä</string>
+    <string name="about_title">Tietoja IPTV:stä</string>
     <string name="about_version">Versio</string>
     <string name="about_update_available">Päivitys saatavilla: %1$s — katso asennuskehote.</string>
     <string name="about_up_to_date">Sinulla on uusin versio.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Palveluntarjoajani</string>
     <string name="onboarding_default_playlist_name">Soittolistani</string>
     <string name="onboarding_add_provider_title">Lisää palveluntarjoajasi</string>
-    <string name="onboarding_add_provider_desc">OpenTV on soitin. Se ei tarjoa kanavia — yhdistät palvelun, josta jo maksat.</string>
+    <string name="onboarding_add_provider_desc">IPTV on soitin. Se ei tarjoa kanavia — yhdistät palvelun, josta jo maksat.</string>
     <string name="onboarding_xtream_login">Xtream Codes -kirjautuminen</string>
     <string name="onboarding_m3u_url">M3U-soittolistan URL-osoite</string>
     <string name="onboarding_stalker_portal">Stalker-portaali</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">Työskennellään…</string>
     <string name="onboarding_save_load">Tallenna ja lataa</string>
     <string name="onboarding_use_phone">Käytä puhelintani sen sijaan</string>
-    <string name="onboarding_privacy_note">Palveluntarjoajasi tiedot tallennetaan vain tähän laitteeseen. OpenTV:llä ei ole omaa tilijärjestelmää eikä omaa palvelinta — mikään tähän kirjoittamasi ei lähde minnekään muualle kuin palveluntarjoajallesi.</string>
+    <string name="onboarding_privacy_note">Palveluntarjoajasi tiedot tallennetaan vain tähän laitteeseen. IPTV:llä ei ole omaa tilijärjestelmää eikä omaa palvelinta — mikään tähän kirjoittamasi ei lähde minnekään muualle kuin palveluntarjoajallesi.</string>
     <string name="pairing_stopped">Pariliitos pysäytetty</string>
     <string name="pairing_type_here">Kirjoita se sen sijaan tähän</string>
     <string name="pairing_got_it">Selvä — yhdistetään palveluntarjoajaasi…</string>

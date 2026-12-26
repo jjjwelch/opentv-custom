@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Tamam</string>
     <string name="common_cancel">İptal</string>
     <string name="common_back">Geri</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Ad (isteğe bağlı)</string>
     <string name="epg_xmltv_url">XMLTV URL (.xml veya .xml.gz)</string>
     <string name="epg_add_guide">Rehber ekle</string>
-    <string name="about_title">OpenTV Hakkında</string>
+    <string name="about_title">IPTV Hakkında</string>
     <string name="about_version">Sürüm</string>
     <string name="about_update_available">Güncelleme mevcut: %1$s — yüklemek için istemi görün.</string>
     <string name="about_up_to_date">En son sürümü kullanıyorsunuz.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Sağlayıcım</string>
     <string name="onboarding_default_playlist_name">Oynatma listem</string>
     <string name="onboarding_add_provider_title">Sağlayıcınızı ekleyin</string>
-    <string name="onboarding_add_provider_desc">OpenTV bir oynatıcıdır. Kanal sağlamaz — zaten ödeme yaptığınız hizmete bağlanırsınız.</string>
+    <string name="onboarding_add_provider_desc">IPTV bir oynatıcıdır. Kanal sağlamaz — zaten ödeme yaptığınız hizmete bağlanırsınız.</string>
     <string name="onboarding_xtream_login">Xtream Codes girişi</string>
     <string name="onboarding_m3u_url">M3U oynatma listesi URL\'si</string>
     <string name="onboarding_stalker_portal">Stalker portalı</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">İşleniyor…</string>
     <string name="onboarding_save_load">Kaydet ve yükle</string>
     <string name="onboarding_use_phone">Telefonumu kullan</string>
-    <string name="onboarding_privacy_note">Sağlayıcı bilgileriniz yalnızca bu cihazda saklanır. OpenTV\'nin hesap sistemi ve kendi sunucusu yoktur — buraya yazdığınız hiçbir şey sağlayıcınız dışında hiçbir yere gönderilmez.</string>
+    <string name="onboarding_privacy_note">Sağlayıcı bilgileriniz yalnızca bu cihazda saklanır. IPTV\'nin hesap sistemi ve kendi sunucusu yoktur — buraya yazdığınız hiçbir şey sağlayıcınız dışında hiçbir yere gönderilmez.</string>
     <string name="pairing_stopped">Eşleştirme durduruldu</string>
     <string name="pairing_type_here">Bunun yerine burada yazın</string>
     <string name="pairing_got_it">Alındı — sağlayıcınıza bağlanılıyor…</string>

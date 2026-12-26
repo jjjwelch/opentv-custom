@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Готово</string>
     <string name="common_cancel">Отмена</string>
     <string name="common_back">Назад</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Название (необязательно)</string>
     <string name="epg_xmltv_url">Ссылка XMLTV (.xml или .xml.gz)</string>
     <string name="epg_add_guide">Добавить телегид</string>
-    <string name="about_title">Об OpenTV</string>
+    <string name="about_title">Об IPTV</string>
     <string name="about_version">Версия</string>
     <string name="about_update_available">Доступно обновление: %1$s — см. запрос на установку.</string>
     <string name="about_up_to_date">У вас установлена последняя версия.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Мой провайдер</string>
     <string name="onboarding_default_playlist_name">Мой плейлист</string>
     <string name="onboarding_add_provider_title">Добавьте своего провайдера</string>
-    <string name="onboarding_add_provider_desc">OpenTV — это плеер. Он не предоставляет каналы — вы подключаете сервис, за который уже платите.</string>
+    <string name="onboarding_add_provider_desc">IPTV — это плеер. Он не предоставляет каналы — вы подключаете сервис, за который уже платите.</string>
     <string name="onboarding_xtream_login">Вход Xtream Codes</string>
     <string name="onboarding_m3u_url">Ссылка на плейлист M3U</string>
     <string name="onboarding_stalker_portal">Портал Stalker</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">Выполняется…</string>
     <string name="onboarding_save_load">Сохранить и загрузить</string>
     <string name="onboarding_use_phone">Использовать телефон</string>
-    <string name="onboarding_privacy_note">Данные вашего провайдера хранятся только на этом устройстве. У OpenTV нет системы учётных записей и собственного сервера — всё введённое здесь отправляется только вашему провайдеру.</string>
+    <string name="onboarding_privacy_note">Данные вашего провайдера хранятся только на этом устройстве. У IPTV нет системы учётных записей и собственного сервера — всё введённое здесь отправляется только вашему провайдеру.</string>
     <string name="pairing_stopped">Сопряжение остановлено</string>
     <string name="pairing_type_here">Ввести здесь вместо этого</string>
     <string name="pairing_got_it">Готово — подключение к провайдеру…</string>

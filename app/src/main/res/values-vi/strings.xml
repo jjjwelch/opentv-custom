@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Xong</string>
     <string name="common_cancel">Hủy</string>
     <string name="common_back">Quay lại</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Tên (không bắt buộc)</string>
     <string name="epg_xmltv_url">URL XMLTV (.xml hoặc .xml.gz)</string>
     <string name="epg_add_guide">Thêm lịch phát</string>
-    <string name="about_title">Giới thiệu về OpenTV</string>
+    <string name="about_title">Giới thiệu về IPTV</string>
     <string name="about_version">Phiên bản</string>
     <string name="about_update_available">Có bản cập nhật: %1$s — xem hướng dẫn để cài đặt.</string>
     <string name="about_up_to_date">Bạn đang dùng phiên bản mới nhất.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Nhà cung cấp của tôi</string>
     <string name="onboarding_default_playlist_name">Danh sách phát của tôi</string>
     <string name="onboarding_add_provider_title">Thêm nhà cung cấp của bạn</string>
-    <string name="onboarding_add_provider_desc">OpenTV là một trình phát. Nó không cung cấp kênh — bạn kết nối với dịch vụ bạn đã trả phí.</string>
+    <string name="onboarding_add_provider_desc">IPTV là một trình phát. Nó không cung cấp kênh — bạn kết nối với dịch vụ bạn đã trả phí.</string>
     <string name="onboarding_xtream_login">Đăng nhập Xtream Codes</string>
     <string name="onboarding_m3u_url">URL danh sách phát M3U</string>
     <string name="onboarding_stalker_portal">Cổng Stalker</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">Đang xử lý…</string>
     <string name="onboarding_save_load">Lưu và tải</string>
     <string name="onboarding_use_phone">Dùng điện thoại của tôi thay thế</string>
-    <string name="onboarding_privacy_note">Thông tin nhà cung cấp của bạn chỉ được lưu trên thiết bị này. OpenTV không có hệ thống tài khoản và không có máy chủ riêng — không có gì bạn nhập vào đây được gửi đi đâu ngoại trừ đến nhà cung cấp của bạn.</string>
+    <string name="onboarding_privacy_note">Thông tin nhà cung cấp của bạn chỉ được lưu trên thiết bị này. IPTV không có hệ thống tài khoản và không có máy chủ riêng — không có gì bạn nhập vào đây được gửi đi đâu ngoại trừ đến nhà cung cấp của bạn.</string>
     <string name="pairing_stopped">Đã dừng ghép nối</string>
     <string name="pairing_type_here">Nhập ở đây thay thế</string>
     <string name="pairing_got_it">Đã nhận — đang kết nối tới nhà cung cấp của bạn…</string>

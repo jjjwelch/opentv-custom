@@ -26,7 +26,7 @@ object ManagerPage {
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="robots" content="noindex, nofollow">
-        <title>OpenTV — manage channels</title>
+        <title>IPTV — manage channels</title>
         <style>
           :root { --bg:#07080c; --surface:#12141d; --surface2:#181b26; --line:#2a2f3d;
                   --text:#e8eaf0; --muted:#a8aec0; --accent:#7c93ff; --accent2:#3a447a;
@@ -117,7 +117,7 @@ object ManagerPage {
         <body>
           <div class="wrap">
             <header>
-              <h1>OpenTV — manage channels</h1>
+              <h1>IPTV — manage channels</h1>
               <p class="hint">Changes apply to your TV the moment you make them.</p>
             </header>
 
@@ -165,8 +165,8 @@ object ManagerPage {
             </section>
 
             <p class="privacy">
-              This page is served by your television, over your own network — there is no OpenTV
-              account and no OpenTV server. Nothing you change here leaves your home.
+              This page is served by your television, over your own network — there is no
+              account and no outside server. Nothing you change here leaves your home.
             </p>
           </div>
 

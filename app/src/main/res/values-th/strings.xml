@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">เสร็จสิ้น</string>
     <string name="common_cancel">ยกเลิก</string>
     <string name="common_back">ย้อนกลับ</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">ชื่อ (ไม่บังคับ)</string>
     <string name="epg_xmltv_url">URL ของ XMLTV (.xml หรือ .xml.gz)</string>
     <string name="epg_add_guide">เพิ่มผังรายการ</string>
-    <string name="about_title">เกี่ยวกับ OpenTV</string>
+    <string name="about_title">เกี่ยวกับ IPTV</string>
     <string name="about_version">เวอร์ชัน</string>
     <string name="about_update_available">มีอัปเดต: %1$s — ดูข้อความแจ้งเพื่อติดตั้ง</string>
     <string name="about_up_to_date">คุณใช้เวอร์ชันล่าสุดอยู่แล้ว</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">ผู้ให้บริการของฉัน</string>
     <string name="onboarding_default_playlist_name">เพลย์ลิสต์ของฉัน</string>
     <string name="onboarding_add_provider_title">เพิ่มผู้ให้บริการของคุณ</string>
-    <string name="onboarding_add_provider_desc">OpenTV เป็นเครื่องเล่น ไม่มีช่องให้ในตัว — คุณต้องเชื่อมต่อบริการที่คุณจ่ายเงินอยู่แล้ว</string>
+    <string name="onboarding_add_provider_desc">IPTV เป็นเครื่องเล่น ไม่มีช่องให้ในตัว — คุณต้องเชื่อมต่อบริการที่คุณจ่ายเงินอยู่แล้ว</string>
     <string name="onboarding_xtream_login">เข้าสู่ระบบ Xtream Codes</string>
     <string name="onboarding_m3u_url">URL เพลย์ลิสต์ M3U</string>
     <string name="onboarding_stalker_portal">พอร์ทัล Stalker</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">กำลังดำเนินการ…</string>
     <string name="onboarding_save_load">บันทึกและโหลด</string>
     <string name="onboarding_use_phone">ใช้โทรศัพท์ของฉันแทน</string>
-    <string name="onboarding_privacy_note">รายละเอียดผู้ให้บริการของคุณถูกเก็บไว้บนอุปกรณ์นี้เท่านั้น OpenTV ไม่มีระบบบัญชีและไม่มีเซิร์ฟเวอร์เป็นของตัวเอง — สิ่งที่คุณพิมพ์ที่นี่จะไม่ถูกส่งไปที่ใดนอกจากผู้ให้บริการของคุณ</string>
+    <string name="onboarding_privacy_note">รายละเอียดผู้ให้บริการของคุณถูกเก็บไว้บนอุปกรณ์นี้เท่านั้น IPTV ไม่มีระบบบัญชีและไม่มีเซิร์ฟเวอร์เป็นของตัวเอง — สิ่งที่คุณพิมพ์ที่นี่จะไม่ถูกส่งไปที่ใดนอกจากผู้ให้บริการของคุณ</string>
     <string name="pairing_stopped">หยุดการจับคู่แล้ว</string>
     <string name="pairing_type_here">พิมพ์ที่นี่แทน</string>
     <string name="pairing_got_it">เข้าใจแล้ว — กำลังเชื่อมต่อกับผู้ให้บริการของคุณ…</string>

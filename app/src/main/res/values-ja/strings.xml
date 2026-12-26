@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">完了</string>
     <string name="common_cancel">キャンセル</string>
     <string name="common_back">戻る</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">名前（任意）</string>
     <string name="epg_xmltv_url">XMLTV URL（.xmlまたは.xml.gz）</string>
     <string name="epg_add_guide">番組表を追加</string>
-    <string name="about_title">OpenTVについて</string>
+    <string name="about_title">IPTVについて</string>
     <string name="about_version">バージョン</string>
     <string name="about_update_available">アップデートが利用可能です：%1$s——インストールの案内をご確認ください。</string>
     <string name="about_up_to_date">最新バージョンをご利用中です。</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">マイプロバイダー</string>
     <string name="onboarding_default_playlist_name">マイプレイリスト</string>
     <string name="onboarding_add_provider_title">プロバイダーを追加</string>
-    <string name="onboarding_add_provider_desc">OpenTVはプレーヤーです。チャンネルは提供しません——すでに契約しているサービスに接続してください。</string>
+    <string name="onboarding_add_provider_desc">IPTVはプレーヤーです。チャンネルは提供しません——すでに契約しているサービスに接続してください。</string>
     <string name="onboarding_xtream_login">Xtream Codesログイン</string>
     <string name="onboarding_m3u_url">M3Uプレイリスト URL</string>
     <string name="onboarding_stalker_portal">Stalkerポータル</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">処理中…</string>
     <string name="onboarding_save_load">保存して読み込み</string>
     <string name="onboarding_use_phone">代わりにスマホを使う</string>
-    <string name="onboarding_privacy_note">プロバイダーの情報はこの端末にのみ保存されます。OpenTVにはアカウントシステムも独自のサーバーもありません——ここで入力した内容は、プロバイダー宛て以外どこにも送信されません。</string>
+    <string name="onboarding_privacy_note">プロバイダーの情報はこの端末にのみ保存されます。IPTVにはアカウントシステムも独自のサーバーもありません——ここで入力した内容は、プロバイダー宛て以外どこにも送信されません。</string>
     <string name="pairing_stopped">ペアリングを停止しました</string>
     <string name="pairing_type_here">代わりにここに入力</string>
     <string name="pairing_got_it">受信しました——プロバイダーに接続中…</string>

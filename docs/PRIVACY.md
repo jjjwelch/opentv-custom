@@ -1,6 +1,6 @@
 # Privacy
 
-This page covers the [opentv-custom](https://github.com/jjjwelch/opentv-custom) fork of OpenTV.
+This page covers IPTV, the [opentv-custom](https://github.com/jjjwelch/opentv-custom) fork of OpenTV.
 
 The app collects nothing. There is no analytics SDK, no crash reporter and no telemetry, and the
 project runs no servers.

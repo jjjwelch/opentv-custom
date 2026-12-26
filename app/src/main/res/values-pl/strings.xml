@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Gotowe</string>
     <string name="common_cancel">Anuluj</string>
     <string name="common_back">Wstecz</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Nazwa (opcjonalnie)</string>
     <string name="epg_xmltv_url">Adres URL XMLTV (.xml lub .xml.gz)</string>
     <string name="epg_add_guide">Dodaj przewodnik</string>
-    <string name="about_title">Informacje o OpenTV</string>
+    <string name="about_title">Informacje o IPTV</string>
     <string name="about_version">Wersja</string>
     <string name="about_update_available">Dostępna aktualizacja: %1$s — zobacz komunikat, aby zainstalować.</string>
     <string name="about_up_to_date">Masz najnowszą wersję.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Mój dostawca</string>
     <string name="onboarding_default_playlist_name">Moja playlista</string>
     <string name="onboarding_add_provider_title">Dodaj swojego dostawcę</string>
-    <string name="onboarding_add_provider_desc">OpenTV to odtwarzacz. Nie dostarcza kanałów — łączysz się z usługą, za którą już płacisz.</string>
+    <string name="onboarding_add_provider_desc">IPTV to odtwarzacz. Nie dostarcza kanałów — łączysz się z usługą, za którą już płacisz.</string>
     <string name="onboarding_xtream_login">Logowanie Xtream Codes</string>
     <string name="onboarding_m3u_url">Adres URL playlisty M3U</string>
     <string name="onboarding_stalker_portal">Portal Stalker</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">Przetwarzanie…</string>
     <string name="onboarding_save_load">Zapisz i wczytaj</string>
     <string name="onboarding_use_phone">Użyj telefonu zamiast tego</string>
-    <string name="onboarding_privacy_note">Dane Twojego dostawcy są przechowywane wyłącznie na tym urządzeniu. OpenTV nie ma systemu kont ani własnego serwera — nic, co tu wpiszesz, nie jest wysyłane nigdzie poza Twoim dostawcą.</string>
+    <string name="onboarding_privacy_note">Dane Twojego dostawcy są przechowywane wyłącznie na tym urządzeniu. IPTV nie ma systemu kont ani własnego serwera — nic, co tu wpiszesz, nie jest wysyłane nigdzie poza Twoim dostawcą.</string>
     <string name="pairing_stopped">Parowanie zatrzymane</string>
     <string name="pairing_type_here">Wpisz to tutaj zamiast tego</string>
     <string name="pairing_got_it">Gotowe — łączenie z dostawcą…</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Klaar</string>
     <string name="common_cancel">Annuleren</string>
     <string name="common_back">Terug</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Naam (optioneel)</string>
     <string name="epg_xmltv_url">XMLTV-URL (.xml of .xml.gz)</string>
     <string name="epg_add_guide">Gids toevoegen</string>
-    <string name="about_title">Over OpenTV</string>
+    <string name="about_title">Over IPTV</string>
     <string name="about_version">Versie</string>
     <string name="about_update_available">Update beschikbaar: %1$s — zie de melding om te installeren.</string>
     <string name="about_up_to_date">Je hebt de nieuwste versie.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Mijn provider</string>
     <string name="onboarding_default_playlist_name">Mijn afspeellijst</string>
     <string name="onboarding_add_provider_title">Voeg je provider toe</string>
-    <string name="onboarding_add_provider_desc">OpenTV is een speler. Het levert geen zenders — je verbindt de dienst waarvoor je al betaalt.</string>
+    <string name="onboarding_add_provider_desc">IPTV is een speler. Het levert geen zenders — je verbindt de dienst waarvoor je al betaalt.</string>
     <string name="onboarding_xtream_login">Xtream Codes-login</string>
     <string name="onboarding_m3u_url">M3U-afspeellijst-URL</string>
     <string name="onboarding_stalker_portal">Stalker-portaal</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">Bezig…</string>
     <string name="onboarding_save_load">Opslaan en laden</string>
     <string name="onboarding_use_phone">Mijn telefoon gebruiken in plaats daarvan</string>
-    <string name="onboarding_privacy_note">Je providergegevens worden alleen op dit apparaat opgeslagen. OpenTV heeft geen accountsysteem en geen eigen server — niets wat je hier typt wordt ergens naartoe gestuurd, behalve naar je provider.</string>
+    <string name="onboarding_privacy_note">Je providergegevens worden alleen op dit apparaat opgeslagen. IPTV heeft geen accountsysteem en geen eigen server — niets wat je hier typt wordt ergens naartoe gestuurd, behalve naar je provider.</string>
     <string name="pairing_stopped">Koppelen gestopt</string>
     <string name="pairing_type_here">Typ het hier in plaats daarvan</string>
     <string name="pairing_got_it">Begrepen — verbinden met je provider…</string>

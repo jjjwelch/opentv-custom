@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">完成</string>
     <string name="common_cancel">取消</string>
     <string name="common_back">返回</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">名称（可选）</string>
     <string name="epg_xmltv_url">XMLTV URL（.xml 或 .xml.gz）</string>
     <string name="epg_add_guide">添加节目单</string>
-    <string name="about_title">关于 OpenTV</string>
+    <string name="about_title">关于 IPTV</string>
     <string name="about_version">版本</string>
     <string name="about_update_available">有可用更新：%1$s——请查看安装提示。</string>
     <string name="about_up_to_date">你使用的已是最新版本。</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">我的提供商</string>
     <string name="onboarding_default_playlist_name">我的播放列表</string>
     <string name="onboarding_add_provider_title">添加你的提供商</string>
-    <string name="onboarding_add_provider_desc">OpenTV 是一款播放器，不提供频道内容——你需要连接自己已付费订阅的服务。</string>
+    <string name="onboarding_add_provider_desc">IPTV 是一款播放器，不提供频道内容——你需要连接自己已付费订阅的服务。</string>
     <string name="onboarding_xtream_login">Xtream Codes 登录</string>
     <string name="onboarding_m3u_url">M3U 播放列表 URL</string>
     <string name="onboarding_stalker_portal">Stalker 门户</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">处理中…</string>
     <string name="onboarding_save_load">保存并加载</string>
     <string name="onboarding_use_phone">改用手机</string>
-    <string name="onboarding_privacy_note">你的提供商信息仅保存在本设备上。OpenTV 没有账户系统，也没有自己的服务器——你在此输入的内容不会发送到任何地方，除了你的提供商。</string>
+    <string name="onboarding_privacy_note">你的提供商信息仅保存在本设备上。IPTV 没有账户系统，也没有自己的服务器——你在此输入的内容不会发送到任何地方，除了你的提供商。</string>
     <string name="pairing_stopped">配对已停止</string>
     <string name="pairing_type_here">改为在此输入</string>
     <string name="pairing_got_it">已收到——正在连接你的提供商…</string>

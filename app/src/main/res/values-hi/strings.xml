@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">हो गया</string>
     <string name="common_cancel">रद्द करें</string>
     <string name="common_back">वापस</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">नाम (वैकल्पिक)</string>
     <string name="epg_xmltv_url">XMLTV URL (.xml या .xml.gz)</string>
     <string name="epg_add_guide">गाइड जोड़ें</string>
-    <string name="about_title">OpenTV के बारे में</string>
+    <string name="about_title">IPTV के बारे में</string>
     <string name="about_version">वर्शन</string>
     <string name="about_update_available">अपडेट उपलब्ध है: %1$s — इंस्टॉल करने के लिए प्रॉम्प्ट देखें।</string>
     <string name="about_up_to_date">आप नवीनतम वर्शन पर हैं।</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">मेरा प्रदाता</string>
     <string name="onboarding_default_playlist_name">मेरी प्लेलिस्ट</string>
     <string name="onboarding_add_provider_title">अपना प्रदाता जोड़ें</string>
-    <string name="onboarding_add_provider_desc">OpenTV एक प्लेयर है। यह चैनल उपलब्ध नहीं कराता — आप उस सेवा को कनेक्ट करते हैं जिसके लिए आप पहले से भुगतान करते हैं।</string>
+    <string name="onboarding_add_provider_desc">IPTV एक प्लेयर है। यह चैनल उपलब्ध नहीं कराता — आप उस सेवा को कनेक्ट करते हैं जिसके लिए आप पहले से भुगतान करते हैं।</string>
     <string name="onboarding_xtream_login">Xtream Codes लॉगिन</string>
     <string name="onboarding_m3u_url">M3U प्लेलिस्ट URL</string>
     <string name="onboarding_stalker_portal">Stalker पोर्टल</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">काम हो रहा है…</string>
     <string name="onboarding_save_load">सेव करें और लोड करें</string>
     <string name="onboarding_use_phone">इसके बजाय मेरा फ़ोन इस्तेमाल करें</string>
-    <string name="onboarding_privacy_note">आपके प्रदाता का विवरण सिर्फ़ इस डिवाइस पर सेव होता है। OpenTV के पास कोई अकाउंट सिस्टम नहीं है और न ही इसका अपना कोई सर्वर है — यहां आप जो कुछ भी टाइप करते हैं वह आपके प्रदाता के अलावा कहीं और नहीं भेजा जाता।</string>
+    <string name="onboarding_privacy_note">आपके प्रदाता का विवरण सिर्फ़ इस डिवाइस पर सेव होता है। IPTV के पास कोई अकाउंट सिस्टम नहीं है और न ही इसका अपना कोई सर्वर है — यहां आप जो कुछ भी टाइप करते हैं वह आपके प्रदाता के अलावा कहीं और नहीं भेजा जाता।</string>
     <string name="pairing_stopped">पेयरिंग रोक दी गई</string>
     <string name="pairing_type_here">इसके बजाय इसे यहां टाइप करें</string>
     <string name="pairing_got_it">समझ गए — आपके प्रदाता से कनेक्ट हो रहा है…</string>

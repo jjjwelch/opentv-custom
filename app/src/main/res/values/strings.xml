@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
 
     <!-- ============================ Common / reused ============================ -->
     <string name="common_done">Done</string>
@@ -17,7 +17,7 @@
     <!-- Library (downloads + recordings) -->
     <string name="common_play">Play</string>
     <string name="common_selected">Selected</string>
-    <string name="exit_title">Leave OpenTV?</string>
+    <string name="exit_title">Leave IPTV?</string>
     <string name="exit_body">You\'ll go back to your TV\'s home screen.</string>
     <string name="exit_confirm">Leave</string>
     <string name="exit_cancel">Stay</string>
@@ -68,7 +68,7 @@
     <string name="guide_open_external">Open in external player</string>
     <string name="guide_play_channel_with">Play channel with</string>
     <string name="guide_no_external_player">No external player installed</string>
-    <string name="guide_watch_in_app">Watch in OpenTV</string>
+    <string name="guide_watch_in_app">Watch in IPTV</string>
     <string name="guide_favourite_added">Added “%1$s” to favorites</string>
     <string name="guide_favourite_removed">Removed “%1$s” from favorites</string>
     <string name="guide_later_header">Later — record or remind</string>
@@ -234,7 +234,7 @@
     <string name="settings_subtitles_subtitle">The default for new channels. While watching, the Subtitles button on the player lets you pick a specific track or turn them off.</string>
     <string name="settings_resume_title">Resume last channel on startup</string>
     <string name="settings_external_player_title">Play channels in an external player</string>
-    <string name="settings_external_player_subtitle">Selecting a live channel opens it in your default video app (VLC, MX Player…) instead of the built-in player. Long-press a channel for “Watch in OpenTV”.</string>
+    <string name="settings_external_player_subtitle">Selecting a live channel opens it in your default video app (VLC, MX Player…) instead of the built-in player. Long-press a channel for “Watch in IPTV”.</string>
     <string name="settings_resume_subtitle">Open the app straight into the channel you were last watching, instead of the guide. Press Back to reach the guide.</string>
     <string name="settings_invert_channel_keys_title">Invert channel change buttons</string>
     <string name="settings_invert_channel_keys_subtitle">Swap CH+ and CH- button directions on the TV remote.</string>
@@ -320,7 +320,7 @@
     <string name="epg_suggestion_dismiss">Not now</string>
 
     <!-- ============================ About ============================ -->
-    <string name="about_title">About OpenTV</string>
+    <string name="about_title">About IPTV</string>
     <string name="about_version">Version</string>
     <string name="about_update_available">Update available: %1$s — see the prompt to install.</string>
     <string name="about_up_to_date">You\'re on the latest version.</string>
@@ -328,11 +328,11 @@
     <string name="about_check_updates">Check for updates</string>
     <string name="about_what_is_title">What it is</string>
     <string name="about_tmdb_credit">Film and show artwork and details come from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
-    <string name="about_what_is_body">A free, open-source live TV player for Android TV. This is opentv-custom, a modified version of OpenTV. It\'s a player only — it doesn\'t supply channels; you connect the service you already pay for. Nothing you enter leaves your device except to talk to your own provider.</string>
+    <string name="about_what_is_body">A free, open-source live TV player for Android TV. It is a modified version of OpenTV. It\'s a player only — it doesn\'t supply channels; you connect the service you already pay for. Nothing you enter leaves your device except to talk to your own provider.</string>
     <string name="about_built_open_title">Built in the open</string>
     <string name="about_built_open_body">OpenTV is developed openly, with AI doing a large share of the coding under human direction — that\'s stated plainly, not hidden. Because it\'s open source, no single person going away can take it down: anyone can read every line, build it, and carry it on.</string>
     <string name="about_support_title">Support the project</string>
-    <string name="about_support_body">OpenTV is free and always will be — nothing is gated. If it\'s useful and you\'d like to chip in, GitHub Sponsors or a one-off tip keeps the updates coming: new features, fixes and support all come out of spare evenings. Entirely optional, and genuinely appreciated.</string>
+    <string name="about_support_body">The original OpenTV is free and always will be — nothing is gated. If it\'s useful and you\'d like to chip in, GitHub Sponsors or a one-off tip keeps the updates coming: new features, fixes and support all come out of spare evenings. Entirely optional, and genuinely appreciated.</string>
     <string name="about_sponsor_github">GitHub Sponsors</string>
     <string name="about_donate_paypal">Donate via PayPal</string>
     <string name="about_scan_to_donate">Scan to donate</string>
@@ -349,8 +349,8 @@
     <string name="onboarding_default_provider_name">My provider</string>
     <string name="onboarding_default_playlist_name">My playlist</string>
     <string name="onboarding_add_provider_title">Add your provider</string>
-    <string name="onboarding_add_provider_desc">OpenTV is a player. It doesn\'t supply channels — you connect the service you already pay for.</string>
-    <string name="onboarding_mode_title">How will you use OpenTV?</string>
+    <string name="onboarding_add_provider_desc">This app is a player. It doesn\'t supply channels — you connect the service you already pay for.</string>
+    <string name="onboarding_mode_title">How will you use IPTV?</string>
     <string name="onboarding_mode_note">A television is driven by a remote, a phone by a finger. Pick the one that fits, and you can change it later in Settings.</string>
     <string name="onboarding_xtream_login">Xtream Codes login</string>
     <string name="onboarding_m3u_url">M3U playlist URL</string>
@@ -373,7 +373,7 @@
     <string name="onboarding_working">Working…</string>
     <string name="onboarding_save_load">Save and load</string>
     <string name="onboarding_use_phone">Use my phone instead</string>
-    <string name="onboarding_privacy_note">Your provider details are stored on this device only. OpenTV has no account system and no server of its own — nothing you type here is sent anywhere except to your provider.</string>
+    <string name="onboarding_privacy_note">Your provider details are stored on this device only. This app has no account system and no server of its own — nothing you type here is sent anywhere except to your provider.</string>
 
     <!-- ============================ Phone pairing ============================ -->
     <string name="pairing_stopped">Pairing stopped</string>
@@ -426,7 +426,7 @@
     <string name="kbd_system_hint">Press OK to type</string>
     <string name="settings_section_typing">Typing</string>
     <string name="settings_system_keyboard">Use the TV\'s own keyboard</string>
-    <string name="settings_system_keyboard_desc">Search and name boxes open your device\'s keyboard instead of OpenTV\'s. Pick this for other alphabets, lower case or voice typing.</string>
+    <string name="settings_system_keyboard_desc">Search and name boxes open your device\'s keyboard instead of the app\'s own. Pick this for other alphabets, lower case or voice typing.</string>
 
     <!-- ============================ Movies & shows (VOD) ============================ -->
     <string name="vod_resume">Resume</string>

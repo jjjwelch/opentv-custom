@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">완료</string>
     <string name="common_cancel">취소</string>
     <string name="common_back">뒤로</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">이름(선택 사항)</string>
     <string name="epg_xmltv_url">XMLTV URL(.xml 또는 .xml.gz)</string>
     <string name="epg_add_guide">편성표 추가</string>
-    <string name="about_title">OpenTV 정보</string>
+    <string name="about_title">IPTV 정보</string>
     <string name="about_version">버전</string>
     <string name="about_update_available">업데이트 가능: %1$s - 설치 안내를 확인하세요.</string>
     <string name="about_up_to_date">최신 버전을 사용 중입니다.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">내 공급자</string>
     <string name="onboarding_default_playlist_name">내 재생 목록</string>
     <string name="onboarding_add_provider_title">공급자 추가</string>
-    <string name="onboarding_add_provider_desc">OpenTV는 플레이어입니다. 채널을 제공하지 않으며, 이미 이용 중인 서비스에 연결해야 합니다.</string>
+    <string name="onboarding_add_provider_desc">IPTV는 플레이어입니다. 채널을 제공하지 않으며, 이미 이용 중인 서비스에 연결해야 합니다.</string>
     <string name="onboarding_xtream_login">Xtream Codes 로그인</string>
     <string name="onboarding_m3u_url">M3U 재생 목록 URL</string>
     <string name="onboarding_stalker_portal">Stalker 포털</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">처리 중…</string>
     <string name="onboarding_save_load">저장 후 불러오기</string>
     <string name="onboarding_use_phone">대신 휴대폰 사용</string>
-    <string name="onboarding_privacy_note">공급자 정보는 이 기기에만 저장됩니다. OpenTV에는 계정 시스템도 자체 서버도 없습니다 - 여기에 입력한 내용은 공급자 외에는 어디로도 전송되지 않습니다.</string>
+    <string name="onboarding_privacy_note">공급자 정보는 이 기기에만 저장됩니다. IPTV에는 계정 시스템도 자체 서버도 없습니다 - 여기에 입력한 내용은 공급자 외에는 어디로도 전송되지 않습니다.</string>
     <string name="pairing_stopped">페어링이 중지되었습니다</string>
     <string name="pairing_type_here">대신 여기에 입력</string>
     <string name="pairing_got_it">확인했습니다 - 공급자에 연결하는 중…</string>

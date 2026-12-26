@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Gotovo</string>
     <string name="common_cancel">Odustani</string>
     <string name="common_back">Natrag</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Naziv (neobavezno)</string>
     <string name="epg_xmltv_url">XMLTV URL (.xml ili .xml.gz)</string>
     <string name="epg_add_guide">Dodaj vodič</string>
-    <string name="about_title">O aplikaciji OpenTV</string>
+    <string name="about_title">O aplikaciji IPTV</string>
     <string name="about_version">Verzija</string>
     <string name="about_update_available">Dostupno ažuriranje: %1$s — pogledajte upit za instalaciju.</string>
     <string name="about_up_to_date">Koristite najnoviju verziju.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Moj pružatelj usluge</string>
     <string name="onboarding_default_playlist_name">Moja playlista</string>
     <string name="onboarding_add_provider_title">Dodajte svog pružatelja usluge</string>
-    <string name="onboarding_add_provider_desc">OpenTV je player. Ne isporučuje kanale — povezujete uslugu koju već plaćate.</string>
+    <string name="onboarding_add_provider_desc">IPTV je player. Ne isporučuje kanale — povezujete uslugu koju već plaćate.</string>
     <string name="onboarding_xtream_login">Xtream Codes prijava</string>
     <string name="onboarding_m3u_url">URL M3U playliste</string>
     <string name="onboarding_stalker_portal">Stalker portal</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">Obrada…</string>
     <string name="onboarding_save_load">Spremi i učitaj</string>
     <string name="onboarding_use_phone">Koristi moj telefon umjesto toga</string>
-    <string name="onboarding_privacy_note">Podaci vašeg pružatelja usluge pohranjuju se samo na ovom uređaju. OpenTV nema sustav računa niti vlastiti poslužitelj — ništa što ovdje upišete ne šalje se nikamo osim vašem pružatelju usluge.</string>
+    <string name="onboarding_privacy_note">Podaci vašeg pružatelja usluge pohranjuju se samo na ovom uređaju. IPTV nema sustav računa niti vlastiti poslužitelj — ništa što ovdje upišete ne šalje se nikamo osim vašem pružatelju usluge.</string>
     <string name="pairing_stopped">Uparivanje zaustavljeno</string>
     <string name="pairing_type_here">Upišite ovdje umjesto toga</string>
     <string name="pairing_got_it">Primljeno — povezivanje s vašim pružateljem usluge…</string>

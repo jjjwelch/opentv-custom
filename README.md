@@ -1,8 +1,10 @@
-# OpenTV Custom
+<img src="docs/brand/banner.svg" alt="IPTV" width="320">
+
+# IPTV
 
 **A live-TV-only IPTV player for Android TV, built around a remote control.**
 
-This is a personal fork of [OpenTV](https://github.com/opentvproject/opentv), based on version 0.14.4.
+The app is called IPTV. It is a personal fork of [OpenTV](https://github.com/opentvproject/opentv), based on version 0.14.4.
 It drops everything that isn't live TV, along with the phone and tablet layouts, and rebuilds the
 guide to work more like a cable box.
 
@@ -141,5 +143,5 @@ assistant. The original project was built the same way.
 [GPL-3.0-or-later](LICENSE), the same as OpenTV. See [NOTICE](NOTICE) for attribution and third-party
 components.
 
-OpenTV Custom is a media player. It includes no channels, playlists or links to any, and you are
+IPTV is a media player. It includes no channels, playlists or links to any, and you are
 responsible for having the right to watch what you add to it.

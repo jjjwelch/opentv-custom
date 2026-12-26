@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">تمام</string>
     <string name="common_cancel">لغو</string>
     <string name="common_back">بازگشت</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">نام (اختیاری)</string>
     <string name="epg_xmltv_url">نشانی URL از نوع XMLTV (.xml یا .xml.gz)</string>
     <string name="epg_add_guide">افزودن راهنما</string>
-    <string name="about_title">درباره OpenTV</string>
+    <string name="about_title">درباره IPTV</string>
     <string name="about_version">نسخه</string>
     <string name="about_update_available">به‌روزرسانی موجود است: %1$s — برای نصب، پیام مربوطه را ببینید.</string>
     <string name="about_up_to_date">شما از جدیدترین نسخه استفاده می‌کنید.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">ارائه‌دهنده من</string>
     <string name="onboarding_default_playlist_name">پلی‌لیست من</string>
     <string name="onboarding_add_provider_title">ارائه‌دهنده خود را اضافه کنید</string>
-    <string name="onboarding_add_provider_desc">OpenTV یک پخش‌کننده است. کانالی ارائه نمی‌دهد — شما به سرویسی که از قبل هزینه آن را می‌پردازید متصل می‌شوید.</string>
+    <string name="onboarding_add_provider_desc">IPTV یک پخش‌کننده است. کانالی ارائه نمی‌دهد — شما به سرویسی که از قبل هزینه آن را می‌پردازید متصل می‌شوید.</string>
     <string name="onboarding_xtream_login">ورود Xtream Codes</string>
     <string name="onboarding_m3u_url">نشانی URL پلی‌لیست M3U</string>
     <string name="onboarding_stalker_portal">پورتال Stalker</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">در حال پردازش…</string>
     <string name="onboarding_save_load">ذخیره و بارگذاری</string>
     <string name="onboarding_use_phone">در عوض از گوشی من استفاده کنید</string>
-    <string name="onboarding_privacy_note">اطلاعات ارائه‌دهنده شما فقط روی همین دستگاه ذخیره می‌شود. OpenTV هیچ سامانه حساب کاربری یا سرور مخصوص به خود ندارد — هیچ‌چیزی که اینجا تایپ می‌کنید به‌جایی جز ارائه‌دهنده شما ارسال نمی‌شود.</string>
+    <string name="onboarding_privacy_note">اطلاعات ارائه‌دهنده شما فقط روی همین دستگاه ذخیره می‌شود. IPTV هیچ سامانه حساب کاربری یا سرور مخصوص به خود ندارد — هیچ‌چیزی که اینجا تایپ می‌کنید به‌جایی جز ارائه‌دهنده شما ارسال نمی‌شود.</string>
     <string name="pairing_stopped">جفت‌سازی متوقف شد</string>
     <string name="pairing_type_here">در عوض اینجا تایپ کنید</string>
     <string name="pairing_got_it">دریافت شد — در حال اتصال به ارائه‌دهنده شما…</string>

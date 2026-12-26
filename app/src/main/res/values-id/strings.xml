@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Selesai</string>
     <string name="common_cancel">Batal</string>
     <string name="common_back">Kembali</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Nama (opsional)</string>
     <string name="epg_xmltv_url">URL XMLTV (.xml atau .xml.gz)</string>
     <string name="epg_add_guide">Tambah panduan</string>
-    <string name="about_title">Tentang OpenTV</string>
+    <string name="about_title">Tentang IPTV</string>
     <string name="about_version">Versi</string>
     <string name="about_update_available">Pembaruan tersedia: %1$s — lihat perintah untuk memasang.</string>
     <string name="about_up_to_date">Anda menggunakan versi terbaru.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Penyedia saya</string>
     <string name="onboarding_default_playlist_name">Playlist saya</string>
     <string name="onboarding_add_provider_title">Tambahkan penyedia Anda</string>
-    <string name="onboarding_add_provider_desc">OpenTV adalah pemutar. Tidak menyediakan saluran — Anda menghubungkan layanan yang sudah Anda bayar.</string>
+    <string name="onboarding_add_provider_desc">IPTV adalah pemutar. Tidak menyediakan saluran — Anda menghubungkan layanan yang sudah Anda bayar.</string>
     <string name="onboarding_xtream_login">Login Xtream Codes</string>
     <string name="onboarding_m3u_url">URL playlist M3U</string>
     <string name="onboarding_stalker_portal">Portal Stalker</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">Memproses…</string>
     <string name="onboarding_save_load">Simpan dan muat</string>
     <string name="onboarding_use_phone">Gunakan ponsel saya sebagai gantinya</string>
-    <string name="onboarding_privacy_note">Detail penyedia Anda hanya disimpan di perangkat ini. OpenTV tidak memiliki sistem akun dan server sendiri — tidak ada yang Anda ketik di sini yang dikirim ke mana pun kecuali ke penyedia Anda.</string>
+    <string name="onboarding_privacy_note">Detail penyedia Anda hanya disimpan di perangkat ini. IPTV tidak memiliki sistem akun dan server sendiri — tidak ada yang Anda ketik di sini yang dikirim ke mana pun kecuali ke penyedia Anda.</string>
     <string name="pairing_stopped">Pemasangan dihentikan</string>
     <string name="pairing_type_here">Ketik di sini sebagai gantinya</string>
     <string name="pairing_got_it">Mengerti — menghubungkan ke penyedia Anda…</string>

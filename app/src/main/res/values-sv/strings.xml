@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Klar</string>
     <string name="common_cancel">Avbryt</string>
     <string name="common_back">Tillbaka</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Namn (valfritt)</string>
     <string name="epg_xmltv_url">XMLTV-URL (.xml eller .xml.gz)</string>
     <string name="epg_add_guide">Lägg till guide</string>
-    <string name="about_title">Om OpenTV</string>
+    <string name="about_title">Om IPTV</string>
     <string name="about_version">Version</string>
     <string name="about_update_available">Uppdatering tillgänglig: %1$s – se uppmaningen för att installera.</string>
     <string name="about_up_to_date">Du har den senaste versionen.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Min leverantör</string>
     <string name="onboarding_default_playlist_name">Min spellista</string>
     <string name="onboarding_add_provider_title">Lägg till din leverantör</string>
-    <string name="onboarding_add_provider_desc">OpenTV är en spelare. Den tillhandahåller inga kanaler – du ansluter tjänsten du redan betalar för.</string>
+    <string name="onboarding_add_provider_desc">IPTV är en spelare. Den tillhandahåller inga kanaler – du ansluter tjänsten du redan betalar för.</string>
     <string name="onboarding_xtream_login">Xtream Codes-inloggning</string>
     <string name="onboarding_m3u_url">M3U-spellistans URL</string>
     <string name="onboarding_stalker_portal">Stalker-portal</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">Arbetar…</string>
     <string name="onboarding_save_load">Spara och läs in</string>
     <string name="onboarding_use_phone">Använd min mobil istället</string>
-    <string name="onboarding_privacy_note">Dina leverantörsuppgifter sparas endast på den här enheten. OpenTV har inget kontosystem och ingen egen server – inget du skriver här skickas någonstans utom till din leverantör.</string>
+    <string name="onboarding_privacy_note">Dina leverantörsuppgifter sparas endast på den här enheten. IPTV har inget kontosystem och ingen egen server – inget du skriver här skickas någonstans utom till din leverantör.</string>
     <string name="pairing_stopped">Parkopplingen stoppades</string>
     <string name="pairing_type_here">Skriv det här istället</string>
     <string name="pairing_got_it">Uppfattat – ansluter till din leverantör…</string>

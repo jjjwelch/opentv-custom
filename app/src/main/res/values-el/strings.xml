@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Τέλος</string>
     <string name="common_cancel">Ακύρωση</string>
     <string name="common_back">Πίσω</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Όνομα (προαιρετικό)</string>
     <string name="epg_xmltv_url">URL XMLTV (.xml ή .xml.gz)</string>
     <string name="epg_add_guide">Προσθήκη οδηγού</string>
-    <string name="about_title">Σχετικά με το OpenTV</string>
+    <string name="about_title">Σχετικά με το IPTV</string>
     <string name="about_version">Έκδοση</string>
     <string name="about_update_available">Διαθέσιμη ενημέρωση: %1$s — δείτε την προτροπή για εγκατάσταση.</string>
     <string name="about_up_to_date">Χρησιμοποιείτε την πιο πρόσφατη έκδοση.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Ο πάροχός μου</string>
     <string name="onboarding_default_playlist_name">Η λίστα αναπαραγωγής μου</string>
     <string name="onboarding_add_provider_title">Προσθέστε τον πάροχό σας</string>
-    <string name="onboarding_add_provider_desc">Το OpenTV είναι ένας player. Δεν παρέχει κανάλια — συνδέετε την υπηρεσία που ήδη πληρώνετε.</string>
+    <string name="onboarding_add_provider_desc">Το IPTV είναι ένας player. Δεν παρέχει κανάλια — συνδέετε την υπηρεσία που ήδη πληρώνετε.</string>
     <string name="onboarding_xtream_login">Σύνδεση Xtream Codes</string>
     <string name="onboarding_m3u_url">URL λίστας αναπαραγωγής M3U</string>
     <string name="onboarding_stalker_portal">Πύλη Stalker</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">Επεξεργασία…</string>
     <string name="onboarding_save_load">Αποθήκευση και φόρτωση</string>
     <string name="onboarding_use_phone">Χρήση κινητού αντ\' αυτού</string>
-    <string name="onboarding_privacy_note">Τα στοιχεία του παρόχου σας αποθηκεύονται μόνο σε αυτή τη συσκευή. Το OpenTV δεν διαθέτει σύστημα λογαριασμών ούτε δικό του διακομιστή — τίποτα από όσα πληκτρολογείτε εδώ δεν αποστέλλεται πουθενά, εκτός από τον πάροχό σας.</string>
+    <string name="onboarding_privacy_note">Τα στοιχεία του παρόχου σας αποθηκεύονται μόνο σε αυτή τη συσκευή. Το IPTV δεν διαθέτει σύστημα λογαριασμών ούτε δικό του διακομιστή — τίποτα από όσα πληκτρολογείτε εδώ δεν αποστέλλεται πουθενά, εκτός από τον πάροχό σας.</string>
     <string name="pairing_stopped">Η σύζευξη διακόπηκε</string>
     <string name="pairing_type_here">Πληκτρολογήστε το εδώ αντ\' αυτού</string>
     <string name="pairing_got_it">Ελήφθη — σύνδεση με τον πάροχό σας…</string>

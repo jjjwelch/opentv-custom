@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Concluído</string>
     <string name="common_cancel">Cancelar</string>
     <string name="common_back">Voltar</string>
@@ -162,7 +162,7 @@
     <string name="epg_name_optional">Nome (opcional)</string>
     <string name="epg_xmltv_url">URL XMLTV (.xml ou .xml.gz)</string>
     <string name="epg_add_guide">Adicionar guia</string>
-    <string name="about_title">Acerca do OpenTV</string>
+    <string name="about_title">Acerca do IPTV</string>
     <string name="about_version">Versão</string>
     <string name="about_update_available">Atualização disponível: %1$s — veja o aviso para instalar.</string>
     <string name="about_up_to_date">Está a usar a versão mais recente.</string>
@@ -185,7 +185,7 @@
     <string name="onboarding_default_provider_name">O meu fornecedor</string>
     <string name="onboarding_default_playlist_name">A minha lista</string>
     <string name="onboarding_add_provider_title">Adicione o seu fornecedor</string>
-    <string name="onboarding_add_provider_desc">O OpenTV é um leitor. Não fornece canais — você liga o serviço que já paga.</string>
+    <string name="onboarding_add_provider_desc">O IPTV é um leitor. Não fornece canais — você liga o serviço que já paga.</string>
     <string name="onboarding_xtream_login">Início de sessão Xtream Codes</string>
     <string name="onboarding_m3u_url">URL da lista M3U</string>
     <string name="onboarding_stalker_portal">Portal Stalker</string>
@@ -205,7 +205,7 @@
     <string name="onboarding_working">A processar…</string>
     <string name="onboarding_save_load">Guardar e carregar</string>
     <string name="onboarding_use_phone">Usar o meu telemóvel em vez disso</string>
-    <string name="onboarding_privacy_note">Os dados do seu fornecedor são guardados apenas neste dispositivo. O OpenTV não tem sistema de contas nem servidor próprio — nada do que escrever aqui é enviado para lado nenhum, exceto para o seu fornecedor.</string>
+    <string name="onboarding_privacy_note">Os dados do seu fornecedor são guardados apenas neste dispositivo. O IPTV não tem sistema de contas nem servidor próprio — nada do que escrever aqui é enviado para lado nenhum, exceto para o seu fornecedor.</string>
     <string name="pairing_stopped">Emparelhamento parado</string>
     <string name="pairing_type_here">Escrever aqui em vez disso</string>
     <string name="pairing_got_it">Entendido — a ligar ao seu fornecedor…</string>

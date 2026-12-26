@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Kész</string>
     <string name="common_cancel">Mégse</string>
     <string name="common_back">Vissza</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Név (nem kötelező)</string>
     <string name="epg_xmltv_url">XMLTV URL (.xml vagy .xml.gz)</string>
     <string name="epg_add_guide">Műsorújság hozzáadása</string>
-    <string name="about_title">Az OpenTV névjegye</string>
+    <string name="about_title">Az IPTV névjegye</string>
     <string name="about_version">Verzió</string>
     <string name="about_update_available">Elérhető frissítés: %1$s — a telepítéshez lásd a felugró ablakot.</string>
     <string name="about_up_to_date">A legújabb verziót használja.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Saját szolgáltató</string>
     <string name="onboarding_default_playlist_name">Saját lejátszási lista</string>
     <string name="onboarding_add_provider_title">Adja hozzá a szolgáltatóját</string>
-    <string name="onboarding_add_provider_desc">Az OpenTV egy lejátszó. Nem biztosít csatornákat — az Ön által már fizetett szolgáltatáshoz csatlakozik.</string>
+    <string name="onboarding_add_provider_desc">Az IPTV egy lejátszó. Nem biztosít csatornákat — az Ön által már fizetett szolgáltatáshoz csatlakozik.</string>
     <string name="onboarding_xtream_login">Xtream Codes bejelentkezés</string>
     <string name="onboarding_m3u_url">M3U lejátszási lista URL</string>
     <string name="onboarding_stalker_portal">Stalker portál</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">Feldolgozás…</string>
     <string name="onboarding_save_load">Mentés és betöltés</string>
     <string name="onboarding_use_phone">Inkább a telefonomat használom</string>
-    <string name="onboarding_privacy_note">A szolgáltatói adatai kizárólag ezen az eszközön tárolódnak. Az OpenTV-nek nincs fiókrendszere és saját szervere sem — amit itt beír, sehova nem kerül elküldésre, kivéve a szolgáltatójához.</string>
+    <string name="onboarding_privacy_note">A szolgáltatói adatai kizárólag ezen az eszközön tárolódnak. Az IPTV-nek nincs fiókrendszere és saját szervere sem — amit itt beír, sehova nem kerül elküldésre, kivéve a szolgáltatójához.</string>
     <string name="pairing_stopped">Párosítás leállítva</string>
     <string name="pairing_type_here">Inkább írja be itt</string>
     <string name="pairing_got_it">Megvan — csatlakozás a szolgáltatóhoz…</string>

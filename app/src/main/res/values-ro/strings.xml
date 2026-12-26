@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Gata</string>
     <string name="common_cancel">Anulare</string>
     <string name="common_back">Înapoi</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">Nume (opțional)</string>
     <string name="epg_xmltv_url">URL XMLTV (.xml sau .xml.gz)</string>
     <string name="epg_add_guide">Adaugă ghid</string>
-    <string name="about_title">Despre OpenTV</string>
+    <string name="about_title">Despre IPTV</string>
     <string name="about_version">Versiune</string>
     <string name="about_update_available">Actualizare disponibilă: %1$s — vezi solicitarea pentru instalare.</string>
     <string name="about_up_to_date">Ai cea mai recentă versiune.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">Furnizorul meu</string>
     <string name="onboarding_default_playlist_name">Playlistul meu</string>
     <string name="onboarding_add_provider_title">Adaugă furnizorul tău</string>
-    <string name="onboarding_add_provider_desc">OpenTV este un player. Nu furnizează canale — conectezi serviciul pe care îl plătești deja.</string>
+    <string name="onboarding_add_provider_desc">IPTV este un player. Nu furnizează canale — conectezi serviciul pe care îl plătești deja.</string>
     <string name="onboarding_xtream_login">Autentificare Xtream Codes</string>
     <string name="onboarding_m3u_url">URL playlist M3U</string>
     <string name="onboarding_stalker_portal">Portal Stalker</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">Se procesează…</string>
     <string name="onboarding_save_load">Salvează și încarcă</string>
     <string name="onboarding_use_phone">Folosește telefonul în schimb</string>
-    <string name="onboarding_privacy_note">Detaliile furnizorului tău sunt stocate doar pe acest dispozitiv. OpenTV nu are sistem de cont și niciun server propriu — nimic din ce tastezi aici nu este trimis nicăieri, în afară de furnizorul tău.</string>
+    <string name="onboarding_privacy_note">Detaliile furnizorului tău sunt stocate doar pe acest dispozitiv. IPTV nu are sistem de cont și niciun server propriu — nimic din ce tastezi aici nu este trimis nicăieri, în afară de furnizorul tău.</string>
     <string name="pairing_stopped">Asociere oprită</string>
     <string name="pairing_type_here">Introdu-l aici în schimb</string>
     <string name="pairing_got_it">Recepționat — se conectează la furnizorul tău…</string>

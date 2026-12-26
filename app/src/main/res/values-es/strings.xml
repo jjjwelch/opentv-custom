@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">Listo</string>
     <string name="common_cancel">Cancelar</string>
     <string name="common_back">Atrás</string>
@@ -12,7 +12,7 @@
     <string name="vod_resume_at">Te detuviste en %1$s</string>
     <string name="common_play">Reproducir</string>
     <string name="common_selected">Seleccionado</string>
-    <string name="exit_title">¿Salir de OpenTV?</string>
+    <string name="exit_title">¿Salir de IPTV?</string>
     <string name="exit_body">Volverás a la pantalla de inicio de tu TV.</string>
     <string name="exit_confirm">Salir</string>
     <string name="exit_cancel">Quedarse</string>
@@ -208,7 +208,7 @@
     <string name="epg_suggestion_body">Tus canales parecen ser de una misma región y hay una guía gratuita que la cubre: %1$s. Activarla la descarga desde un servidor externo, así que solo ocurre si lo dices tú.</string>
     <string name="epg_suggestion_accept">Activarla</string>
     <string name="epg_suggestion_dismiss">Ahora no</string>
-    <string name="about_title">Acerca de OpenTV</string>
+    <string name="about_title">Acerca de IPTV</string>
     <string name="about_version">Versión</string>
     <string name="about_update_available">Actualización disponible: %1$s — consulta el aviso para instalarla.</string>
     <string name="about_up_to_date">Tienes la versión más reciente.</string>
@@ -231,7 +231,7 @@
     <string name="onboarding_default_provider_name">Mi proveedor</string>
     <string name="onboarding_default_playlist_name">Mi lista de reproducción</string>
     <string name="onboarding_add_provider_title">Agrega tu proveedor</string>
-    <string name="onboarding_add_provider_desc">OpenTV es un reproductor. No proporciona canales — tú conectas el servicio que ya pagas.</string>
+    <string name="onboarding_add_provider_desc">IPTV es un reproductor. No proporciona canales — tú conectas el servicio que ya pagas.</string>
     <string name="onboarding_xtream_login">Inicio de sesión de Xtream Codes</string>
     <string name="onboarding_m3u_url">URL de lista M3U</string>
     <string name="onboarding_stalker_portal">Portal Stalker</string>
@@ -251,7 +251,7 @@
     <string name="onboarding_working">Procesando…</string>
     <string name="onboarding_save_load">Guardar y cargar</string>
     <string name="onboarding_use_phone">Usar mi teléfono en su lugar</string>
-    <string name="onboarding_privacy_note">Los datos de tu proveedor se guardan solo en este dispositivo. OpenTV no tiene sistema de cuentas ni servidor propio — nada de lo que escribas aquí se envía a ningún lado, salvo a tu proveedor.</string>
+    <string name="onboarding_privacy_note">Los datos de tu proveedor se guardan solo en este dispositivo. IPTV no tiene sistema de cuentas ni servidor propio — nada de lo que escribas aquí se envía a ningún lado, salvo a tu proveedor.</string>
     <string name="pairing_stopped">Vinculación detenida</string>
     <string name="pairing_type_here">Escribirlo aquí en su lugar</string>
     <string name="pairing_got_it">Listo — conectando con tu proveedor…</string>

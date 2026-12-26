@@ -268,7 +268,7 @@ class SubtitleUploadServer(
             <head>
               <meta charset="utf-8">
               <meta name="viewport" content="width=device-width,initial-scale=1">
-              <title>OpenTV — Upload Subtitle</title>
+              <title>IPTV — Upload Subtitle</title>
               <style>
                 body { font-family: system-ui, sans-serif; background: #10141c; color: #f1f5f9;
                        max-width: 460px; margin: 40px auto; padding: 0 20px; }

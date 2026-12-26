@@ -7,6 +7,7 @@
 - [Privacy](PRIVACY.md): what is stored and every address the app contacts
 - [The scheduled guide](GUIDE.md): how the guide data is built
 - [Releasing](RELEASING.md): how a new version is published
+- `brand/`: the source files for the icon and banner
 - [Architecture](ARCHITECTURE.md): how the code is organized and why
 
 ## Kept from the original project

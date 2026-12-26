@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- OpenTV UI translation. Auto-assembled; English fallback for any gap. -->
 <resources>
-    <string name="app_name">OpenTV</string>
+    <string name="app_name">IPTV</string>
     <string name="common_done">تم</string>
     <string name="common_cancel">إلغاء</string>
     <string name="common_back">رجوع</string>
@@ -161,7 +161,7 @@
     <string name="epg_name_optional">الاسم (اختياري)</string>
     <string name="epg_xmltv_url">رابط XMLTV (.xml أو .xml.gz)</string>
     <string name="epg_add_guide">إضافة دليل</string>
-    <string name="about_title">حول OpenTV</string>
+    <string name="about_title">حول IPTV</string>
     <string name="about_version">الإصدار</string>
     <string name="about_update_available">يتوفر تحديث: %1$s — راجع الرسالة لتثبيته.</string>
     <string name="about_up_to_date">أنت تستخدم أحدث إصدار.</string>
@@ -181,7 +181,7 @@
     <string name="onboarding_default_provider_name">مزوّدي</string>
     <string name="onboarding_default_playlist_name">قائمة تشغيلي</string>
     <string name="onboarding_add_provider_title">أضف مزوّد خدمتك</string>
-    <string name="onboarding_add_provider_desc">OpenTV هو مشغّل فقط. لا يوفر قنوات — أنت تربطه بالخدمة التي تدفع مقابلها بالفعل.</string>
+    <string name="onboarding_add_provider_desc">IPTV هو مشغّل فقط. لا يوفر قنوات — أنت تربطه بالخدمة التي تدفع مقابلها بالفعل.</string>
     <string name="onboarding_xtream_login">تسجيل الدخول عبر Xtream Codes</string>
     <string name="onboarding_m3u_url">رابط قائمة تشغيل M3U</string>
     <string name="onboarding_stalker_portal">بوابة Stalker</string>
@@ -201,7 +201,7 @@
     <string name="onboarding_working">جارٍ العمل…</string>
     <string name="onboarding_save_load">حفظ وتحميل</string>
     <string name="onboarding_use_phone">استخدام هاتفي</string>
-    <string name="onboarding_privacy_note">تُخزَّن بيانات مزوّدك على هذا الجهاز فقط. لا يمتلك OpenTV نظام حسابات ولا خادمًا خاصًا به — لا يُرسل أي شيء تكتبه هنا إلى أي جهة سوى مزوّدك.</string>
+    <string name="onboarding_privacy_note">تُخزَّن بيانات مزوّدك على هذا الجهاز فقط. لا يمتلك IPTV نظام حسابات ولا خادمًا خاصًا به — لا يُرسل أي شيء تكتبه هنا إلى أي جهة سوى مزوّدك.</string>
     <string name="pairing_stopped">تم إيقاف الإقران</string>
     <string name="pairing_type_here">أدخله هنا بدلًا من ذلك</string>
     <string name="pairing_got_it">تم — جارٍ الاتصال بمزوّدك…</string>
