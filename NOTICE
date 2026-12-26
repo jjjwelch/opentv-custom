@@ -1,5 +1,15 @@
 # NOTICE
 
+## This is a modified version
+
+This repository, <https://github.com/jjjwelch/opentv-custom>, is a modified version of OpenTV, based
+on OpenTV 0.14.4 and changed since December 2026. [CHANGELOG.md](CHANGELOG.md) lists the changes and
+the git history dates each one. It is not affiliated with or endorsed by the OpenTV project.
+
+The source for each APK published here is this repository, at the tag named in its release notes.
+
+---
+
 OpenTV
 Copyright (C) 2026 The OpenTV Contributors
 
@@ -11,7 +21,7 @@ of the licence is in [LICENSE](LICENSE).
 
 ## Where the source is
 
-OpenTV is published at <https://github.com/opentvproject/opentv>. Every source file carries its
+The original OpenTV is published at <https://github.com/opentvproject/opentv>. Every source file carries its
 copyright header:
 
 ```

@@ -1,5 +1,10 @@
 # Architecture
 
+> **About this fork.** This document comes from the original OpenTV and most of it still applies.
+> opentv-custom removed movies, series, add-ons, recording, profiles, device sync and the phone
+> layouts, so passages that mention them describe the original. The section
+> [What this fork changed](#what-this-fork-changed) covers the differences.
+
 This document explains the decisions that are not obvious from reading the code, and in
 particular the ones made in direct response to how apps in this category typically fail.
 
@@ -192,24 +197,32 @@ of real panel responses to test against.
 Similarly, `syncXtream` treats VOD as optional: plenty of accounts are live-TV only, and a 404
 on `get_vod_streams` must never cost the user their channel list.
 
-## One APK, two surfaces
+## What this fork changed
 
-Android TV, Fire TV, a phone and a tablet all run the same build. The device usually says
-which it is — `UI_MODE_TYPE_TELEVISION`, the leanback feature — but not reliably: a Google TV
-stick that reports a phone profile is a real thing, and so is a phone on a wall-mounted screen.
-Guessing wrong is expensive, because the two surfaces want opposite things.
+**One surface.** The app is only for a TV with a remote. There is no interface mode and no compact
+layout to keep in step.
 
-So the app asks, once, and remembers the answer: `AppSettings.AppMode`. Until it is answered,
-the device's own opinion stands. The mode is asked on the first-run screen and changeable in
-Settings → Display & playback, and the layout follows the mode, not the hardware.
+**One shared player.** `LivePlaybackSession` owns a single player that the guide, the full-screen
+player and the settings pages each attach to. Attachments are counted, because two settings pages
+overlap briefly while one replaces the other. `prepareHandoff` keeps the stream alive while one screen
+hands it to the next.
 
-In TV mode: a category opens as a plain list rather than the EPG timeline (a folder answers
-"what is in here?" — a grid answers it with sideways scrolling), and the app does not hold the
-picture awake, so the set's own screensaver takes over. The channel stops with the picture and
-starts again when the viewer comes back: a television that keeps talking to an empty room is
-not a television. Stopping it for good is the player's **Turn off** button, which stops the
-stream, closes the app and leaves a one-shot bookmark, so opening the app again finds the
-channel you were on.
+**Leaving stops playback.** `MainActivity.onStop` stops the session. `AppReopen` tells the app when it
+has been opened again, so it can return to the last channel. If OpenTV itself opened another app, such
+as an external player, the current screen is left alone.
+
+**Remote shortcuts are handled in the activity.** `MainActivity.dispatchKeyEvent` sees every key before
+any screen does. It looks the key up in `RemoteButtons` and passes the job to the app through
+`RemoteCommands`.
+
+**The guide scrolls by whole rows.** Row height is worked out from the space available, and
+`CenterRowBringIntoView` keeps the focused row on the middle row at an exact row edge. When a key is
+held, `GuideGrid` moves the focus itself, one row at a time, and drops presses that arrive while a move
+is still finishing. Leaving held keys to Compose's focus search could block the main thread long enough
+for Android to close the app.
+
+**Going back restores focus.** Navigation rebuilds a screen when you return to it, so `ReturnFocus`
+remembers which item opened the next page and asks for its focus again.
 
 ### A clickable row is not a focus target
 

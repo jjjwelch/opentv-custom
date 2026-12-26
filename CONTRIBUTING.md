@@ -1,4 +1,9 @@
-# Contributing to OpenTV
+# Contributing
+
+> **This is a personal fork.** Changes that would help everyone using OpenTV belong in the
+> [original project](https://github.com/opentvproject/opentv). Changes to what this fork does
+> differently can be sent here as a pull request. The guidelines below come from the original project
+> and apply here too.
 
 Everyone is welcome here, including — especially — people who have never contributed to an
 open-source project before. If you are fixing the bug that has been annoying you, you are
@@ -42,8 +47,8 @@ credentials for a service you pay for, and issues are public forever.
 ## Setting up
 
 ```bash
-git clone https://github.com/OWNER/opentv.git
-cd opentv
+git clone https://github.com/jjjwelch/opentv-custom.git
+cd opentv-custom
 ./gradlew test          # fast, no device needed
 ./gradlew assembleDebug
 ```
@@ -116,7 +121,7 @@ that outlive the PR:
 
 - **Anything requiring a server we have to run.** See `docs/ARCHITECTURE.md`. The short version:
   a hosting bill that grows with users is how this category of app dies.
-- **Recording and catch-up.** Wanted, but large. Worth agreeing the shape first.
+- **Recording, movies, series or phone layouts.** This fork removed them on purpose.
 - **Replacing the hand-rolled Xtream JSON parsing with typed models.** There is a specific
   reason it is written that way; read the class docs before proposing it.
 

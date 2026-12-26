@@ -1,165 +1,145 @@
-# OpenTV
+# OpenTV Custom
 
-**A free, open-source IPTV player for Android TV, Fire TV, phones and tablets.**
+**A live-TV-only IPTV player for Android TV, built around a remote control.**
 
-No account. No subscription. No server of ours between you and your provider.
+This is a personal fork of [OpenTV](https://github.com/opentvproject/opentv), based on version 0.14.4.
+It drops everything that isn't live TV, along with the phone and tablet layouts, and rebuilds the
+guide to work more like a cable box.
 
-[![Build](https://github.com/opentvproject/opentv/actions/workflows/build.yml/badge.svg)](https://github.com/opentvproject/opentv/actions/workflows/build.yml)
-[![Downloads](https://img.shields.io/github/downloads/opentvproject/opentv/total?label=downloads&color=success)](https://github.com/opentvproject/opentv/releases)
+[![Build](https://github.com/jjjwelch/opentv-custom/actions/workflows/build.yml/badge.svg)](https://github.com/jjjwelch/opentv-custom/actions/workflows/build.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![GitHub Sponsors](https://img.shields.io/badge/GitHub-Sponsors-ea4aaa.svg)](https://github.com/sponsors/legionnaireneyland)
 
----
+**[Download the latest APK](https://github.com/jjjwelch/opentv-custom/releases/latest)** ·
+[Setup guide](SETUP.md) · [Changelog](CHANGELOG.md) · [Privacy](docs/PRIVACY.md)
 
-> **Support OpenTV** — it's free and always will be. If it saved you from a dead "lifetime"
-> app, you can chip in via **[GitHub Sponsors](https://github.com/sponsors/legionnaireneyland)**
-> or **[PayPal](https://www.paypal.com/donate/?business=leetobin1982@gmail.com&item_name=Support+OpenTV&no_recurring=0&currency_code=GBP)**.
-> Entirely optional; the app is never paywalled.
+It is a player only. It comes with no channels or playlists; you add your own. There is no account,
+no subscription and no server behind it.
 
-## Why this exists
+> **Want movies, series, recording, device sync or a phone app?** Those were removed here. Use the
+> [original OpenTV](https://github.com/opentvproject/opentv) instead.
 
-There is a recurring pattern in this corner of the app world. A promising IPTV player appears.
-It looks good. It sells a "lifetime" subscription. The lifetime turns out to be shorter than
-the buyer's — the developer burns out, or moves on, or simply stops replying, and everyone who
-paid is left with an app that no longer works and no way to fix it.
+## What's different from OpenTV
 
-The people affected are not helpless. They are often technical. What they lack is not skill
-but *access*: the code is closed, so nobody else can pick it up.
+| | OpenTV 0.14.4 | This fork |
+|---|---|---|
+| **Devices** | TVs, phones and tablets | Android TV with a remote |
+| **Content** | Live TV, movies, series, add-ons | Live TV, plus catch-up where the provider has it |
+| **Recording** | To the device, USB or a NAS | Removed |
+| **Profiles and device sync** | Yes | Removed |
+| **App opens on** | The guide | The channel you were last watching |
+| **Channel order** | The playlist's order | Channel number (`tvg-chno`), lowest first |
+| **Navigation** | Side menu | Icons above the guide, with remote shortcuts |
+| **Color themes** | 4 | 23 |
 
-OpenTV is the same category of app built so that cannot happen. The source is public and
-GPL-licensed. If the current maintainers vanish tomorrow, anyone can fork it, build it and
-keep it alive. That is the entire point.
+### Guide
 
-**OpenTV is not a fork or a decompilation of any existing app.** It is written from scratch.
+- Shows a set number of whole rows, 5 by default, or 4, 6 or 7.
+- The cursor stays in the middle while channels scroll past it. Up on the first channel wraps around
+  to the last, and Down on the last wraps to the first.
+- Channels show their number and logo. The name appears only when there is no logo.
+- Highlighting a later program shows its time, description and when it starts.
+- Live clock and 12-hour times.
+- Holding Up or Down no longer freezes the app.
 
-## What it does
+### Remote control
 
-- **Live TV** from Xtream Codes logins and plain M3U/M3U8 playlists
-- **A guide that stays put** — XMLTV EPG that survives restarts, refreshes incrementally, and
-  never wipes itself
-- **Recording (DVR)** — record to the box, a USB drive or your NAS (SMB); schedule from the
-  guide; series-link a whole show; play back in-app with full seeking
-- **Catch-up / archive** where your provider offers it, plus **programme reminders**
-- **Movies and series** with resume and per-profile watch history
-- **Favourites, categories, hide channels, search**, picture-in-picture, aspect control, and
-  hand-off to an external player
-- **Free sync between your own devices** — favourites, watch history and NAS recordings, over
-  your wifi or Tailscale, with no server of ours
-- **Multiple languages** (fully translated to Spanish), a parental PIN, profiles, and self-updates
-- **D-pad first** — designed for a remote, works with a touchscreen
-- **One APK** for Android TV, Fire TV, phones and tablets
+- The Guide button and the four colored buttons work from any screen. Each can be changed in
+  **Settings → Remote buttons**, which also shows the code of the last button pressed.
+- Each icon above the guide shows the color of its button.
 
-## Screenshots
+| Button | Default job |
+|---|---|
+| Guide | Open the guide |
+| Red | Categories |
+| Green | Search |
+| Yellow | Refresh |
+| Blue | Settings |
+| Left, from the channel list | Up to the video window, then Right for the icons |
+| Right or Back, from Categories | Close the panel and return to the icons |
+| Info or Menu, on a channel | Channel options |
 
-The live TV guide — programme grid, favourites, and a live preview:
+### Playback and settings
 
-![OpenTV live TV guide](docs/screenshots/01-guide.png)
+- Opens on the last channel watched, full screen. Back goes to the guide. This can be turned off in
+  **Settings → Display & playback → Resume last channel on startup**.
+- Leaving the app stops the video, so nothing keeps playing behind the home screen.
+- The channel keeps playing in a small window on the settings pages.
+- Leaving a settings page returns the cursor to the item that opened it.
+- US English spelling throughout.
 
-| Recordings &amp; reminders | Free cloud sync — your own NAS, no server |
-| :---: | :---: |
-| ![Recordings and reminders](docs/screenshots/02-recordings.png) | ![NAS cloud sync](docs/screenshots/03-cloud-sync.png) |
-| Movies &amp; series | Settings |
-| ![Movies](docs/screenshots/04-movies.png) | ![Settings](docs/screenshots/05-settings.png) |
+The [changelog](CHANGELOG.md) lists every change by version.
 
-Open-source through and through — the About screen carries the licence, the links, and a donation QR:
+## What it keeps from OpenTV
 
-![About](docs/screenshots/06-about.png)
-
-## What it deliberately does not do
-
-- **No servers of ours, no web dashboard, no account.** Your provider credentials never leave
-  your device, and syncing happens directly between your devices — or through your own NAS —
-  never through a machine we run. This is a feature, not a gap — see
-  [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the reasoning, and note that "sync your
-  channel list to *our* servers" is precisely the feature whose hosting bill makes a one-off
-  payment unsustainable.
-- **No content.** OpenTV is a player. You bring a service you already pay for. The project has
-  no affiliation with any provider and does not help you find one.
+- **Sources:** Xtream Codes logins, M3U/M3U8 playlists and Stalker portals, with more than one
+  provider at a time.
+- **Guide data:** XMLTV guides that refresh in the background. A failed refresh keeps the old guide.
+- **Channel tools:** favorites, categories, hiding, search, and a channel manager you can open in a
+  browser on your phone or laptop.
+- **Player:** subtitles, audio tracks, quality and aspect ratio, sleep timer, picture-in-picture, and
+  hand-off to an external player such as VLC.
+- **Everything else:** program reminders, a parental PIN, playback diagnostics, translations, and an
+  update check that points at this fork's releases.
 
 ## Install
 
-**→ [Install page](https://opentvproject.github.io/opentv/)** — step-by-step for Chromecast with
-Google TV, Android TV boxes, Fire TV Sticks, and phones.
+You need an Android TV device running Android 6.0 or newer. This fork is made for one Android TV box
+and has not been tested on a wide range of devices.
 
-On a TV, the quickest route is the **[Downloader app](https://www.aftvnews.com/downloader/)** —
-enter the code:
+1. Download `opentv.apk` from the [latest release](https://github.com/jjjwelch/opentv-custom/releases/latest).
+2. Install it on the TV, either with a file manager or from a computer:
 
-```
-6398449
-```
+   ```
+   adb connect <tv-ip-address>
+   adb install -r opentv.apk
+   ```
 
-That code (or `aftv.news/6398449` in a browser) always points at the newest APK, so it never
-goes stale. On a phone, the [install page](https://opentvproject.github.io/opentv/) is a
-one-tap download. Or grab the APK straight from [Releases](../../releases).
+3. Add your provider or playlist when the app opens. [SETUP.md](SETUP.md) covers this step by step.
 
-Every release is built by GitHub Actions from a tagged commit, and the workflow that built it
-is public — you can check the APK against the source, or rebuild it yourself, rather than
-trusting anyone's word.
+> **Already have the original OpenTV?** Uninstall it first. Both use the same app ID but different
+> signing keys, so Android won't install one over the other. Uninstalling erases its settings.
 
-New to this? [SETUP.md](SETUP.md) walks through getting the repo, the install page and the
-first build running.
+## The scheduled guide
+
+A [GitHub Action](.github/workflows/guide.yml) builds a small XMLTV guide every 2 hours for the
+channels listed in [`epg/channels.json`](epg/channels.json) and publishes it on the
+[`epg` branch](https://github.com/jjjwelch/opentv-custom/tree/epg). It exists because the full public
+guides are large for a TV box to process.
+
+The list matches the maintainer's own playlist, so it will only be useful to you if you edit it.
+[docs/GUIDE.md](docs/GUIDE.md) explains how.
 
 ## Build it yourself
 
-```bash
-git clone https://github.com/opentvproject/opentv.git
-cd opentv
-./gradlew assembleDebug
-```
-
-You need JDK 17+ and the Android SDK (API 35). Android Studio will fetch it for you. The debug
-APK lands in `app/build/outputs/apk/github/debug/`. (`./gradlew assemblePlayDebug` builds the Google Play variant.)
-
-Run the tests:
+You need JDK 17 or newer and the Android SDK (API 35).
 
 ```bash
+git clone https://github.com/jjjwelch/opentv-custom.git
+cd opentv-custom
 ./gradlew test
+./gradlew assembleGithubDebug
 ```
 
-## How it was built
+The APK lands in `app/build/outputs/apk/github/debug/`. [docs/RELEASING.md](docs/RELEASING.md) covers
+how releases are made, and [docs/README.md](docs/README.md) lists the rest of the documentation.
 
-OpenTV was written with **Claude**, Anthropic's AI assistant, working from a human's
-direction — the design decisions, the priorities, the "no server, ever" rule, and every
-review of what shipped were the maintainer's; Claude did the bulk of the drafting, wiring and
-debugging against that direction.
+## Credits
 
-That is relevant here for one specific reason: **it kept the project genuinely clean-room.**
-Nothing was decompiled or copied from any existing IPTV app. The code was written from public
-specifications (the Xtream Codes request format, the XMLTV and M3U formats, the Kodi catch-up
-tags) and from describing how other apps *behave* as a user — never from their source. That is
-the legal footing that lets anyone fork this and keep it alive, which is the whole point.
+OpenTV was created by [the OpenTV project](https://github.com/opentvproject/opentv) and its
+contributors, and most of the code here is theirs. This fork is not affiliated with or endorsed by
+them. Please report problems with this fork here, not to them.
 
-## Contributing
+If you find the app useful, consider supporting the original author through
+[GitHub Sponsors](https://github.com/sponsors/legionnaireneyland). The donation links inside the app
+go to them too.
 
-Please do. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The changes in this fork were directed by its maintainer and written with Claude, Anthropic's AI
+assistant. The original project was built the same way.
 
-The project is explicitly looking for people who own devices the maintainers do not. Most
-"works for me" bugs in this category are device-specific — an Ugoos box, a first-gen ONN, a
-Fire Stick Lite — and a bug report from someone who owns one is worth more than a week of
-guessing. If a channel fails on your setup, [open an issue](../../issues/new/choose).
+## License
 
-## Supporting the project
+[GPL-3.0-or-later](LICENSE), the same as OpenTV. See [NOTICE](NOTICE) for attribution and third-party
+components.
 
-OpenTV is free and always will be. There is nothing to buy, no premium tier, and no lifetime
-subscription — the failure mode this project was built in response to is a promise nobody
-could keep, so we are not making one.
-
-If it saves you money or annoyance and you want to say thanks, you can sponsor the project via
-[GitHub Sponsors](https://github.com/sponsors/legionnaireneyland) or
-[PayPal](https://www.paypal.com/donate/?business=leetobin1982@gmail.com&item_name=Support+OpenTV&no_recurring=0&currency_code=GBP)
-— see [.github/FUNDING.yml](.github/FUNDING.yml). Tips fund nothing except spare-evening development;
-nobody is owed a feature for one, and nothing is gated behind one.
-
-## Licence
-
-[GPL-3.0-or-later](LICENSE).
-
-Chosen deliberately. GPL means anyone can take this code, but if they ship it they must ship
-their source too. Nobody gets to close it, rebrand it, and sell a lifetime subscription on top
-of work the community did for free.
-
-## Legal
-
-OpenTV is a media player, comparable to VLC. It ships with no channels, no playlists, and no
-links to any. What you point it at, and whether you are entitled to, is between you and your
-provider.
+OpenTV Custom is a media player. It includes no channels, playlists or links to any, and you are
+responsible for having the right to watch what you add to it.

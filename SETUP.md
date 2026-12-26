@@ -1,102 +1,84 @@
-# Getting this onto GitHub and onto your TV
+# Setup guide
 
-One-time setup. After this, every tagged release builds itself and appears on the install page
-automatically.
+How to get this fork running on an Android TV device. For what the app does, see the
+[README](README.md).
 
----
+## 1. Install the app
 
-## 1. Create the repository
+If the original OpenTV is installed, uninstall it first. The two are signed with different keys, so
+Android won't install one over the other.
 
-On [github.com/new](https://github.com/new):
+Download `opentv.apk` from the
+[latest release](https://github.com/jjjwelch/opentv-custom/releases/latest), then use one of these:
 
-- **Name:** `opentv`
-- **Visibility:** Public — GitHub Pages and Actions are free on public repos, and the whole
-  point of the project is that people can read it
-- **Do not** tick "Add a README", ".gitignore" or "Choose a license" — this repo already has
-  all three, and an initialised repo makes the first push awkward
+- **From a computer:** turn on network or USB debugging in the TV's Developer options, then run:
 
-## 2. Push it
+  ```
+  adb connect <tv-ip-address>
+  adb install -r opentv.apk
+  ```
 
-From the unzipped `opentv` folder:
+- **On the TV:** copy the APK over with a USB drive or a file manager and open it. Android will ask
+  you to allow installs from that app.
 
-```bash
-cd opentv
-git remote add origin https://github.com/opentvproject/opentv.git
-git push -u origin main
-```
+Later versions install over the top and keep your settings. The app also checks this repository for
+new releases and offers to install them.
 
-The repo already has an initial commit, so there is nothing to stage.
+## 2. Add your channels
 
-If git asks for a password, it wants a **personal access token**, not your account password —
-GitHub stopped accepting passwords over HTTPS. Generate one at
-**Settings → Developer settings → Personal access tokens → Tokens (classic)** with the `repo`
-scope, and paste that when prompted.
+On first launch the app shows a QR code, so you can type your details on a phone connected to the same
+network. You can also enter them on the TV. It accepts:
 
-## 3. Funding links (optional)
+- **Xtream Codes:** server address, username and password
+- **M3U playlist:** a web address, plus a guide address if the playlist doesn't include one
+- **Stalker portal:** portal address and MAC address
 
-The "Sponsor" button on the repo comes from `.github/FUNDING.yml` — it points at GitHub Sponsors
-and a PayPal donate link. Edit that file to change them. Everything else already points at
-`opentvproject/opentv`.
+To add or change one later, go to **Settings → Providers**.
 
-## 4. Turn on Pages
+### Playlist fields that matter
 
-**Settings → Pages → Build and deployment → Source: GitHub Actions.**
+| Field | What it does |
+|---|---|
+| `tvg-chno` | Channel number. The guide is sorted by it. |
+| `tvg-id` | Matches the channel to its guide data. |
+| `tvg-logo` | The logo shown in the guide. |
+| `group-title` | The category it appears under. |
+| `x-tvg-url` (first line) | The guide address. |
 
-That's the only setting. Don't pick "Deploy from a branch" — the workflow in
-`.github/workflows/pages.yml` handles it.
+### Keeping logos on the TV
 
-Your install page will be at:
-
-```
-https://opentvproject.github.io/opentv/
-```
-
-It goes live a minute or two after the first push.
-
-## 5. Cut the first release
-
-This is what actually produces an installable APK:
-
-```bash
-git tag v0.1.0
-git push origin v0.1.0
-```
-
-Watch it under the **Actions** tab. It runs the tests, builds the APK, and attaches it to a
-GitHub release. The install page picks it up on its own — nothing to edit.
-
-**Expect the first run to fail.** This code has never been compiled; there was no Android SDK
-available where it was written. The build log will name the file and line of anything that
-needs fixing. Fix, commit, delete and re-push the tag:
-
-```bash
-git tag -d v0.1.0 && git push origin :refs/tags/v0.1.0
-git tag v0.1.0 && git push origin v0.1.0
-```
-
-## 6. Install it on the TV
-
-Open the install page and follow the steps there. The short address to type into the
-**Downloader** app is:
+Logos load faster from the device than from the web. Copy them into the app's folder:
 
 ```
-opentvproject.github.io/opentv/apk
+adb push logos/. /sdcard/Android/data/app.opentv/files/
 ```
 
-That link always redirects to the newest APK, so it never needs changing between releases.
+Then point each channel at its file:
 
----
+```
+tvg-logo="file:///sdcard/Android/data/app.opentv/files/logo_example.png"
+```
 
-## Before you tell anyone about it
+Uninstalling the app deletes this folder.
 
-Two things worth doing first:
+## 3. Set up your remote
 
-1. **Set up real signing.** See `docs/RELEASING.md`. Right now the APK is signed with the
-   Android debug key so it can be installed at all. Once you switch to a real keystore, anyone
-   running a debug-signed build has to uninstall and reinstall — trivial while it's just you,
-   genuinely annoying once it's a few hundred people.
+The Guide button opens the guide. Red, Green, Yellow and Blue open Categories, Search, Refresh and
+Settings.
 
-2. **Test it yourself for a week.** The thing that damaged Viewella's reputation was not bugs;
-   every new app has those. It was people paying, then finding nobody was home. You are not
-   charging anyone, which removes most of that risk — but arriving on r/Viewella with something
-   that falls over on first run still spends goodwill you only get to spend once.
+To change one, go to **Settings → Remote buttons**, select a job, then press the button you want.
+
+If a button does nothing, press it on that page and look at **Last button pressed**. If the line
+doesn't change, the TV is keeping that button for itself and the app never receives it.
+
+## 4. Settings worth knowing
+
+These are under **Settings → Display & playback**:
+
+- **Guide rows on screen:** 4, 5, 6 or 7.
+- **Color theme:** 23 to choose from.
+- **Resume last channel on startup:** turn this off to open on the guide.
+- **Live preview in the guide:** turn this off if the guide stutters on a slower box.
+
+If a channel buffers, **Settings → Playback diagnostics** helps show whether the cause is your
+connection, the provider or the stream.

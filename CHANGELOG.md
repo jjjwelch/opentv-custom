@@ -1,26 +1,23 @@
 # Changelog
 
-## 0.14.4-18
+Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
+Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
-Custom build (jjjwelch/opentv-custom).
+## 0.14.4-18
 
 - **Settings remembers your place.** Leaving a settings page puts the cursor back on the item that
   opened it, instead of at the start of the menu.
 
 ## 0.14.4-17
 
-Custom build (jjjwelch/opentv-custom).
-
 - **The app opens on the channel you were last watching**, full screen, instead of the guide. This
   includes coming back after Home, another app or the TV sleeping. Back opens the guide. To turn it
-  off: Settings → Resume last channel on startup.
+  off: Settings → Display & playback → Resume last channel on startup.
 - **Coming back to a full-screen channel restarts it.** Its stream is stopped when you leave the app.
 - **The guide's cursor stays in the middle** while the channels scroll past it, still in whole rows.
   It only leaves the middle near the top and bottom of the list.
 
 ## 0.14.4-16
-
-Custom build (jjjwelch/opentv-custom).
 
 - **Left from the channel list** (not Right) jumps up to the video window at the top of the guide;
   Right from there reaches the header icons, and Down goes back into the guide. Right from a channel
@@ -28,14 +25,12 @@ Custom build (jjjwelch/opentv-custom).
 
 ## 0.14.4-15
 
-Custom build (jjjwelch/opentv-custom).
+Not released. 0.14.4-16 replaced it and uses Left instead.
 
 - **Right from the channel list** jumps up to the video window at the top of the guide; Right again
   reaches the header icons, and Down goes back into the guide.
 
 ## 0.14.4-14
-
-Custom build (jjjwelch/opentv-custom).
 
 - **Right (or Back) from the Categories panel** now reliably lands on the Categories icon at the top
   of the guide; it keeps trying until the icon has focus.
@@ -43,15 +38,11 @@ Custom build (jjjwelch/opentv-custom).
 
 ## 0.14.4-13
 
-Custom build (jjjwelch/opentv-custom).
-
 - **Remote buttons:** the button you press is now picked up before any screen can take it, and the
   page shows the last button the app received (name, key code and scan code), so any remote's
   buttons can be checked.
 
 ## 0.14.4-12
-
-Custom build (jjjwelch/opentv-custom).
 
 - **Leaving the app stops the video.** Home, switching apps or the TV sleeping stops the picture and
   sound; it no longer keeps playing in a floating window behind the launcher.
@@ -67,8 +58,6 @@ Custom build (jjjwelch/opentv-custom).
 
 ## 0.14.4-11
 
-Custom build (jjjwelch/opentv-custom).
-
 - **Watch goes back to what's playing.** Selecting the video window (or its Watch button) opens the
   channel playing in it, not the one highlighted in the guide.
 - **Categories settings are TV-only.** The Shows and Movies tabs are gone.
@@ -77,8 +66,6 @@ Custom build (jjjwelch/opentv-custom).
 
 ## 0.14.4-10
 
-Custom build (jjjwelch/opentv-custom).
-
 - **US English spelling** throughout the app and the browser channel manager: favorite, program,
   license, optimize, organize, catalog, canceled.
 - **14 more color themes:** Teal, Cyan, Sky blue, Indigo, Lavender, Magenta, Pink, Coral, Crimson,
@@ -86,16 +73,12 @@ Custom build (jjjwelch/opentv-custom).
 
 ## 0.14.4-9
 
-Custom build (jjjwelch/opentv-custom).
-
 - **Fixed the guide freezing (and Android closing the app) when Up or Down is held.** Held keys
   now move the guide one channel per frame directly, and presses that arrive while a move is
   still finishing are dropped rather than queued. The no-animation scrolling from 0.14.4-8 is gone.
   While held, the highlight moves down the channel column; single presses work as before.
 
 ## 0.14.4-8
-
-Custom build (jjjwelch/opentv-custom).
 
 - **Smoother guide scrolling.** A single press glides one row; holding Up or Down steps row to row
   without animation so it keeps up with the remote. The guide no longer tracks stream-strength data
@@ -105,8 +88,6 @@ Custom build (jjjwelch/opentv-custom).
 
 ## 0.14.4-7
 
-Custom build (jjjwelch/opentv-custom).
-
 - **The guide keeps five whole rows while scrolling.** It now moves one row at a time instead of
   keeping the highlighted row part-way up the screen.
 - **The Watch bubble shows the number of the channel playing in the video window**, not the one
@@ -114,12 +95,10 @@ Custom build (jjjwelch/opentv-custom).
 
 ## 0.14.4-6
 
-Custom build (jjjwelch/opentv-custom).
-
 - **Five whole rows in the guide.** Row height follows the screen, so there are no part-rows above
   or below.
 - **Holding Up or Down stays in the guide.** It no longer overshoots into the video and icons above.
-- **Upcoming programmes are described.** Moving onto a later show puts its time, title, description
+- **Upcoming programs are described.** Moving onto a later show puts its time, title, description
   and when it starts in the panel at the top.
 - **Live clock** in the corner above the channel numbers.
 - **12-hour times** (4:00 PM) everywhere.
@@ -128,8 +107,6 @@ Custom build (jjjwelch/opentv-custom).
 
 ## 0.14.4-5
 
-Custom build (jjjwelch/opentv-custom).
-
 - **Fixed "is not a valid server address" for playlist guides.** A playlist provider with an empty
   or mistyped guide address no longer treats the playlist file as a server. A guide address typed
   without `https://` now works, spaces around it are ignored, and an address that still can't be
@@ -137,14 +114,10 @@ Custom build (jjjwelch/opentv-custom).
 
 ## 0.14.4-4
 
-Custom build (jjjwelch/opentv-custom).
-
-- **No signal badges in the guide.** The coloured stream-strength score next to channels is gone.
+- **No signal badges in the guide.** The colored stream-strength score next to channels is gone.
 - **Four-digit channel numbers show in full.** The number column was too narrow, so 1101 read as 110.
 
 ## 0.14.4-3
-
-Custom build (jjjwelch/opentv-custom).
 
 - **The side menu is gone.** Search and the profile button move to the guide's top-right corner,
   which now reads Search, Refresh, Profile, Settings. The Categories panel is the only thing down the
@@ -157,8 +130,6 @@ Custom build (jjjwelch/opentv-custom).
 
 ## 0.14.4-2
 
-Custom build (jjjwelch/opentv-custom). Live TV only.
-
 - **Live TV is all this app does.** The Library, My View, Movies, Shows, add-ons and downloads are
   gone; search finds channels only, and movies and series are never synced. Catch-up still plays.
 - **Recording is removed** — recording, scheduling, series links, the Recordings list, Recording
@@ -169,16 +140,16 @@ Custom build (jjjwelch/opentv-custom). Live TV only.
   is gone (add a provider from Settings → Providers).
 - **Wrap-around:** Up on the first channel jumps to the last, and Down on the last jumps to the first.
   Holding the key stops at the edge.
-- **More colour themes:** Red, Yellow, Green, Orange and Purple join the existing ones.
+- **More color themes:** Red, Yellow, Green, Orange and Purple join the existing ones.
 - The app creates its own files folder on first launch, so a playlist can be copied in over ADB
   straight away.
 
 ## 0.14.4-1
 
-Custom build (jjjwelch/opentv-custom).
-
 - The guide now lists channels by their playlist channel number (`tvg-chno`), lowest first. Renumbering a playlist re-sorts the guide on the next refresh, instead of keeping each channel's old position. Channels without a number follow in playlist order, as before.
 - About, update checks and source links point at this repository.
+
+# Original OpenTV
 
 ## 0.14.4
 
