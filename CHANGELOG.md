@@ -3,6 +3,10 @@
 Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
 Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
+## 0.14.4-20
+
+- **Rounded corners** on the TV banner and on the stripes in the icon.
+
 ## 0.14.4-19
 
 - **The app is now called IPTV**, with a new icon and TV banner: a play button made of guide rows, the
