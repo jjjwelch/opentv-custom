@@ -6,6 +6,7 @@
 package app.opentv.ui.settings
 
 import app.opentv.ui.ScreenHeader
+import app.opentv.ui.rememberReturnFocus
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -102,6 +103,7 @@ fun DiagnosticsScreen(onBack: () -> Unit, onOpenOptimise: () -> Unit = {}) {
     val repo = remember { graph.diagnostics }
     val settings = remember { graph.settings }
     val scope = rememberCoroutineScope()
+    val returnFocus = rememberReturnFocus()
 
     val sessions by repo.recentSessions.collectAsState(initial = emptyList())
     val probes by repo.recentProbes.collectAsState(initial = emptyList())
@@ -398,7 +400,7 @@ fun DiagnosticsScreen(onBack: () -> Unit, onOpenOptimise: () -> Unit = {}) {
             // ---- Behaviour -----------------------------------------------------------------
             item { SectionTitle(stringResource(R.string.diag_section_options)) }
             item {
-                FocusCard(onClick = onOpenOptimise) {
+                FocusCard(returnFocus.item("optimize"), onClick = { returnFocus.opening("optimize"); onOpenOptimise() }) {
                     Text(
                         stringResource(R.string.optimise_title),
                         style = MaterialTheme.typography.titleMedium,

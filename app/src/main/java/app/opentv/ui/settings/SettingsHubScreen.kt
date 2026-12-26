@@ -55,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.opentv.R
 import app.opentv.ui.ScreenHeader
+import app.opentv.ui.rememberReturnFocus
 
 /**
  * The one settings entry point. Every other settings surface is reached from here, so there is
@@ -75,6 +76,7 @@ fun SettingsHubScreen(
     onOpenAbout: () -> Unit,
     onBack: () -> Unit,
 ) {
+    val returnFocus = rememberReturnFocus()
     val entries = listOf(
         HubEntry(Icons.Filled.Dns, stringResource(R.string.settings_providers_title), stringResource(R.string.settings_providers_subtitle), onOpenProviders),
         HubEntry(Icons.Filled.LiveTv, stringResource(R.string.settings_guide_title), stringResource(R.string.settings_guide_subtitle), onOpenGuide),
@@ -103,7 +105,12 @@ fun SettingsHubScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.widthIn(max = 760.dp),
         ) {
-            items(entries) { entry -> HubRow(entry) }
+            items(entries) { entry ->
+                HubRow(entry, returnFocus.item(entry.title)) {
+                    returnFocus.opening(entry.title)
+                    entry.onClick()
+                }
+            }
         }
     }
 }
@@ -116,10 +123,10 @@ private data class HubEntry(
 )
 
 @Composable
-private fun HubRow(entry: HubEntry) {
+private fun HubRow(entry: HubEntry, modifier: Modifier, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused }
             .clip(RoundedCornerShape(14.dp))
@@ -131,7 +138,7 @@ private fun HubRow(entry: HubEntry) {
                 if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp))
                 else Modifier,
             )
-            .clickable(onClick = entry.onClick)
+            .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

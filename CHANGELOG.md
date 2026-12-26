@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.4-18
+
+Custom build (jjjwelch/opentv-custom).
+
+- **Settings remembers your place.** Leaving a settings page puts the cursor back on the item that
+  opened it, instead of at the start of the menu.
+
 ## 0.14.4-17
 
 Custom build (jjjwelch/opentv-custom).

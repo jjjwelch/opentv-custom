@@ -42,6 +42,7 @@ import app.opentv.data.model.LiveStreamFormat
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
 import app.opentv.ui.ScreenHeader
+import app.opentv.ui.rememberReturnFocus
 import app.opentv.ui.SourcesViewModel
 
 /**
@@ -57,6 +58,7 @@ fun ProvidersScreen(
     viewModel: SourcesViewModel = viewModel(),
 ) {
     val ui by viewModel.ui.collectAsState()
+    val returnFocus = rememberReturnFocus()
     var pendingRemove by remember { mutableStateOf<Source?>(null) }
 
     Column(
@@ -65,7 +67,10 @@ fun ProvidersScreen(
             .padding(horizontal = 32.dp, vertical = 24.dp),
     ) {
         ScreenHeader(stringResource(R.string.settings_providers_title)) {
-            OutlinedButton(onClick = onAddSource) { Text(stringResource(R.string.providers_add)) }
+            OutlinedButton(
+                onClick = { returnFocus.opening("add"); onAddSource() },
+                modifier = returnFocus.item("add"),
+            ) { Text(stringResource(R.string.providers_add)) }
             OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
         }
 
@@ -88,7 +93,8 @@ fun ProvidersScreen(
                 ProviderRow(
                     source = source,
                     confirming = pendingRemove?.id == source.id,
-                    onEdit = { onEditSource(source) },
+                    onEdit = { returnFocus.opening(source.id.toString()); onEditSource(source) },
+                    editModifier = returnFocus.item(source.id.toString()),
                     onAskRemove = { pendingRemove = source },
                     onCancelRemove = { pendingRemove = null },
                     onConfirmRemove = {
@@ -110,6 +116,7 @@ private fun ProviderRow(
     source: Source,
     confirming: Boolean,
     onEdit: () -> Unit,
+    editModifier: Modifier,
     onAskRemove: () -> Unit,
     onCancelRemove: () -> Unit,
     onConfirmRemove: () -> Unit,
@@ -147,7 +154,7 @@ private fun ProviderRow(
                         TextButton(onClick = onConfirmRemove) { Text(stringResource(R.string.providers_yes_remove)) }
                         TextButton(onClick = onCancelRemove) { Text(stringResource(R.string.common_cancel)) }
                     } else {
-                        TextButton(onClick = onEdit) { Text(stringResource(R.string.common_edit)) }
+                        TextButton(onClick = onEdit, modifier = editModifier) { Text(stringResource(R.string.common_edit)) }
                         TextButton(onClick = onAskRemove) { Text(stringResource(R.string.common_remove)) }
                     }
                 }

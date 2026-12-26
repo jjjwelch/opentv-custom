@@ -62,6 +62,7 @@ import app.opentv.core.SleepTimer
 import app.opentv.core.findActivity
 import app.opentv.data.work.SyncWorker
 import app.opentv.ui.ScreenHeader
+import app.opentv.ui.rememberReturnFocus
 
 /**
  * Display & playback preferences: the app-behaviour settings, kept apart from the guide/data
@@ -75,6 +76,7 @@ fun AppSettingsScreen(
 ) {
     val context = LocalContext.current
     val settings = remember { AppSettings.get(context) }
+    val returnFocus = rememberReturnFocus()
     val themeMode by settings.themeMode.collectAsState()
     val playlistMode by settings.playlistMode.collectAsState()
     val colorTheme by settings.colorTheme.collectAsState()
@@ -269,8 +271,8 @@ fun AppSettingsScreen(
         SettingsSection(stringResource(R.string.settings_section_content)) {
             Spacer(Modifier.height(10.dp))
             OutlinedButton(
-                onClick = onOpenCategories,
-                modifier = Modifier.fillMaxWidth().widthIn(max = 720.dp),
+                onClick = { returnFocus.opening("categories"); onOpenCategories() },
+                modifier = returnFocus.item("categories").fillMaxWidth().widthIn(max = 720.dp),
             ) {
                 Icon(Icons.Filled.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
