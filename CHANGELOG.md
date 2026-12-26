@@ -3,6 +3,12 @@
 Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
 Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
+## 0.14.4-21
+
+- **The new name is used everywhere else too:** the download is now `iptv.apk`, and the release notes,
+  documentation, install page and code comments say IPTV. The app ID is unchanged, so this still
+  installs over earlier versions.
+
 ## 0.14.4-20
 
 - **Rounded corners** on the TV banner and on the stripes in the icon.

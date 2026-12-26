@@ -31,7 +31,7 @@
       Lets the app install the update APK it downloads itself. Sideloaded builds get no
       updates from any store, so self-update is the only route new versions reach users.
       The system still shows its own install screen and, first time, asks the user to allow
-      installs from OpenTV — we never install silently.
+      installs from IPTV — we never install silently.
     -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
@@ -78,7 +78,7 @@
         android:label="@string/app_name"
         android:largeHeap="true"
         android:supportsRtl="true"
-        android:theme="@style/Theme.OpenTV"
+        android:theme="@style/Theme.IPTV"
         android:usesCleartextTraffic="true"
         tools:targetApi="34">
 
@@ -107,7 +107,7 @@
             android:resizeableActivity="true"
             android:supportsPictureInPicture="true"
             android:screenOrientation="fullUser"
-            android:theme="@style/Theme.OpenTV">
+            android:theme="@style/Theme.IPTV">
 
             <!-- Phones and tablets -->
             <intent-filter>
@@ -123,7 +123,7 @@
 
             <!--
               opentv://search?q=… opens Search with the text already typed, so a voice-search
-              bridge or assistant routine can hand a spoken query to OpenTV (see core/DeepLinks.kt).
+              bridge or assistant routine can hand a spoken query to IPTV (see core/DeepLinks.kt).
             -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

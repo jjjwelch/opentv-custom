@@ -75,9 +75,9 @@ jobs:
             exit 1
           fi
           mkdir -p dist
-          cp "$SOURCE" "dist/opentv-${TAG}.apk"
-          cp "$SOURCE" "dist/opentv.apk"
-          echo "path=dist/opentv-${TAG}.apk" >> "$GITHUB_OUTPUT"
+          cp "$SOURCE" "dist/iptv-${TAG}.apk"
+          cp "$SOURCE" "dist/iptv.apk"
+          echo "path=dist/iptv-${TAG}.apk" >> "$GITHUB_OUTPUT"
           echo "signed=$([ -n "$KEYSTORE_PATH" ] && echo yes || echo debug-key)" >> "$GITHUB_OUTPUT"
 
       - name: Release notes from CHANGELOG
@@ -90,7 +90,7 @@ jobs:
             echo "---"
             echo "Built by GitHub Actions from the tagged commit — the workflow is public, so anyone can verify this APK against the source."
             echo ""
-            echo "OpenTV is free software, licensed under the GNU General Public License v3.0 or later."
+            echo "IPTV is a modified version of OpenTV. It is free software, licensed under the GNU General Public License v3.0 or later."
             echo "The complete corresponding source for this build is at https://github.com/${{ github.repository }} — the tag ${RELEASE_TAG} is the exact commit this APK was built from."
             echo ""
             echo "This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See https://www.gnu.org/licenses/ for more details."
@@ -101,7 +101,7 @@ jobs:
       - name: Keep the Play bundle
         uses: actions/upload-artifact@v4
         with:
-          name: opentv-play-${{ env.RELEASE_TAG }}.aab
+          name: iptv-play-${{ env.RELEASE_TAG }}.aab
           path: app/build/outputs/bundle/playRelease/*.aab
 
       - name: Publish release

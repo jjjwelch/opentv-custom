@@ -8,6 +8,7 @@
 - [The scheduled guide](GUIDE.md): how the guide data is built
 - [Releasing](RELEASING.md): how a new version is published
 - `brand/`: the source files for the icon and banner
+- `index.html` and `apk/`: an install page, ready to use but not published
 - [Architecture](ARCHITECTURE.md): how the code is organized and why
 
 ## Kept from the original project
@@ -19,5 +20,4 @@ and are not updated.
 - [Testing](TESTING.md)
 - [Google Play notes](PLAY_STORE.md)
 - [User complaints research](USER_COMPLAINTS.md)
-- `index.html`, `apk/` and `screenshots/`: the original project's install page, which this fork does
-  not publish
+- `screenshots/`: the original app

@@ -132,7 +132,7 @@ def main():
             counts[tid] += 1
 
     with gzip.open(os.path.join(out_dir, "guide.xml.gz"), "wt", encoding="utf-8") as g:
-        g.write('<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="opentv-custom">\n')
+        g.write('<?xml version="1.0" encoding="UTF-8"?>\n<tv generator-info-name="IPTV (opentv-custom)">\n')
         for tid, name in out_channels.items():
             g.write('  <channel id="%s"><display-name>%s</display-name></channel>\n'
                     % (html.escape(tid, quote=True), html.escape(name)))

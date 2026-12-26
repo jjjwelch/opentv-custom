@@ -15,7 +15,7 @@ import androidx.room.PrimaryKey
  *
  * A separate entity layer with mappers is the textbook answer, but for an app this size it
  * roughly doubles the code for no behavioural gain, and every extra layer is one more thing
- * a first-time contributor has to understand before they can fix a bug. If OpenTV ever grows
+ * a first-time contributor has to understand before they can fix a bug. If IPTV ever grows
  * a second storage backend, split them then.
  */
 
@@ -45,8 +45,8 @@ enum class LiveStreamFormat(val extension: String) {
 }
 
 /**
- * A configured provider. Everything lives on-device; there is no OpenTV account
- * and no OpenTV server. See docs/ARCHITECTURE.md for why.
+ * A configured provider. Everything lives on-device; there is no IPTV account
+ * and no IPTV server. See docs/ARCHITECTURE.md for why.
  */
 @Entity(tableName = "sources")
 data class Source(

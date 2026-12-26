@@ -14,7 +14,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /**
- * Checks whether a newer OpenTV release has been published, so a sideloaded install can
+ * Checks whether a newer IPTV release has been published, so a sideloaded install can
  * update itself.
  *
  * Sideloaded apps get no automatic updates — nothing on the device knows to look. Without
@@ -53,7 +53,7 @@ class UpdateChecker(
             val request = Request.Builder()
                 .url("https://api.github.com/repos/$repoSlug/releases/latest")
                 .header("Accept", "application/vnd.github+json")
-                .header("User-Agent", "OpenTV")
+                .header("User-Agent", "IPTV")
                 .build()
 
             http.newCall(request).execute().use { response ->

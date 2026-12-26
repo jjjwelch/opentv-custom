@@ -161,7 +161,7 @@ class SourcesViewModel(app: Application) : AndroidViewModel(app) {
                                 "under Guide settings."
                     },
                 )
-            }.onFailure { Log.w("OpenTV", "Background VOD/guide load failed", it) }
+            }.onFailure { Log.w("IPTV", "Background VOD/guide load failed", it) }
         }
     }
 

@@ -1,4 +1,4 @@
-# Setup guide
+# IPTV setup guide
 
 How to get this fork running on an Android TV device. For what the app does, see the
 [README](README.md).
@@ -8,14 +8,14 @@ How to get this fork running on an Android TV device. For what the app does, see
 If the original OpenTV is installed, uninstall it first. The two are signed with different keys, so
 Android won't install one over the other.
 
-Download `opentv.apk` from the
+Download `iptv.apk` from the
 [latest release](https://github.com/jjjwelch/opentv-custom/releases/latest), then use one of these:
 
 - **From a computer:** turn on network or USB debugging in the TV's Developer options, then run:
 
   ```
   adb connect <tv-ip-address>
-  adb install -r opentv.apk
+  adb install -r iptv.apk
   ```
 
 - **On the TV:** copy the APK over with a USB drive or a file manager and open it. Android will ask

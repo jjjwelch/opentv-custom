@@ -471,7 +471,7 @@ class AppSettings private constructor(context: Context) {
         _resumeLastChannel.value = enabled
     }
 
-    /** Whether picking a live channel hands it to an external player instead of OpenTV's own. */
+    /** Whether picking a live channel hands it to an external player instead of IPTV's own. */
     private val _externalPlayerDefault = MutableStateFlow(prefs.getBoolean(KEY_EXTERNAL_PLAYER, false))
     val externalPlayerDefault: StateFlow<Boolean> = _externalPlayerDefault.asStateFlow()
 
@@ -658,7 +658,7 @@ class AppSettings private constructor(context: Context) {
     // ---- Stremio add-ons ---------------------------------------------------------------------
 
     /**
-     * The user's Stremio add-ons, stored on-device as JSON. OpenTV ships with none; each entry is a
+     * The user's Stremio add-ons, stored on-device as JSON. IPTV ships with none; each entry is a
      * manifest URL the user pasted (a debrid key, if any, is baked into that URL on the add-on's own
      * site — never entered here). Empty = the whole feature stays inert.
      */

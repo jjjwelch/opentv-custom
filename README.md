@@ -88,12 +88,12 @@ The [changelog](CHANGELOG.md) lists every change by version.
 You need an Android TV device running Android 6.0 or newer. This fork is made for one Android TV box
 and has not been tested on a wide range of devices.
 
-1. Download `opentv.apk` from the [latest release](https://github.com/jjjwelch/opentv-custom/releases/latest).
+1. Download `iptv.apk` from the [latest release](https://github.com/jjjwelch/opentv-custom/releases/latest).
 2. Install it on the TV, either with a file manager or from a computer:
 
    ```
    adb connect <tv-ip-address>
-   adb install -r opentv.apk
+   adb install -r iptv.apk
    ```
 
 3. Add your provider or playlist when the app opens. [SETUP.md](SETUP.md) covers this step by step.

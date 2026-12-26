@@ -16,7 +16,7 @@ import java.net.URLEncoder
  *
  * Stored as one string in Kodi's own form — `url|Name=value&Name2=value` — which plenty of
  * playlists already use for headers, so a channel row needs no extra columns. The licence rides
- * along under two OpenTV-specific names, read from a playlist's `#KODIPROP` lines.
+ * along under two IPTV-specific names, read from a playlist's `#KODIPROP` lines.
  *
  * Everything that opens a channel's stream goes through [parse], so a header or a key never
  * leaks into a URL that is fetched as-is.

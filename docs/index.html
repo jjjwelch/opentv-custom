@@ -14,18 +14,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Install OpenTV</title>
-<meta name="description" content="Free, open-source IPTV player for Google TV, Fire TV, Android TV, phones and tablets.">
+<title>Install IPTV</title>
+<link rel="icon" href="brand/icon.svg" type="image/svg+xml">
+<meta name="description" content="A free, open-source live TV player for Android TV.">
 <style>
   :root {
-    --bg: #07080c;
-    --surface: #0d0f16;
-    --surface-2: #171a24;
-    --line: #2a2f3d;
+    --bg: #0b0a1f;
+    --surface: #14122e;
+    --surface-2: #1f1c42;
+    --line: #332f5c;
     --text: #e8eaf0;
     --muted: #a8aec0;
-    --accent: #7c93ff;
-    --accent-dim: #4b5db8;
+    --accent: #3fe0e8;
+    --accent-dim: #6a5ae0;
     --ok: #6bd6a0;
     --warn: #ffca6b;
   }
@@ -64,7 +65,7 @@
     padding: 15px 34px; border-radius: 10px; border: 0; cursor: pointer;
     transition: transform .08s ease, background .15s ease;
   }
-  .btn:hover { background: #93a6ff; }
+  .btn:hover { background: #7beef3; }
   .btn:active { transform: translateY(1px); }
   .btn[aria-disabled="true"] {
     background: var(--surface-2); color: var(--muted); cursor: not-allowed; pointer-events: none;
@@ -136,22 +137,7 @@
   .feature h3 { margin: 0 0 8px; font-size: 1rem; color: var(--accent); }
   .feature ul { margin: 0; padding-left: 18px; }
   .feature li { margin: 6px 0; font-size: .93rem; }
-  .feature .new {
-    color: var(--ok); font-size: .74rem; font-weight: 700; text-transform: uppercase;
-    letter-spacing: .04em; margin-left: 6px; vertical-align: 1px;
-  }
 
-  /* --- Screenshots --- */
-  .hero-shot {
-    width: 100%; border-radius: 14px; border: 1px solid var(--line);
-    display: block; margin: 0 0 8px;
-  }
-  .shot-caption { color: var(--muted); font-size: .86rem; text-align: center; margin: 0; }
-  .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
-  @media (max-width: 620px) { .gallery { grid-template-columns: 1fr; } }
-  .gallery figure { margin: 0; }
-  .gallery img { width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }
-  .gallery figcaption { color: var(--muted); font-size: .84rem; margin-top: 7px; text-align: center; }
 
   footer {
     margin-top: 56px; padding-top: 26px; border-top: 1px solid var(--line);
@@ -164,16 +150,9 @@
 <div class="wrap">
 
   <header>
-    <svg class="logo" viewBox="0 0 108 108" aria-hidden="true">
-      <!-- Aerial -->
-      <path d="M38 20l16 14M70 20l-16 14" stroke="#4b5db8" stroke-width="5" stroke-linecap="round" fill="none"/>
-      <!-- Screen -->
-      <rect x="16" y="34" width="76" height="54" rx="9" fill="#7c93ff"/>
-      <!-- Play mark -->
-      <path d="M46 47l22 14l-22 14z" fill="#07080c"/>
-    </svg>
-    <h1>OpenTV</h1>
-    <p class="tagline">A free, open-source IPTV player for your TV.</p>
+    <img class="logo" src="brand/icon.svg" alt="">
+    <h1>IPTV</h1>
+    <p class="tagline">A free, open-source live TV player for Android TV. Based on <a href="https://github.com/opentvproject/opentv">OpenTV</a>.</p>
     <div class="pills">
       <span class="pill">No account</span>
       <span class="pill">No subscription</span>
@@ -181,9 +160,6 @@
       <span class="pill">GPL-3.0</span>
     </div>
   </header>
-
-  <img class="hero-shot" src="screenshots/01-guide.png" alt="OpenTV live TV guide with the current channel playing in the preview pane" loading="lazy">
-  <p class="shot-caption">The guide — the channel you're on keeps playing while you browse.</p>
 
   <div class="card" id="release-box">
     <p class="status-line" id="status">Checking for the latest build…</p>
@@ -201,83 +177,44 @@
   </div>
 
   <h2>What you get</h2>
-  <p class="section-lead small">A full IPTV player — you bring the playlist, it does the rest. Everything below is in the app today.</p>
+  <p class="section-lead small">Live TV only. You bring the playlist.</p>
 
   <div class="features">
     <div class="feature">
-      <h3>Live TV &amp; guide</h3>
+      <h3>Guide</h3>
       <ul>
-        <li>Full EPG guide (XMLTV) that scrolls, survives restarts and refreshes in the background</li>
-        <li>Live preview — the highlighted channel plays, muted, in the guide</li>
-        <li>Catch-up / archive on providers that offer it</li>
-        <li>Programme reminders</li>
-        <li>Channel numbers, direct number entry and a last-channel button</li>
+        <li>Whole rows, with the cursor staying in the middle</li>
+        <li>Channel numbers and logos</li>
+        <li>Descriptions of later programs</li>
+        <li>Live clock and 12-hour times</li>
       </ul>
     </div>
     <div class="feature">
-      <h3>Recording (DVR)</h3>
+      <h3>Remote control</h3>
       <ul>
-        <li>Record to the box, a plugged-in USB / external drive<span class="new">new</span>, or a NAS over SMB</li>
-        <li>Schedule from the guide, or series-link a whole show</li>
-        <li>Scheduled and failed recordings show when they were set, with one-tap retry<span class="new">new</span></li>
-        <li>Keeps recording when you leave the app or the TV sleeps<span class="new">new</span></li>
-        <li>Play recordings back in-app — even from your other devices</li>
+        <li>Guide and colored buttons work from any screen</li>
+        <li>Assign each button yourself</li>
+        <li>Up and Down wrap around the channel list</li>
       </ul>
     </div>
     <div class="feature">
-      <h3>Movies &amp; series</h3>
+      <h3>Playback</h3>
       <ul>
-        <li>Cinematic Movies &amp; Shows &mdash; big artwork, cast, director and genre<span class="new">new</span></li>
-        <li>&ldquo;More with this cast&rdquo; and by-genre rows, Plex-style<span class="new">new</span></li>
-        <li>Optional TMDB back-fill for missing posters and synopsis &mdash; your own free key, kept on-device<span class="new">new</span></li>
-        <li>Loads instantly &mdash; the catalogue is cached, not re-fetched each time<span class="new">new</span></li>
-        <li>Video-on-demand with resume and Continue Watching</li>
-        <li>Per-profile watch history</li>
-        <li>One search across channels, movies and shows</li>
+        <li>Opens on the last channel you watched</li>
+        <li>Stops when you leave the app</li>
+        <li>Keeps playing in a window while you change settings</li>
+        <li>Subtitles, audio tracks and a sleep timer</li>
       </ul>
     </div>
     <div class="feature">
-      <h3>Channel management</h3>
+      <h3>Channels</h3>
       <ul>
-        <li>Channel Manager: browse by category, hide or favourite</li>
-        <li>Manage from a phone or laptop — rename, reorder, hide, favourite<span class="new">new</span></li>
-        <li>Keep multiple providers separate instead of merged</li>
-        <li>Parental PIN and hidden categories</li>
+        <li>Xtream Codes, M3U playlists and Stalker portals</li>
+        <li>Favorites, categories and search</li>
+        <li>Manage channels from a phone or laptop</li>
+        <li>Parental PIN</li>
       </ul>
     </div>
-    <div class="feature">
-      <h3>Player</h3>
-      <ul>
-        <li>Subtitle, audio-track, quality and aspect-ratio pickers</li>
-        <li>Picture-in-picture</li>
-        <li>HLS and MPEG-TS streams</li>
-        <li>Hand off to VLC or MX Player; sleep timer</li>
-      </ul>
-    </div>
-    <div class="feature">
-      <h3>Setup &amp; sync</h3>
-      <ul>
-        <li>Xtream login, or an M3U playlist with XMLTV guide</li>
-        <li>Set up from your phone by scanning a code, or on the TV</li>
-        <li>Free sync between your own devices — favourites, history, even recordings — over your wifi or Tailscale, with no server</li>
-        <li>Multiple profiles</li>
-      </ul>
-    </div>
-  </div>
-
-  <div class="note">
-    <strong>Free, forever.</strong> No account, no subscription, no servers of ours — happy with a
-    coffee, but nothing is ever paywalled. It's open-source (GPL-3.0), self-updating, translated
-    into Spanish, and runs on Android TV, Fire TV, Google TV, phones and tablets.
-  </div>
-
-  <h2>Screenshots</h2>
-  <div class="gallery">
-    <figure><img src="screenshots/02-recordings.png" alt="Recordings and reminders" loading="lazy"><figcaption>Recordings &amp; reminders</figcaption></figure>
-    <figure><img src="screenshots/04-movies.png" alt="Movies with Continue Watching" loading="lazy"><figcaption>Movies &amp; series, with resume</figcaption></figure>
-    <figure><img src="screenshots/03-cloud-sync.png" alt="Sync between your own devices" loading="lazy"><figcaption>Free sync between your devices</figcaption></figure>
-    <figure><img src="screenshots/05-settings.png" alt="OpenTV settings" loading="lazy"><figcaption>Settings</figcaption></figure>
-    <figure><img src="screenshots/06-about.png" alt="About OpenTV" loading="lazy"><figcaption>About</figcaption></figure>
   </div>
 
   <h2>How to install</h2>
@@ -291,7 +228,6 @@
     <button class="tab" role="tab" id="tab-google" aria-selected="true" aria-controls="panel-google">Chromecast with Google TV</button>
     <button class="tab" role="tab" id="tab-androidtv" aria-selected="false" aria-controls="panel-androidtv">Android TV box</button>
     <button class="tab" role="tab" id="tab-fire" aria-selected="false" aria-controls="panel-fire">Fire TV Stick</button>
-    <button class="tab" role="tab" id="tab-phone" aria-selected="false" aria-controls="panel-phone">Phone or tablet</button>
   </div>
 
   <section class="panel" id="panel-google" role="tabpanel" aria-labelledby="tab-google">
@@ -340,7 +276,7 @@
     <p>Faster and less fiddly if you already use it:</p>
     <ul>
       <li>Enable <span class="path">Developer options → USB debugging</span> on the box.</li>
-      <li>On your computer: <kbd>adb connect &lt;box-ip&gt;:5555</kbd> then <kbd>adb install opentv.apk</kbd></li>
+      <li>On your computer: <kbd>adb connect &lt;box-ip&gt;:5555</kbd> then <kbd>adb install iptv.apk</kbd></li>
     </ul>
   </section>
 
@@ -356,19 +292,7 @@
     </ol>
     <p class="muted small">
       Fire TV Stick Lite and older 1st-gen sticks are slow with large channel lists. It'll work;
-      expect the first catalogue sync to take a while.
-    </p>
-  </section>
-
-  <section class="panel" id="panel-phone" role="tabpanel" aria-labelledby="tab-phone" hidden>
-    <ol>
-      <li>Open this page on the phone and tap <strong>Download APK</strong> above.</li>
-      <li>Your browser will warn you about the file type — that warning is expected for any APK not from the Play Store.</li>
-      <li>Open the downloaded file. Android will ask whether to allow your browser to install apps; allow it, then install.</li>
-    </ol>
-    <p class="muted small">
-      Worth doing first even if the TV is the real target — it's far quicker to find out
-      whether your provider details work using a touchscreen than a remote.
+      expect the first channel sync to take a while.
     </p>
   </section>
 
@@ -382,7 +306,7 @@
   </p>
 
   <div class="note">
-    <strong>OpenTV supplies no channels.</strong> It's a player, like VLC. You point it at an
+    <strong>This app supplies no channels.</strong> It's a player, like VLC. You point it at an
     IPTV service you already pay for. The project has no affiliation with any provider and
     doesn't help you find one.
   </div>
@@ -393,7 +317,7 @@
       <a href="#" id="issues-link">Report a bug</a> ·
       <a href="#" id="licence-link">GPL-3.0</a>
     </p>
-    <p class="small">Your provider details stay on your device. There is no OpenTV account and no OpenTV server.</p>
+    <p class="small">Your provider details stay on your device. There is no account and no server.</p>
   </footer>
 
 </div>

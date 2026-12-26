@@ -566,7 +566,7 @@ private fun TmdbKeySection(settings: AppSettings) {
 }
 
 /**
- * The UI languages OpenTV ships translations for, each labelled with its own endonym. The tag is
+ * The UI languages IPTV ships translations for, each labelled with its own endonym. The tag is
  * both the stored language tag and the resource qualifier (values-<tag>), so adding a language is
  * just a new `values-xx/strings.xml` plus a line here.
  */

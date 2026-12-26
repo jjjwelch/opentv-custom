@@ -1,4 +1,4 @@
-<!-- Part of opentv-custom. GPL-3.0-or-later. -->
+<!-- Part of IPTV (opentv-custom). GPL-3.0-or-later. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35207C"/><stop offset="1" stop-color="#0B0A1F"/></linearGradient>
 <linearGradient id="cool" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="180" y2="320"><stop offset="0" stop-color="#3FE0E8"/><stop offset="1" stop-color="#7C6BFF"/></linearGradient>

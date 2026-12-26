@@ -8,7 +8,7 @@ package app.opentv.core
 /**
  * Forward-buffer targets for ordinary playback, in milliseconds.
  *
- * DEFAULT preserves OpenTV's existing tuning: larger than ExoPlayer's defaults, because IPTV
+ * DEFAULT preserves IPTV's existing tuning: larger than ExoPlayer's defaults, because IPTV
  * sources are much twitchier than a CDN, and a deeper buffer is the difference between a
  * momentary hiccup and a visible stall.
  *
@@ -17,7 +17,7 @@ package app.opentv.core
  * rather wait. These are *targets*, not guarantees — a stream's own live window and the
  * player's allocation limit can stop the reservoir filling all the way.
  *
- * The shape came from PR #17; the values are OpenTV's.
+ * The shape came from PR #17; the values are IPTV's.
  */
 enum class BufferPreset(
     val minBufferMillis: Int,

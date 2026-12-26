@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.net.URLDecoder
 
 /**
- * Links other apps can open OpenTV with. One for now:
+ * Links other apps can open IPTV with. One for now:
  *
  *     opentv://search?q=the bear
  *

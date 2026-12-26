@@ -368,8 +368,8 @@ fun HomeScreen(
     }
 
     val externalDefault by settings.externalPlayerDefault.collectAsState()
-    // inApp = true forces OpenTV's own player even when the "external player" setting is on (the
-    // menu's "Watch in OpenTV"). Otherwise the setting decides.
+    // inApp = true forces IPTV's own player even when the "external player" setting is on (the
+    // menu's "Watch in IPTV"). Otherwise the setting decides.
     fun startLive(channel: Channel, inApp: Boolean = false) {
         if (externalDefault && !inApp) {
             liveSession.stop()
@@ -513,7 +513,7 @@ fun HomeScreen(
                 when {
                     // Consume both halves of LEFT while the inner rail is taking focus. This is
                     // the containment boundary that prevents fallback focus search from reaching
-                    // MainScreen's OpenTV / Live TV / Recordings rail.
+                    // MainScreen's IPTV / Live TV / Recordings rail.
                     pendingRailFocus && event.key == Key.DirectionLeft -> true
                     guideBackEnabled && (event.key == Key.Back || event.key == Key.Escape) -> {
                         if (event.type == KeyEventType.KeyUp) returnToCurrentChannel()

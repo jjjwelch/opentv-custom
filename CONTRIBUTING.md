@@ -1,4 +1,4 @@
-# Contributing
+# Contributing to IPTV
 
 > **This is a personal fork.** Changes that would help everyone using OpenTV belong in the
 > [original project](https://github.com/opentvproject/opentv). Changes to what this fork does
@@ -13,7 +13,7 @@ exactly the person this project is for.
 
 **Do not copy code from any other IPTV app, and do not decompile one.**
 
-OpenTV is a clean-room implementation. If any decompiled or copied code enters this repository,
+IPTV and the original OpenTV are a clean-room implementation. If any decompiled or copied code enters this repository,
 the project loses the legal footing that makes it safe for anyone to use, fork and distribute —
 which is the whole reason it exists. Pull requests that appear to contain code lifted from a
 closed-source app will be closed.
@@ -36,10 +36,10 @@ device-specific — a particular box, a particular Android version, a particular
 include:
 
 - Device and Android version (e.g. "Ugoos AM9 Pro, Android 14"; "Fire TV Stick 4K, Fire OS 7")
-- OpenTV version
+- App version
 - Source type: Xtream login or M3U playlist
 - What happened, and what you expected
-- Logs if you can get them: `adb logcat -s OpenTV:* EpgRepository:* SyncWorker:*`
+- Logs if you can get them: `adb logcat -s IPTV:* EpgRepository:* SyncWorker:*`
 
 **Never paste your provider's URL, username or password into an issue.** Redact them. They are
 credentials for a service you pay for, and issues are public forever.
@@ -86,7 +86,7 @@ explaining why an obvious implementation was rejected.
 
 ## The licence
 
-OpenTV is **GPL-3.0-or-later** ([LICENSE](LICENSE)) — see [NOTICE](NOTICE). What that means for
+IPTV is **GPL-3.0-or-later** ([LICENSE](LICENSE)) — see [NOTICE](NOTICE). What that means for
 a contribution:
 
 - **Your contribution is licensed GPL-3.0-or-later**, the same as everything around it. That is

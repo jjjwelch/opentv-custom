@@ -7,7 +7,7 @@ project runs no servers.
 
 This page lists **every** network destination the app can reach and what triggers each one, so
 "it collects nothing" is checkable rather than a claim. It was last reconciled against the code
-in `app/src/main/java/app/opentv/` at v0.14.4-18.
+in `app/src/main/java/app/opentv/` at v0.14.4-21.
 
 ## What is stored, and where
 
@@ -33,7 +33,7 @@ so it is closed.
 ### Plaintext credentials, and why
 
 The provider password is stored as written, in the app's SQLite database. It is protected by
-Android's per-app sandbox, not by encryption at rest. OpenTV does not encrypt it because the
+Android's per-app sandbox, not by encryption at rest. The app does not encrypt it because the
 key would have to live on the same device, which moves the problem rather than solving it; a proper keystore-backed store is the known next step.
 What it does mean: **on a rooted device, or with physical access to an unlocked one, that
 password is readable.** Treat the box accordingly.
@@ -77,7 +77,7 @@ panels are HTTP-only; refusing them would make the app useless for most of the p
 
 Be aware of what that means: **on an HTTP connection, your provider username and password are
 sent unencrypted**, and anyone able to observe the network between you and your provider can read
-them. This is a property of how these services are built, not of OpenTV. If your provider offers
+them. This is a property of how these services are built, not of this app. If your provider offers
 an HTTPS endpoint, use it.
 
 ## Uninstalling

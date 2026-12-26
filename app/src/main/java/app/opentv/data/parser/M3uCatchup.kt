@@ -12,7 +12,7 @@ import java.util.TimeZone
 /**
  * Catch-up (archive) URLs for M3U channels.
  *
- * An Xtream login tells us the archive is there — `tv_archive` per channel — and OpenTV builds the
+ * An Xtream login tells us the archive is there — `tv_archive` per channel — and IPTV builds the
  * timeshift URL from the credentials. A plain M3U playlist has no such field: the provider
  * describes the archive on the playlist itself, with the tags Kodi's IPTV Simple Client defined and
  * a large part of the market now emits. Those are `catchup`, `catchup-source`, `catchup-days` and
@@ -70,7 +70,7 @@ object M3uCatchup {
      * channel then has no catch-up at all.
      *
      * `queryFormat` stands for Kodi's "query format string" setting, which a provider sometimes
-     * needs when it ships no `catchup-source`; OpenTV has no such setting yet, so it is null and
+     * needs when it ships no `catchup-source`; IPTV has no such setting yet, so it is null and
      * those channels get no catch-up rather than a made-up query.
      */
     fun sourceFor(

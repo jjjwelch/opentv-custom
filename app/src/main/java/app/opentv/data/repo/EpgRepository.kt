@@ -49,7 +49,7 @@ import okhttp3.Request
  * it. It is simple and it is why so many IPTV players lose their guide — one stalled
  * download and the user is left with nothing, plus advice to reinstall.
  *
- * OpenTV never deletes before it has the replacement:
+ * IPTV never deletes before it has the replacement:
  *
  * - Programmes are **upserted in batches** as they stream out of the parser. The unique index
  *   on `(feedId, epgChannelId, startUtcMillis)` makes a re-run idempotent, so a sync that
@@ -533,7 +533,7 @@ class EpgRepository(
          * openly licensed or explicitly public, and reachable as plain XMLTV(.gz).
          * All ship disabled; the user turns on the one for where they live.
          *
-         * The UK Freeview entry is GPL-3.0 (same licence as OpenTV), regenerated every
+         * The UK Freeview entry is GPL-3.0 (same licence as IPTV), regenerated every
          * 12 h, ~270 channels with logos — verified working before it earned this slot.
          *
          * The epgshare01 files are numbered per country, and the host renumbers them when

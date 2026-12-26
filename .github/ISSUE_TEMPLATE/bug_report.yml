@@ -18,8 +18,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: OpenTV version
-      placeholder: "0.14.4-18"
+      label: IPTV app version
+      placeholder: "0.14.4-21"
     validations:
       required: true
   - type: dropdown
@@ -51,5 +51,5 @@ body:
     id: logs
     attributes:
       label: Logs (optional)
-      description: "adb logcat -s OpenTV:* EpgRepository:* SyncWorker:* — check for credentials before pasting"
+      description: "adb logcat -s IPTV:* EpgRepository:* SyncWorker:* — check for credentials before pasting"
       render: shell

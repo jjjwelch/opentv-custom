@@ -2,4 +2,4 @@ blank_issues_enabled: true
 contact_links:
   - name: Provider or subscription problems
     url: https://github.com/jjjwelch/opentv-custom/blob/main/README.md
-    about: OpenTV is a player and supplies no channels. Problems with your IPTV service are between you and that provider.
+    about: This app is a player and supplies no channels. Problems with your IPTV service are between you and that provider.

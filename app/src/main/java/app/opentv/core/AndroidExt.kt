@@ -29,7 +29,7 @@ tailrec fun Context.findActivity(): Activity? = when (this) {
 }
 
 /**
- * Whether the OS is currently exempting OpenTV from battery optimisation ("Doze"). When it isn't,
+ * Whether the OS is currently exempting IPTV from battery optimisation ("Doze"). When it isn't,
  * Android TV / Fire TV are free to freeze the app while the box is in standby, which stops an
  * in-progress or scheduled recording dead — the single biggest reason captures don't survive the
  * device going to sleep. Pre-Marshmallow there is no Doze, so it is always treated as exempt.
@@ -41,11 +41,11 @@ fun Context.isIgnoringBatteryOptimizations(): Boolean {
 }
 
 /**
- * Opens the system dialog that asks the user to let OpenTV ignore battery optimisation — the
+ * Opens the system dialog that asks the user to let IPTV ignore battery optimisation — the
  * exemption a set-top box relies on to keep recording while asleep. This is the correct,
  * user-granted flow; it cannot (and should not) be granted silently. A few TV boxes ship without
  * the per-app request screen, so we fall back to the general battery-optimisation settings list
- * where the user can still find OpenTV and allow it.
+ * where the user can still find IPTV and allow it.
  */
 /**
  * Whether this device actually has a screen where the user can grant the exemption. Google TV

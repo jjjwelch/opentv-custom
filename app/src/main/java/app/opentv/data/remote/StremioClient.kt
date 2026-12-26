@@ -20,7 +20,7 @@ import okhttp3.Request
 
 /**
  * A thin, read-only client for the open Stremio add-on protocol — the same protocol Stremio and
- * many Kodi add-ons speak. OpenTV ships with no add-ons and hosts no content; this only talks to
+ * many Kodi add-ons speak. IPTV ships with no add-ons and hosts no content; this only talks to
  * manifest URLs the user has pasted in themselves.
  *
  * ## What it does
@@ -28,7 +28,7 @@ import okhttp3.Request
  *   like a real add-on (has an id + name), so the settings screen can validate a pasted URL.
  * - [streams] asks an add-on for the streams it offers for a title and returns only the ones with a
  *   direct playable URL. Debrid-backed add-ons resolve a title to such a URL internally (using the
- *   debrid key baked into the user's personalised manifest URL), so OpenTV never handles a debrid
+ *   debrid key baked into the user's personalised manifest URL), so IPTV never handles a debrid
  *   key and never touches a torrent — it just plays the URL the add-on hands back.
  *
  * ## Blocking on purpose
@@ -73,7 +73,7 @@ class StremioClient(
     }
 
     private fun get(url: HttpUrl): JsonElement? {
-        val request = Request.Builder().url(url).header("User-Agent", "OpenTV").build()
+        val request = Request.Builder().url(url).header("User-Agent", "IPTV").build()
         return runCatching {
             http.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return null

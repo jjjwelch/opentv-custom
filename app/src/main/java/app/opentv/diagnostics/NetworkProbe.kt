@@ -199,7 +199,7 @@ class NetworkProbe(private val context: Context, baseClient: OkHttpClient) {
                 }
             }
         } catch (e: Exception) {
-            android.util.Log.w("OpenTVDiag", "Stream test of $label failed: ${e.javaClass.simpleName}: ${e.message}")
+            android.util.Log.w("IPTVDiag", "Stream test of $label failed: ${e.javaClass.simpleName}: ${e.message}")
             base.copy(error = describe(e))
         }
     }

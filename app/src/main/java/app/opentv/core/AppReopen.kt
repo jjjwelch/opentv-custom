@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 /** How the activity tells the app shell it has been opened again after being left. */
 object AppReopen {
     /**
-     * Sent when the app comes back after Home, another app or the TV sleeping. True when OpenTV
+     * Sent when the app comes back after Home, another app or the TV sleeping. True when IPTV
      * itself opened the other app (an external player, a web page), so the screen should stay put.
      */
     val reopened = MutableSharedFlow<Boolean>(extraBufferCapacity = 1)

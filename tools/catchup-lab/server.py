@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-A tiny catch-up laboratory for OpenTV.
+A tiny catch-up laboratory for IPTV.
 
 Serves three things on one port:
 
-  /playlist.m3u   an M3U playlist whose channels carry every catch-up flavour OpenTV
+  /playlist.m3u   an M3U playlist whose channels carry every catch-up flavour IPTV
                   understands — default, append, shift, flussonic, and one with no
                   catch-up at all — plus catchup-days and catchup-correction
   /guide.xml      an XMLTV guide for those channels, with programmes that already

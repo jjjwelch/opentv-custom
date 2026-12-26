@@ -1,7 +1,7 @@
 # Architecture
 
 > **About this fork.** This document comes from the original OpenTV and most of it still applies.
-> opentv-custom removed movies, series, add-ons, recording, profiles, device sync and the phone
+> IPTV removed movies, series, add-ons, recording, profiles, device sync and the phone
 > layouts, so passages that mention them describe the original. The section
 > [What this fork changed](#what-this-fork-changed) covers the differences.
 
@@ -30,7 +30,7 @@ stranger with a broken channel being able to find the relevant code in under fiv
 
 ## No backend. At all.
 
-OpenTV has no server. There is no account, no login, no cloud sync, no web dashboard for
+The app has no server. There is no account, no login, no cloud sync, no web dashboard for
 editing your channel list from a browser.
 
 This is the single most important architectural decision in the project, and it is worth being
@@ -43,7 +43,7 @@ servers go quiet — taking the app with them, because by then the app cannot st
 them. Users who paid discover that their "lifetime" purchase bought them a client for a
 service that no longer exists.
 
-So OpenTV stores everything on the device, in SQLite. The consequences are accepted honestly:
+So the app stores everything on the device, in SQLite. The consequences are accepted honestly:
 
 - Setting up a second TV means entering your details again. This is a real cost.
 - Favourites and channel ordering do not follow you between devices.
@@ -208,7 +208,7 @@ overlap briefly while one replaces the other. `prepareHandoff` keeps the stream 
 hands it to the next.
 
 **Leaving stops playback.** `MainActivity.onStop` stops the session. `AppReopen` tells the app when it
-has been opened again, so it can return to the last channel. If OpenTV itself opened another app, such
+has been opened again, so it can return to the last channel. If IPTV itself opened another app, such
 as an external player, the current screen is left alone.
 
 **Remote shortcuts are handled in the activity.** `MainActivity.dispatchKeyEvent` sees every key before

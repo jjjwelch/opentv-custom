@@ -13,7 +13,7 @@ Pushing to the `release` branch publishes a new version. GitHub Actions does the
    ```
 
 `.github/workflows/release.yml` runs the tests, builds and signs the APK, tags the commit as
-`v<versionName>` and attaches `opentv.apk` to a GitHub release. Pushing a `v*` tag works too.
+`v<versionName>` and attaches `iptv.apk` to a GitHub release. Pushing a `v*` tag works too.
 
 Installed copies check for new releases and offer the update.
 
@@ -34,7 +34,7 @@ If you fork this repository, create your own key:
 
 ```bash
 keytool -genkeypair -v -keystore upload.jks -keyalg RSA -keysize 4096 \
-  -validity 10000 -alias opentv
+  -validity 10000 -alias iptv
 ```
 
 `KEYSTORE_BASE64` is that file encoded with `base64`.

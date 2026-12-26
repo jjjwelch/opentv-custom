@@ -171,7 +171,7 @@ class MainActivity : ComponentActivity() {
     /** The app was left (and its video stopped) and has not been opened again yet. */
     private var wasLeft = false
 
-    /** OpenTV itself opened another app, e.g. an external player. */
+    /** IPTV itself opened another app, e.g. an external player. */
     private var openedOtherApp = false
 
     // Runs after onNewIntent, so a tapped reminder or a voice search has already had its say.
@@ -183,7 +183,7 @@ class MainActivity : ComponentActivity() {
     }
 
     // Every way of opening another app from this one, voice search included, ends up here.
-    @Deprecated("Overridden only to notice OpenTV opening another app")
+    @Deprecated("Overridden only to notice IPTV opening another app")
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
         openedOtherApp = true
