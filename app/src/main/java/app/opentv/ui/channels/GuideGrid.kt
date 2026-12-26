@@ -136,6 +136,8 @@ fun GuideGrid(
     val listState = rememberLazyListState()
     val returnFocus = remember { FocusRequester() }
     var focusedRowKey by remember { mutableStateOf<Any?>(null) }
+    // The row the cursor stays on: the middle one (with an even count, the one just above middle).
+    val centerRow = (visibleRows - 1) / 2
     val now = System.currentTimeMillis()
     // Jumping to another day resets the horizontal scroll to that day's start; a within-day time
     // drift (dayOffset unchanged) leaves the user's scroll position untouched.
@@ -143,7 +145,7 @@ fun GuideGrid(
     androidx.compose.runtime.LaunchedEffect(focusRequestId, focusRequestKey) {
         val index = rows.indexOfFirst { it.key == focusRequestKey }
         if (focusRequestId > 0 && index >= 0) {
-            listState.scrollToItem(index)
+            listState.scrollToItem((index - centerRow).coerceAtLeast(0))
             requestGuideRowFocus(returnFocus) { focusedRowKey == focusRequestKey }
         }
     }
@@ -155,7 +157,7 @@ fun GuideGrid(
         if (wrapRequest == 0) return@LaunchedEffect
         val index = rows.indexOfFirst { it.key == wrapKey }
         if (index >= 0) {
-            listState.scrollToItem(index)
+            listState.scrollToItem((index - centerRow).coerceAtLeast(0))
             requestGuideRowFocus(wrapFocus) { focusedRowKey == wrapKey }
         }
     }
@@ -174,7 +176,7 @@ fun GuideGrid(
     var focusedIndex by remember { mutableStateOf(-1) }
     var holdMoveRunning by remember { mutableStateOf(false) }
     val currentRows by androidx.compose.runtime.rememberUpdatedState(rows)
-    val currentVisibleRows by androidx.compose.runtime.rememberUpdatedState(visibleRows)
+    val currentCenterRow by androidx.compose.runtime.rememberUpdatedState(centerRow)
     val heldVerticalKeys = Modifier.onPreviewKeyEvent { event ->
         val direction = event.key.guideVerticalDirection()
         if (event.type != KeyEventType.KeyDown || direction == null) return@onPreviewKeyEvent false
@@ -187,16 +189,8 @@ fun GuideGrid(
         holdMoveRunning = true
         holdScope.launch {
             try {
-                val info = listState.layoutInfo
-                val fully = info.visibleItemsInfo.filter {
-                    it.offset >= 0 && it.offset + it.size <= info.viewportEndOffset
-                }
-                val first = fully.firstOrNull()?.index ?: listState.firstVisibleItemIndex
-                val last = fully.lastOrNull()?.index ?: first
-                when {
-                    target < first -> listState.scrollToItem(target)
-                    target > last -> listState.scrollToItem((target - (currentVisibleRows - 1)).coerceAtLeast(0))
-                }
+                // Keep the highlighted channel on the middle row; the list stops by itself at its ends.
+                listState.scrollToItem((target - currentCenterRow).coerceAtLeast(0))
                 androidx.compose.runtime.withFrameNanos { }
                 rowRequesters[list[target].key]?.let { runCatching { it.requestFocus() } }
             } finally {
@@ -238,10 +232,14 @@ fun GuideGrid(
         val rowPx = ((constraints.maxHeight - gapPx * (visibleRows - 1)) / visibleRows).coerceAtLeast(1)
         val rowHeight = with(density) { rowPx.toDp() }
         val listHeight = with(density) { (rowPx * visibleRows + gapPx * (visibleRows - 1)).toDp() }
-        // Android TV's default keeps the focused row part-way up the list, which leaves part-rows
-        // at the top and bottom. Scroll only as far as needed instead: one whole row at a time.
+        // The cursor stays on the middle row and the channels move past it. The scroll target is an
+        // exact row edge, so there are never part-rows at the top or bottom; near either end of the
+        // list there is nothing left to scroll and the cursor moves to the first or last row.
+        val centerSpec = remember(rowPx, gapPx, centerRow) {
+            CenterRowBringIntoView(((rowPx + gapPx) * centerRow).toFloat())
+        }
         @OptIn(ExperimentalFoundationApi::class)
-        CompositionLocalProvider(LocalBringIntoViewSpec provides WholeRowBringIntoView) {
+        CompositionLocalProvider(LocalBringIntoViewSpec provides centerSpec) {
         LazyColumn(
             state = listState,
             verticalArrangement = Arrangement.spacedBy(ROW_GAP),
@@ -253,6 +251,8 @@ fun GuideGrid(
                     rowRequesters[row.key] = holdRequester
                     onDispose { if (rowRequesters[row.key] === holdRequester) rowRequesters.remove(row.key) }
                 }
+                // Sideways, across a channel's programs, still scrolls only as far as needed.
+                CompositionLocalProvider(LocalBringIntoViewSpec provides WholeRowBringIntoView) {
                 GuideRow(
                     holdRequester = holdRequester,
                     row = row,
@@ -287,6 +287,7 @@ fun GuideGrid(
                     onExitRight = onExitRightFromChannel,
                     rowHeight = rowHeight,
                 )
+                }
             }
         }
         }
@@ -346,6 +347,9 @@ fun ChannelList(
             wrapRequest++
         }
     }
+    // Same as the grid: the cursor stays in the middle and the channels move past it.
+    @OptIn(ExperimentalFoundationApi::class)
+    CompositionLocalProvider(LocalBringIntoViewSpec provides CenterBringIntoView) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         state = listState,
@@ -378,6 +382,7 @@ fun ChannelList(
                 onLongPress = onLongPressRow?.let { { it(row) } },
             )
         }
+    }
     }
 }
 
@@ -1073,7 +1078,27 @@ private val GLIDE = androidx.compose.animation.core.tween<Float>(
     easing = androidx.compose.animation.core.FastOutSlowInEasing,
 )
 
-/** Scrolls just enough to show the focused item, never more (see GuideGrid). */
+/** Keeps the focused row on the guide's middle row, at an exact row edge (see GuideGrid). */
+@OptIn(ExperimentalFoundationApi::class)
+private class CenterRowBringIntoView(private val centerOffsetPx: Float) : BringIntoViewSpec {
+    override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float>
+        get() = GLIDE
+
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+        offset - centerOffsetPx
+}
+
+/** Keeps the focused row in the middle of a list whose rows are not a fixed height. */
+@OptIn(ExperimentalFoundationApi::class)
+private object CenterBringIntoView : BringIntoViewSpec {
+    override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float>
+        get() = GLIDE
+
+    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+        offset + size / 2f - containerSize / 2f
+}
+
+/** Scrolls only as far as needed; used sideways, across a channel's programs. */
 @OptIn(ExperimentalFoundationApi::class)
 private object WholeRowBringIntoView : BringIntoViewSpec {
     override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float>

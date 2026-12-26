@@ -139,11 +139,17 @@ class MainActivity : ComponentActivity() {
 
     private fun handlePlayIntent(intent: Intent?) {
         val id = intent?.getLongExtra(EXTRA_PLAY_CHANNEL, 0L) ?: 0L
-        if (id != 0L) app.opentv.core.PlayRequests.request(id)
+        if (id != 0L) {
+            app.opentv.core.PlayRequests.request(id)
+            wasLeft = false // a chosen channel wins over the last one watched
+        }
         // opentv://search?q=… — a voice-search bridge handing over a spoken query.
         if (intent?.action == Intent.ACTION_VIEW) {
             app.opentv.core.DeepLinks.searchQuery(intent.dataString)
-                ?.let { app.opentv.core.SearchRequests.request(it) }
+                ?.let {
+                    app.opentv.core.SearchRequests.request(it)
+                    wasLeft = false
+                }
         }
     }
 
@@ -155,9 +161,33 @@ class MainActivity : ComponentActivity() {
      */
     override fun onStop() {
         super.onStop()
+        app.opentv.core.AppReopen.rebuilding = isChangingConfigurations
         if (!isInPictureInPictureMode) {
+            wasLeft = true
             runCatching { ServiceLocator.get(this).livePlaybackSession.stop() }
         }
+    }
+
+    /** The app was left (and its video stopped) and has not been opened again yet. */
+    private var wasLeft = false
+
+    /** OpenTV itself opened another app, e.g. an external player. */
+    private var openedOtherApp = false
+
+    // Runs after onNewIntent, so a tapped reminder or a voice search has already had its say.
+    override fun onResume() {
+        super.onResume()
+        if (wasLeft) app.opentv.core.AppReopen.reopened.tryEmit(openedOtherApp)
+        wasLeft = false
+        openedOtherApp = false
+    }
+
+    // Every way of opening another app from this one, voice search included, ends up here.
+    @Deprecated("Overridden only to notice OpenTV opening another app")
+    @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        openedOtherApp = true
+        super.startActivityForResult(intent, requestCode, options)
     }
 
     /**
@@ -222,6 +252,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** How long Navigation takes to fade one screen into the next. */
+private const val SCREEN_FADE_MILLIS = 700L
+
 object Routes {
     const val HOME = "home"
     const val ADD_SOURCE = "add-source"
@@ -285,14 +318,52 @@ private fun OpenTvRoot() {
     // a set-top box does, rather than dropping the viewer on the guide.
     val bootContext = androidx.compose.ui.platform.LocalContext.current
     val bootSettings = remember { ServiceLocator.get(bootContext).settings }
-    LaunchedEffect(start) {
-        if (start != Routes.HOME || bootSettings.lastChannelId == 0L) return@LaunchedEffect
-        val bookmarked = bootSettings.resumeOnNextLaunch
-        if (bootSettings.resumeLastChannel.value || bookmarked) {
-            navController.navigate(Routes.player(bootSettings.lastChannelId))
+    val rebuilding = remember {
+        app.opentv.core.AppReopen.rebuilding.also { app.opentv.core.AppReopen.rebuilding = false }
+    }
+    // Black over the guide while the last channel opens, so the guide doesn't flash up first.
+    var openingLast by remember {
+        mutableStateOf(
+            !rebuilding && start == Routes.HOME && bootSettings.lastChannelId != 0L &&
+                app.opentv.core.PlayRequests.channelId.value == null &&
+                app.opentv.core.SearchRequests.query.value == null &&
+                (bootSettings.resumeLastChannel.value || bootSettings.resumeOnNextLaunch),
+        )
+    }
+    /** Puts the last watched channel on full screen, with the guide behind it for Back. */
+    suspend fun openLastChannel() {
+        try {
+            val graph = ServiceLocator.get(bootContext)
+            val id = bootSettings.lastChannelId
+            // Removed from the playlist since: the guide is the right place to be.
+            if (id == 0L || graph.catalogRepository.channel(id) == null) return
+            graph.livePlaybackSession.prepareHandoff(app.opentv.player.LivePlaybackSession.Surface.PLAYER)
+            navController.navigate(Routes.player(id)) { popUpTo(Routes.HOME) }
+            kotlinx.coroutines.delay(SCREEN_FADE_MILLIS)
+        } finally {
+            openingLast = false
         }
+    }
+    LaunchedEffect(start) {
+        if (openingLast) openLastChannel()
         // The bookmark is for this one launch; the standing preference is the user's own.
-        if (bookmarked) bootSettings.resumeOnNextLaunch = false
+        if (start == Routes.HOME && bootSettings.resumeOnNextLaunch) bootSettings.resumeOnNextLaunch = false
+    }
+    // Opened again after Home, another app or the TV sleeping: the app was still in memory, on
+    // whatever screen it was left on, with its video stopped.
+    LaunchedEffect(start) {
+        app.opentv.core.AppReopen.reopened.collect { openedOtherApp ->
+            if (start != Routes.HOME) return@collect
+            when (navController.currentBackStackEntry?.destination?.route) {
+                Routes.PLAYER -> openLastChannel() // start the stopped stream again
+                // Someone part-way through typing a provider in, or a recording, is left alone.
+                Routes.ADD_SOURCE, Routes.EDIT_SOURCE, Routes.VOD_PLAYER -> Unit
+                else -> if (!openedOtherApp && bootSettings.resumeLastChannel.value && bootSettings.lastChannelId != 0L) {
+                    openingLast = true
+                    openLastChannel()
+                }
+            }
+        }
     }
 
     // A tapped reminder notification asks for a specific channel. Consume it so it fires once and
@@ -507,6 +578,7 @@ private fun OpenTvRoot() {
         }
 
       }
+        if (openingLast) Box(Modifier.fillMaxSize().background(Color.Black))
         // Sits above the whole nav graph so a found update can prompt from any screen. The Play
         // build is updated by Play itself, so it never looks for one.
         if (!BuildConfig.PLAY_STORE) UpdateGate()

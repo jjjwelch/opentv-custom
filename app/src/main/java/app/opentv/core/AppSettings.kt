@@ -462,8 +462,8 @@ class AppSettings private constructor(context: Context) {
         _guidePreviewSound.value = enabled
     }
 
-    /** Whether launching the app jumps straight back to the last channel you watched. */
-    private val _resumeLastChannel = MutableStateFlow(prefs.getBoolean(KEY_RESUME_LAST, false))
+    /** Whether opening the app goes straight to the last channel you watched (on by default). */
+    private val _resumeLastChannel = MutableStateFlow(prefs.getBoolean(KEY_RESUME_LAST, true))
     val resumeLastChannel: StateFlow<Boolean> = _resumeLastChannel.asStateFlow()
 
     fun setResumeLastChannel(enabled: Boolean) {
@@ -750,7 +750,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_USER_HIDDEN_SERIES_CATS = "user_hidden_series_cats"
         private const val KEY_SERIES_CAT_ORDER = "series_cat_order"
         private const val KEY_ACTIVE_PROFILE = "active_profile_id"
-        private const val KEY_RESUME_LAST = "resume_last_channel"
+        private const val KEY_RESUME_LAST = "open_on_last_channel"
         private const val KEY_EXTERNAL_PLAYER = "external_player_default"
         private const val KEY_INVERT_CHANNELS = "invert_channel_keys"
         private const val KEY_RESUME_NEXT = "resume_on_next_launch"

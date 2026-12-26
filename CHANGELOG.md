@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.4-17
+
+Custom build (jjjwelch/opentv-custom).
+
+- **The app opens on the channel you were last watching**, full screen, instead of the guide. This
+  includes coming back after Home, another app or the TV sleeping. Back opens the guide. To turn it
+  off: Settings → Resume last channel on startup.
+- **Coming back to a full-screen channel restarts it.** Its stream is stopped when you leave the app.
+- **The guide's cursor stays in the middle** while the channels scroll past it, still in whole rows.
+  It only leaves the middle near the top and bottom of the list.
+
 ## 0.14.4-16
 
 Custom build (jjjwelch/opentv-custom).
