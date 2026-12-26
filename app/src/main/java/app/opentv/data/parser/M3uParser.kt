@@ -116,7 +116,8 @@ object M3uParser {
                     } else {
                         val attributes = pendingAttributes
                         val tvgId = attributes["tvg-id"]?.takeIf { it.isNotBlank() }
-                        val categoryId = attributes["group-title"]?.takeIf { it.isNotBlank() }
+                        val categoryId = app.opentv.data.model.splitCategories(attributes["group-title"])
+                            .joinToString(";").ifEmpty { null }
 
                         val streamId = when {
                             tvgId == null -> {

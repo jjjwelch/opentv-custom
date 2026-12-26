@@ -315,7 +315,11 @@ class ChannelsViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Channels whose provider category the user switched off — they're never loaded into the guide. */
     private fun List<Channel>.withoutOffCategories(off: Set<String>): List<Channel> =
-        if (off.isEmpty()) this else filter { AppSettings.categoryKey(it.sourceId, it.categoryId) !in off }
+        if (off.isEmpty()) this
+        // In several categories: it stays while any of them is still on.
+        else filter { ch ->
+            ch.categoryIds.isEmpty() || ch.categoryIds.any { AppSettings.categoryKey(ch.sourceId, it) !in off }
+        }
 
     /** The switched-off categories, for the channel managers to show and toggle. */
     val offCategories: StateFlow<Set<String>> = settings.offCategories
@@ -524,7 +528,7 @@ class ChannelsViewModel(app: Application) : AndroidViewModel(app) {
                         // otherwise leak — All, search and favourites.
                         val visible =
                             if (key.hiddenIds.isEmpty()) scoped
-                            else scoped.filter { it.categoryId !in key.hiddenIds }
+                            else scoped.filter { ch -> ch.categoryIds.none { it in key.hiddenIds } }
                         visible.withoutOffCategories(key.offKeys)
                     }
                     // A favourite toggle elsewhere re-emits the channel table; skip identical lists.

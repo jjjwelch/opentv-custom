@@ -198,6 +198,10 @@ data class Channel(
      */
     val lastSeenMillis: Long = 0,
 ) {
+    /** Every category the channel is in; a playlist lists several as `series;comedy`. */
+    val categoryIds: List<String>
+        get() = splitCategories(categoryId)
+
     /**
      * The guide ids worth trying for this channel, most trustworthy first. The UI walks
      * them in order and uses the first that actually has programmes — a provider-supplied
@@ -206,6 +210,10 @@ data class Channel(
     val epgCandidates: List<String>
         get() = listOfNotNull(epgOverrideId, epgChannelId, matchedEpgId)
 }
+
+/** `"series; comedy"` → `[series, comedy]`. */
+fun splitCategories(raw: String?): List<String> =
+    raw.orEmpty().split(';').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
 /** What the UI should show for a channel: the user's rename if set, else the cleaned display name (or verbatim name if rawName = true). */
 fun Channel.shownName(rawName: Boolean = false): String =

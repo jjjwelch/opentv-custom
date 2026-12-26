@@ -632,6 +632,10 @@ class CatalogRepository(
     /** Channel counts per (source, category) — the number shown next to each category. */
     suspend fun categoryChannelCounts(): List<app.opentv.data.db.CategoryChannelCount> =
         channelDao.channelCountsByCategory()
+            // A channel in several categories counts in each of them.
+            .flatMap { row -> app.opentv.data.model.splitCategories(row.categoryId).map { row.copy(categoryId = it) } }
+            .groupBy { it.sourceId to it.categoryId }
+            .map { (_, rows) -> rows.first().copy(count = rows.sumOf { it.count }) }
 
     /** One category's channels, hidden included, optionally scoped to a single source. */
     suspend fun channelsInCategoryForManager(sourceId: Long?, categoryId: String): List<Channel> =
@@ -838,7 +842,7 @@ class CatalogRepository(
 
         // Synthesise categories from group-title so the UI has something to group by.
         val categories = parsed.channels
-            .mapNotNull { it.categoryId }
+            .flatMap { it.categoryIds }
             .distinct()
             .sorted()
             .mapIndexed { index, name ->
@@ -851,7 +855,7 @@ class CatalogRepository(
                 )
             }
 
-        categoryDao.upsertAll(categories)
+        categoryDao.replaceForSource(source.id, categories)
         val categoryNames = categories.associate { it.id to it.name }
         channelDao.replaceCatalogue(source.id, normalized(parsed.channels, categoryNames), nowUtcMillis)
 

@@ -3,6 +3,14 @@
 Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
 Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
+## 0.14.4-22
+
+- **A channel can be in several categories.** `group-title="series;comedy"` in a playlist now lists the
+  channel under both Series and Comedy, instead of making a category called "series;comedy".
+- **Favorites, renames and hidden channels survive an ID change.** When a playlist gives a channel a new
+  `tvg-id` but the stream stays the same, the app keeps your settings for it.
+- Categories that are no longer in the playlist are removed.
+
 ## 0.14.4-21
 
 - **The new name is used everywhere else too:** the download is now `iptv.apk`, and the release notes,

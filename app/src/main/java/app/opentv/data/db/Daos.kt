@@ -42,6 +42,16 @@ private const val UPSERT_CHUNK = 500
  * shows or hides the content at once.
  */
 private const val LIVE_ON = "sourceId IN (SELECT id FROM sources WHERE enabled = 1 AND syncLive = 1)"
+
+/**
+ * A channel in any of `:categoryIds`. A playlist can put a channel in several categories at once
+ * (`group-title="series;comedy"`), stored as written, so those rows are matched part by part.
+ */
+private const val IN_CATEGORIES =
+    "(categoryId IN (:categoryIds) OR (instr(categoryId, ';') > 0 AND EXISTS (" +
+        "SELECT 1 FROM categories c WHERE c.sourceId = channels.sourceId AND c.id IN (:categoryIds) " +
+        "AND instr(';' || channels.categoryId || ';', ';' || c.id || ';') > 0)))"
+
 private const val MOVIES_ON = "sourceId IN (SELECT id FROM sources WHERE enabled = 1 AND syncMovies = 1)"
 private const val SERIES_ON = "sourceId IN (SELECT id FROM sources WHERE enabled = 1 AND syncSeries = 1)"
 private const val CATEGORY_ON =
@@ -115,7 +125,7 @@ interface ChannelDao {
     @Query(
         """
         SELECT * FROM channels
-        WHERE hidden = 0 AND categoryId IN (:categoryIds) AND $LIVE_ON
+        WHERE hidden = 0 AND $IN_CATEGORIES AND $LIVE_ON
         ORDER BY (number IS NULL), number, sortIndex, displayName
         """
     )
@@ -133,7 +143,7 @@ interface ChannelDao {
         """
         SELECT * FROM channels
         WHERE (:sourceId IS NULL OR sourceId = :sourceId)
-          AND categoryId IN (:categoryIds) AND $LIVE_ON
+          AND $IN_CATEGORIES AND $LIVE_ON
         ORDER BY sortIndex, displayName
         """
     )
@@ -149,7 +159,7 @@ interface ChannelDao {
         """
         SELECT * FROM channels
         WHERE (:sourceId IS NULL OR sourceId = :sourceId)
-          AND categoryId = :categoryId AND $LIVE_ON
+          AND instr(';' || categoryId || ';', ';' || :categoryId || ';') > 0 AND $LIVE_ON
         ORDER BY sortIndex, displayName
         """
     )
@@ -307,9 +317,17 @@ interface ChannelDao {
     suspend fun replaceCatalogue(sourceId: Long, incoming: List<Channel>, syncStamp: Long) {
         if (incoming.isEmpty()) return
 
-        val existing = userStateForSource(sourceId).associateBy { it.streamId }
+        val rows = userStateForSource(sourceId)
+        val existing = rows.associateBy { it.streamId }
+        // A playlist can change a channel's id while the stream stays the same. The address then
+        // says which channel it was, so the user's favourite, rename and so on are not lost. Only
+        // for ids that have gone from the playlist, and addresses that belong to one channel.
+        val incomingIds = incoming.mapTo(HashSet()) { it.streamId }
+        val renamedByUrl = rows.filter { it.streamId !in incomingIds && it.streamUrl.isNotBlank() }
+            .groupBy { it.streamUrl }.filterValues { it.size == 1 }.mapValues { it.value.single() }
+            .toMutableMap()
         val merged = incoming.map { channel ->
-            val previous = existing[channel.streamId]
+            val previous = existing[channel.streamId] ?: renamedByUrl.remove(channel.streamUrl)
             if (previous == null) {
                 channel.copy(lastSeenMillis = syncStamp)
             } else {
@@ -357,6 +375,13 @@ interface CategoryDao {
 
     @Query("DELETE FROM categories WHERE sourceId = :sourceId")
     suspend fun deleteForSource(sourceId: Long)
+
+    /** A playlist's categories are exactly the ones it names now; ones it dropped go too. */
+    @Transaction
+    suspend fun replaceForSource(sourceId: Long, categories: List<Category>) {
+        deleteForSource(sourceId)
+        upsertAll(categories)
+    }
 }
 
 /** Projection for [CategoryDao.namesFor]. */

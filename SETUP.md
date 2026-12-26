@@ -42,7 +42,7 @@ To add or change one later, go to **Settings → Providers**.
 | `tvg-chno` | Channel number. The guide is sorted by it. |
 | `tvg-id` | Matches the channel to its guide data. |
 | `tvg-logo` | The logo shown in the guide. |
-| `group-title` | The category it appears under. |
+| `group-title` | The category it appears under. Separate several with semicolons, as in `series;comedy`. |
 | `x-tvg-url` (first line) | The guide address. |
 
 ### Keeping logos on the TV

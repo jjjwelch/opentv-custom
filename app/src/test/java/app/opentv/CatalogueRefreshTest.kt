@@ -11,6 +11,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.opentv.data.db.OpenTvDatabase
 import app.opentv.data.model.Channel
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -51,6 +52,8 @@ class CatalogueRefreshTest {
     private fun channel(
         streamId: String,
         name: String = "Channel $streamId",
+        categoryId: String? = null,
+        streamUrl: String = "http://panel/live/$streamId.ts",
         favourite: Boolean = false,
         hidden: Boolean = false,
         sortIndex: Int = 0,
@@ -64,11 +67,11 @@ class CatalogueRefreshTest {
         sourceId = sourceId,
         streamId = streamId,
         name = name,
-        categoryId = null,
+        categoryId = categoryId,
         logoUrl = null,
         epgChannelId = null,
         number = null,
-        streamUrl = "http://panel/live/$streamId.ts",
+        streamUrl = streamUrl,
         favourite = favourite,
         hidden = hidden,
         sortIndex = sortIndex,
@@ -93,6 +96,54 @@ class CatalogueRefreshTest {
         refresh(listOf(channel("a")))
 
         assertThat(byStreamId("a")?.favourite).isTrue()
+    }
+
+    @Test
+    fun `a favourite follows its stream when the playlist changes the channel's id`() = runBlocking<Unit> {
+        db.channels().upsertAll(listOf(channel("old", streamUrl = "http://x/1", favourite = true)))
+        val before = byStreamId("old")?.id
+
+        refresh(listOf(channel("new", streamUrl = "http://x/1")))
+
+        assertThat(byStreamId("new")?.favourite).isTrue()
+        assertThat(byStreamId("new")?.id).isEqualTo(before)
+        assertThat(byStreamId("old")).isNull()
+    }
+
+    @Test
+    fun `an id that moves to another channel does not break the refresh`() = runBlocking<Unit> {
+        db.channels().upsertAll(
+            listOf(channel("a", streamUrl = "http://x/west"), channel("a-east", streamUrl = "http://x/east")),
+        )
+
+        refresh(listOf(channel("a", streamUrl = "http://x/east"), channel("a-west", streamUrl = "http://x/west")))
+
+        assertThat(byStreamId("a")?.streamUrl).isEqualTo("http://x/east")
+        assertThat(byStreamId("a-west")?.streamUrl).isEqualTo("http://x/west")
+        assertThat(db.channels().userStateForSource(sourceId)).hasSize(2)
+    }
+
+    @Test
+    fun `a channel in two categories is found under each`() = runBlocking<Unit> {
+        db.sources().insert(
+            app.opentv.data.model.Source(
+                id = sourceId, name = "p", kind = app.opentv.data.model.SourceKind.M3U, url = "http://p",
+            ),
+        )
+        db.categories().replaceForSource(
+            sourceId,
+            listOf("series", "comedy", "com").map {
+                app.opentv.data.model.Category(it, sourceId, it, app.opentv.data.model.StreamKind.LIVE)
+            },
+        )
+        refresh(listOf(channel("a", categoryId = "series;comedy"), channel("b", categoryId = "comedy")))
+
+        suspend fun found(vararg ids: String) =
+            db.channels().observeInCategories(ids.toList()).first().map { it.streamId }.sorted()
+        assertThat(found("series")).containsExactly("a")
+        assertThat(found("comedy")).containsExactly("a", "b")
+        assertThat(found("com")).isEmpty()
+        assertThat(db.channels().channelsInCategoryIncludingHidden(sourceId, "series")).hasSize(1)
     }
 
     @Test
