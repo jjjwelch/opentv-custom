@@ -3,6 +3,10 @@
 Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
 Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
+## 0.14.4-26
+
+- Typing the number of the channel the cursor is already on keeps hold-OK and Info working there.
+
 ## 0.14.4-25
 
 - **The guide opens with the cursor on the program,** not the channel box: when the guide opens, when

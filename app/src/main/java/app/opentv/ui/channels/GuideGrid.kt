@@ -163,7 +163,7 @@ fun GuideGrid(
             anchor.millis = moment
             anchor.vertical = true
             sideways.hold = true
-            anchor.row = null
+            val cameFrom = anchor.row?.key
             (programmeRequesters[key] ?: rowRequesters[key])?.let { runCatching { it.requestFocus() } }
             // Losing the old row on the way can have cleared these.
             anchor.millis = moment
@@ -173,7 +173,8 @@ fun GuideGrid(
             androidx.compose.runtime.withFrameNanos { }
             if (anchor.row?.key == key) return
             delay(GUIDE_RETURN_SETTLE_DELAY_MILLIS)
-            if (anchor.row != null) return
+            // Somewhere else by now: the viewer moved on.
+            if (anchor.row != null && anchor.row?.key != cameFrom) return
         }
     }
     // Sent straight to a channel (opening the guide, back from full screen, a typed number, a
