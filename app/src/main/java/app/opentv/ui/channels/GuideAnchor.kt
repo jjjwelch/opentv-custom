@@ -28,6 +28,31 @@ internal object GuideAnchor {
     }
 
     /**
+     * The slot to use for [anchorMillis] at [nowMillis]: one that has gone by means "what's on now",
+     * so a show that began a while ago doesn't lead to one that has already finished next door.
+     * Whole minutes, so the rows are not worked out again on every press.
+     */
+    fun slotFor(anchorMillis: Long, nowMillis: Long): Long = maxOf(anchorMillis, nowMillis - nowMillis % 60_000L)
+
+    /**
+     * The slot that keeps the cursor on [programme] when the guide has just been read again, or
+     * [anchorMillis] when that program is no longer listed (or there was none).
+     */
+    fun slotAfterRefresh(
+        programme: Programme?,
+        anchorMillis: Long,
+        programmes: List<Programme>,
+        windowStartMillis: Long,
+    ): Long {
+        val moment = anchorMillis.coerceAtLeast(windowStartMillis)
+        val same = programme?.let { p -> programmes.firstOrNull { p.isSameShowAs(it) } } ?: return moment
+        return if (programmeAt(programmes, moment) === same) moment else same.startUtcMillis.coerceAtLeast(windowStartMillis)
+    }
+
+    private fun Programme.isSameShowAs(other: Programme) =
+        startUtcMillis == other.startUtcMillis && title == other.title
+
+    /**
      * The anchor for a program just moved to sideways: its start, or the left edge of the screen
      * for one that began before that and is too long to show whole.
      */

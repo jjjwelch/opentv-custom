@@ -40,7 +40,10 @@ no subscription and no server behind it.
   to the last, and Down on the last wraps to the first.
 - Channels show their number and logo. The name appears only when there is no logo.
 - Highlighting a later program shows its time, description and when it starts.
-- Up and Down on a program stay in the same time slot.
+- The cursor starts on the program that's on now. Up and Down on a program stay in the same time slot.
+- OK on a program changes the channel and goes full screen. OK on a channel box changes the channel in
+  the video window and stays in the guide.
+- Channels with no guide info can be highlighted and selected the same way.
 - Frosted glass panels, with a background that follows the color theme.
 - Live clock and 12-hour times.
 - Holding Up or Down no longer freezes the app.
@@ -61,7 +64,9 @@ no subscription and no server behind it.
 | Left, from the channel list | Up to the video window, then Right for the icons |
 | Right or Back, from Categories | Close the panel and return to the icons |
 | Number keys, in the guide | Jump the cursor to that channel number |
-| Info or Menu, on a channel | Channel options |
+| Info or Menu, in the guide | Channel options |
+| Hold OK, on a channel | Channel options |
+| Hold OK, on a program | Program options: reminders, catch-up |
 
 ### Playback and settings
 

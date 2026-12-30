@@ -452,6 +452,16 @@ fun HomeScreen(
         highlightedChannelId = highlightedChannel?.id,
     )
     val previewVisible = previewEnabled
+    // Bumped by OK on a channel box, so pressing it again retries a channel that failed to start.
+    var tuneCount by remember { mutableIntStateOf(0) }
+    /** OK on a channel box: changes the channel in the guide's video window and stays in the guide. */
+    fun tuneInGuide(channel: Channel) {
+        // Nothing to show it in here: open it the usual way instead.
+        if (!previewEnabled || externalDefault) return requestLive(channel)
+        settings.lastChannelId = channel.id
+        currentChannelId = channel.id
+        tuneCount++
+    }
     // The number of the channel actually playing in the preview window (shown on the Watch bubble).
     var previewChannelNumber by remember { mutableStateOf<Int?>(null) }
     // The channel itself, so Watch goes back to what's playing rather than what's highlighted.
@@ -461,6 +471,7 @@ fun HomeScreen(
         previewEnabled,
         screenResumed,
         resumeCount,
+        tuneCount,
     ) {
         if (!screenResumed) return@LaunchedEffect
         if (!previewEnabled || previewChannelId == null) {
@@ -858,9 +869,9 @@ fun HomeScreen(
                         selectedKey = highlightedRow?.key,
                         focusRequestKey = guideFocusTargetKey,
                         focusRequestId = guideFocusRequestId,
-                        // A short OK watches immediately. Hold OK for Watch/external/record options.
-                        // Programme blocks keep their separate record/schedule action dialog.
-                        onSelectRow = { row -> requestLive(row.primary) },
+                        // OK on the channel box changes the channel and stays in the guide; OK on a
+                        // program changes it and goes full screen. Holding OK opens the options.
+                        onSelectRow = { row -> tuneInGuide(row.primary) },
                         onOpenRowOptions = { row ->
                             armChannelMenuSelectGuard()
                             channelMenu = row
@@ -869,10 +880,18 @@ fun HomeScreen(
                             releaseChannelMenuSelectGuardAfterEventTail()
                         },
                         onFocusRow = onFocusChannel,
-                        onProgramme = { row, programme -> recordTarget = row to programme },
+                        onProgramme = { row, _ -> requestLive(row.primary) },
+                        onProgrammeOptions = { row, programme ->
+                            armChannelMenuSelectGuard()
+                            if (programme != null) {
+                                recordTarget = row to programme
+                            } else {
+                                channelMenu = row
+                            }
+                        },
                         onFocusProgramme = { row, programme ->
                             highlightedRow = row
-                            focusedProgramme = row.key to programme
+                            focusedProgramme = programme?.let { row.key to it }
                             railExpanded = false
                             pendingRailFocus = false
                         },
@@ -885,18 +904,40 @@ fun HomeScreen(
         }
     }
 
-    // The record menu for a programme picked in the grid.
+    // The program's menu, opened by holding OK on it in the grid. As with the channel menu below,
+    // the rest of that press is swallowed so it can't pick the first action.
     recordTarget?.let { (targetRow, programme) ->
         val channel = targetRow.primary
-        Dialog(onDismissRequest = { recordTarget = null }) {
+        val heldPressFocusRequester = remember(programme) { FocusRequester() }
+        Dialog(
+            onDismissRequest = {
+                clearChannelMenuSelectGuard()
+                recordTarget = null
+            },
+        ) {
+            LaunchedEffect(programme) { runCatching { heldPressFocusRequester.requestFocus() } }
             Column(
                 Modifier
                     .fillMaxWidth()
                     .widthIn(max = 440.dp)
+                    .onPreviewKeyEvent { event ->
+                        if (
+                            guardChannelMenuSelectUntilRelease &&
+                            event.key.isChannelMenuSelectKey()
+                        ) {
+                            if (event.type == KeyEventType.KeyUp) {
+                                releaseChannelMenuSelectGuardAfterEventTail()
+                            }
+                            true
+                        } else {
+                            false
+                        }
+                    }
                     .clip(RoundedCornerShape(16.dp))
                     .background(app.opentv.ui.theme.dialogSurface)
                     .padding(24.dp),
             ) {
+                Box(Modifier.size(1.dp).focusRequester(heldPressFocusRequester).focusable())
                 Text(
                     programme.title,
                     style = MaterialTheme.typography.headlineSmall,
@@ -915,7 +956,7 @@ fun HomeScreen(
                 val isPast = programme.endUtcMillis <= nowMillis
                 when {
                     // A finished programme on a catch-up channel plays back from the archive.
-                    isPast && channel.tvArchive -> RecordActionRow(stringResource(R.string.guide_watch_from_start), primary = true) {
+                    isPast && channel.tvArchive -> RecordActionRow(stringResource(R.string.guide_watch_from_start), primary = true, blockActivation = guardChannelMenuSelectUntilRelease) {
                         recordScope.launch {
                             val source = graph.sourceRepository.byId(channel.sourceId)
                             // Xtream builds the timeshift path from the login; an M3U playlist that
@@ -948,7 +989,7 @@ fun HomeScreen(
                             graph.reminderRepository.forProgramme(channel.id, programme.startUtcMillis) != null
                     }
                     if (reminderSet == true) {
-                        RecordActionRow(stringResource(R.string.guide_cancel_reminder)) {
+                        RecordActionRow(stringResource(R.string.guide_cancel_reminder), blockActivation = guardChannelMenuSelectUntilRelease) {
                             recordScope.launch {
                                 graph.reminderRepository.forProgramme(channel.id, programme.startUtcMillis)?.let {
                                     ReminderScheduler.cancel(context, it.id)
@@ -959,23 +1000,23 @@ fun HomeScreen(
                             recordTarget = null
                         }
                     } else {
-                        RecordActionRow(stringResource(R.string.guide_remind_me)) {
+                        RecordActionRow(stringResource(R.string.guide_remind_me), blockActivation = guardChannelMenuSelectUntilRelease) {
                             recordScope.launch { setReminder(graph, context, channel, programme, autoTune = false) }
                             Toast.makeText(context, context.getString(R.string.guide_reminder_set, programme.title), Toast.LENGTH_LONG).show()
                             recordTarget = null
                         }
-                        RecordActionRow(stringResource(R.string.guide_auto_switch)) {
+                        RecordActionRow(stringResource(R.string.guide_auto_switch), blockActivation = guardChannelMenuSelectUntilRelease) {
                             recordScope.launch { setReminder(graph, context, channel, programme, autoTune = true) }
                             Toast.makeText(context, context.getString(R.string.guide_will_switch, channel.shownName), Toast.LENGTH_LONG).show()
                             recordTarget = null
                         }
                     }
                 }
-                RecordActionRow(stringResource(R.string.guide_watch_channel)) {
+                RecordActionRow(stringResource(R.string.guide_watch_channel), blockActivation = guardChannelMenuSelectUntilRelease) {
                     recordTarget = null
                     requestLive(channel)
                 }
-                RecordActionRow(stringResource(R.string.common_cancel)) { recordTarget = null }
+                RecordActionRow(stringResource(R.string.common_cancel), blockActivation = guardChannelMenuSelectUntilRelease) { recordTarget = null }
             }
         }
     }

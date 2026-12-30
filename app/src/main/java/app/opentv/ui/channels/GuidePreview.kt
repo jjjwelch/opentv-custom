@@ -254,7 +254,7 @@ fun GuidePreview(
                 )
             }
 
-            (if (focusedProgramme == null) row.next else null)?.let { next ->
+            (if (focusedProgramme == null || isLive) row.next else null)?.let { next ->
                 Spacer(Modifier.weight(1f))
                 Text(
                     stringResource(R.string.guide_next_prefix, formatTime(next.startUtcMillis), next.title),

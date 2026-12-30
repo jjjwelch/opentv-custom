@@ -34,6 +34,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -121,9 +122,12 @@ fun GuideGrid(
     onOpenRowOptions: (ChannelsViewModel.Row) -> Unit,
     onRowOptionsRelease: () -> Unit,
     onFocusRow: (ChannelsViewModel.Row) -> Unit,
-    onProgramme: (ChannelsViewModel.Row, Programme) -> Unit = { _, _ -> },
+    /** OK on a program (null: a channel with no guide info). */
+    onProgramme: (ChannelsViewModel.Row, Programme?) -> Unit = { _, _ -> },
+    /** OK held on a program. Followed by [onRowOptionsRelease], like [onOpenRowOptions]. */
+    onProgrammeOptions: (ChannelsViewModel.Row, Programme?) -> Unit = { _, _ -> },
     /** A programme block took focus (so the preview can describe an upcoming show). */
-    onFocusProgramme: (ChannelsViewModel.Row, Programme) -> Unit = { _, _ -> },
+    onFocusProgramme: (ChannelsViewModel.Row, Programme?) -> Unit = { _, _ -> },
     // Returns true if it handled the key (rail was hidden, so consume it); false to let normal
     // left-navigation carry focus into the already-visible rail.
     onExitLeftFromChannel: () -> Boolean = { false },
@@ -135,32 +139,89 @@ fun GuideGrid(
 ) {
     val scroll = rememberScrollState()
     val listState = rememberLazyListState()
-    val returnFocus = remember { FocusRequester() }
     var focusedRowKey by remember { mutableStateOf<Any?>(null) }
     // On a program, Up and Down keep to one moment in time (see [GuideAnchor]) and never slide the
-    // timeline. Null while the cursor is on the channels. A channel with no guide info is crossed
-    // on its channel box without losing the place.
+    // timeline. Null while the cursor is on the channels.
     val anchor = remember { ProgrammeAnchor() }
     val sideways = remember { SidewaysBringIntoView() }
-    // Sent straight to a channel (a typed number, back from full screen): forget the program.
-    fun cursorJumped() {
-        anchor.millis = null
-        anchor.vertical = false
-        sideways.hold = false
-    }
     // The row the cursor stays on: the middle one (with an even count, the one just above middle).
     val centerRow = (visibleRows - 1) / 2
     val now = System.currentTimeMillis()
     // Jumping to another day resets the horizontal scroll to that day's start; a within-day time
     // drift (dayOffset unchanged) leaves the user's scroll position untouched.
     androidx.compose.runtime.LaunchedEffect(dayOffset) { scroll.scrollTo(0) }
+    // The anchor the rows have a program picked out for. Separate, so that moving sideways does
+    // not make every row on screen work it out again; only the next Up or Down does.
+    var rowAnchorMillis by remember { mutableStateOf<Long?>(null) }
+    val programmeRequesters = remember { HashMap<Any, FocusRequester>() }
+    val rowRequesters = remember { HashMap<Any, FocusRequester>() }
+    /** Puts the cursor on what a channel has on at [moment], waiting for its row to be laid out. */
+    suspend fun focusProgrammeAt(key: Any, moment: Long) {
+        rowAnchorMillis = moment
+        repeat(GUIDE_RETURN_FOCUS_ATTEMPTS) { attempt ->
+            delay(if (attempt == 0) GUIDE_RETURN_INITIAL_DELAY_MILLIS else GUIDE_RETURN_RETRY_DELAY_MILLIS)
+            anchor.millis = moment
+            anchor.vertical = true
+            sideways.hold = true
+            anchor.row = null
+            (programmeRequesters[key] ?: rowRequesters[key])?.let { runCatching { it.requestFocus() } }
+            // Losing the old row on the way can have cleared these.
+            anchor.millis = moment
+            anchor.vertical = true
+            // Checked at once, so that moving off straight away isn't undone by another try.
+            if (anchor.row?.key == key) return
+            androidx.compose.runtime.withFrameNanos { }
+            if (anchor.row?.key == key) return
+            delay(GUIDE_RETURN_SETTLE_DELAY_MILLIS)
+            if (anchor.row != null) return
+        }
+    }
+    // Sent straight to a channel (opening the guide, back from full screen, a typed number, a
+    // category): the cursor goes to its program, at the time slot it was in, or else what's on now.
     androidx.compose.runtime.LaunchedEffect(focusRequestId, focusRequestKey) {
         val index = rows.indexOfFirst { it.key == focusRequestKey }
         if (focusRequestId > 0 && index >= 0) {
-            cursorJumped()
+            val kept = anchor.millis
+            if (kept == null) scroll.scrollTo(0)
             listState.scrollToItem((index - centerRow).coerceAtLeast(0))
-            requestGuideRowFocus(returnFocus) { focusedRowKey == focusRequestKey }
+            focusProgrammeAt(
+                rows[index].key,
+                GuideAnchor.slotFor((kept ?: windowStartMillis).coerceAtLeast(windowStartMillis), System.currentTimeMillis()),
+            )
         }
+    }
+    // New listings can replace the very block the cursor is on, which would drop the cursor out of
+    // the guide. Note where it was before the new rows are drawn, and put it back afterwards.
+    val cursorBefore = remember(rows) {
+        val row = anchor.row
+        val millis = anchor.millis
+        if (row != null && millis != null) CursorPlace(row, anchor.programme, millis) else null
+    }
+    androidx.compose.runtime.LaunchedEffect(rows) {
+        val before = cursorBefore ?: return@LaunchedEffect
+        val row = rows.firstOrNull { it.key == before.row.key } ?: return@LaunchedEffect
+        if (row.programmes == before.row.programmes) return@LaunchedEffect
+        val moment = GuideAnchor.slotFor(
+            GuideAnchor.slotAfterRefresh(before.programme, before.millis, row.programmes, windowStartMillis),
+            if (before.programme == null) System.currentTimeMillis() else 0L,
+        )
+        rowAnchorMillis = moment
+        repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+        // Moved on in the meantime, to another channel or to the icons: leave it there.
+        val still = anchor.row
+        if (still != null && still.key != row.key) return@LaunchedEffect
+        val programme = GuideAnchor.programmeAt(row.programmes, moment)
+        sideways.hold = true
+        anchor.vertical = true
+        programmeRequesters[row.key]?.let { runCatching { it.requestFocus() } }
+        androidx.compose.runtime.withFrameNanos { }
+        if (anchor.row == null) focusProgrammeAt(row.key, moment)
+        if (anchor.row?.key != row.key) return@LaunchedEffect
+        anchor.millis = moment
+        // The same block can now be showing another program without having gained focus again.
+        anchor.row = row
+        anchor.programme = programme
+        onFocusProgramme(row, programme)
     }
     // Wrap-around: Up on the first channel goes to the last, Down on the last goes to the first.
     val wrapFocus = remember { FocusRequester() }
@@ -185,18 +246,13 @@ fun GuideGrid(
     // presses that arrive meanwhile dropped. Leaving it to Compose's focus search on every repeat
     // could stall the main thread on a TV box until Android killed the app (an ANR).
     val holdScope = rememberCoroutineScope()
-    val rowRequesters = remember { HashMap<Any, FocusRequester>() }
     var focusedIndex by remember { mutableStateOf(-1) }
     var holdMoveRunning by remember { mutableStateOf(false) }
     val currentRows by androidx.compose.runtime.rememberUpdatedState(rows)
     val currentCenterRow by androidx.compose.runtime.rememberUpdatedState(centerRow)
 
-    // The anchor the rows have a program picked out for. Separate, so that moving sideways does
-    // not make every row on screen work it out again; only the next Up or Down does.
-    var rowAnchorMillis by remember { mutableStateOf<Long?>(null) }
-    val programmeRequesters = remember { HashMap<Any, FocusRequester>() }
     fun moveOnProgrammes(direction: GuideDirectionRepeatGate.Direction, freshPress: Boolean) {
-        val moment = anchor.millis ?: return
+        val moment = GuideAnchor.slotFor(anchor.millis ?: return, System.currentTimeMillis())
         val list = currentRows
         var target = focusedIndex + if (direction == GuideDirectionRepeatGate.Direction.UP) -1 else 1
         if (target !in list.indices) {
@@ -236,6 +292,13 @@ fun GuideGrid(
         if (event.type == KeyEventType.KeyDown && (event.key == Key.DirectionLeft || event.key == Key.DirectionRight)) {
             sideways.hold = false
             anchor.vertical = false
+        }
+        // The Info or Menu key opens the channel's options from its programs too.
+        if (event.type == KeyEventType.KeyDown && (event.key == Key.Info || event.key == Key.Menu)) {
+            val row = anchor.row ?: return@onPreviewKeyEvent false
+            onOpenRowOptions(row)
+            onRowOptionsRelease()
+            return@onPreviewKeyEvent true
         }
         if (event.type != KeyEventType.KeyDown || direction == null) return@onPreviewKeyEvent false
         GuideScrollPace.onVerticalPress(event.nativeKeyEvent.eventTime, event.nativeKeyEvent.repeatCount)
@@ -290,6 +353,8 @@ fun GuideGrid(
                     if (!it.hasFocus) {
                         focusedRowKey = null
                         if (!holdMoveRunning) {
+                            anchor.row = null
+                            anchor.programme = null
                             anchor.millis = null
                             anchor.vertical = false
                             sideways.hold = false
@@ -297,10 +362,17 @@ fun GuideGrid(
                     }
                 }
                 .focusGroup()
-                .then(heldVerticalKeys),
+                .then(heldVerticalKeys)
+                // OK on a program, handled once here rather than by each of the hundreds of blocks.
+                .guideSelectKeys(
+                    enabled = { anchor.row != null },
+                    onClick = { anchor.row?.let { onProgramme(it, anchor.programme) } },
+                    onLongClick = { anchor.row?.let { onProgrammeOptions(it, anchor.programme) } },
+                    onLongClickRelease = onRowOptionsRelease,
+                ),
         ) {
         val density = LocalDensity.current
-        // Whole pixels, and the list exactly five rows tall, so every step lands on a row edge.
+        // Whole pixels, and the list exactly that many rows tall, so every step lands on a row edge.
         val gapPx = with(density) { ROW_GAP.roundToPx() }
         val gridWidthPx = constraints.maxWidth
         val rowPx = ((constraints.maxHeight - gapPx * (visibleRows - 1)) / visibleRows).coerceAtLeast(1)
@@ -339,11 +411,7 @@ fun GuideGrid(
                     scroll = scroll,
                     isSelected = row.key == selectedKey,
                     strength = null,
-                    focusRequester = when (row.key) {
-                        focusRequestKey -> returnFocus
-                        wrapKey -> wrapFocus
-                        else -> null
-                    },
+                    focusRequester = if (row.key == wrapKey) wrapFocus else null,
                     onWrapUp = { wrapTo(rows.lastIndex) },
                     onWrapDown = { wrapTo(0) },
                     onSelect = { onSelectRow(row) },
@@ -352,21 +420,37 @@ fun GuideGrid(
                     onFocus = {
                         focusedRowKey = row.key
                         focusedIndex = index
-                        // Reached by Up or Down from a program: a channel with no guide info on the way.
-                        if (!anchor.vertical) anchor.millis = null
+                        anchor.row = null
+                        anchor.programme = null
+                        anchor.millis = null
                         onFocusRow(row)
                     },
                     onProgramme = { programme -> onProgramme(row, programme) },
+                    // No guide info: the one block fills the row, so Left and Right move the
+                    // timeline half an hour at a time, and Left at its start goes to the channel.
+                    onNoInfoSideways = { right ->
+                        val halfHourPx = with(density) { HALF_HOUR_WIDTH.toPx() }
+                        val moved = scroll.dispatchRawDelta(if (right) halfHourPx else -halfHourPx)
+                        if (moved != 0f) {
+                            val shift = (moved / halfHourPx * HALF_HOUR_MS).toLong()
+                            anchor.millis = anchor.millis?.let { (it + shift).coerceAtLeast(windowStartMillis) }
+                        } else if (!right) {
+                            runCatching { holdRequester.requestFocus() }
+                        }
+                    },
                     onFocusProgramme = { programme ->
                         focusedIndex = index
                         focusedRowKey = null // on a program, not on the channel itself
+                        anchor.row = row
+                        anchor.programme = programme
                         if (!anchor.vertical) {
                             val millisPerPx = 60_000f / with(density) { MINUTE_DP.dp.toPx() }
                             val stripPx = with(density) { gridWidthPx - CHANNEL_COLUMN.toPx() }
-                            anchor.millis = GuideAnchor.anchorFor(
+                            val leftEdge = windowStartMillis + (scroll.value * millisPerPx).toLong()
+                            anchor.millis = if (programme == null) leftEdge else GuideAnchor.anchorFor(
                                 programme = programme,
                                 windowStartMillis = windowStartMillis,
-                                leftEdgeMillis = windowStartMillis + (scroll.value * millisPerPx).toLong(),
+                                leftEdgeMillis = leftEdge,
                                 visibleMillis = (stripPx * millisPerPx).toLong(),
                             )
                         }
@@ -746,8 +830,9 @@ private fun GuideRow(
     onOpenOptions: () -> Unit,
     onOptionsRelease: () -> Unit,
     onFocus: () -> Unit,
-    onProgramme: (Programme) -> Unit,
-    onFocusProgramme: (Programme) -> Unit = {},
+    onProgramme: (Programme?) -> Unit,
+    onFocusProgramme: (Programme?) -> Unit = {},
+    onNoInfoSideways: (right: Boolean) -> Unit = {},
     onExitLeft: () -> Boolean = { false },
     onExitRight: () -> Boolean = { false },
     onWrapUp: () -> Unit = {},
@@ -807,7 +892,10 @@ private fun GuideRow(
                 // moving left onto programme blocks and into an already-visible rail still works.
                 // The remote's Menu / Info key opens the channel menu too, for remotes (Fire TV)
                 // where holding OK is awkward.
-                .onPreviewKeyEvent { e -> handleChannelKey(e, onExitLeft, onExitRight, onOpenOptions) }
+                .onPreviewKeyEvent { e -> 
+                    // No OK is being held here, so the options must not wait for one to be let go.
+                    handleChannelKey(e, onExitLeft, onExitRight) { onOpenOptions(); onOptionsRelease() }
+                }
                 .onFocusChanged {
                     focused = it.isFocused
                     if (it.isFocused) onFocus()
@@ -882,7 +970,7 @@ private fun GuideRow(
                 anchorMillis?.let { GuideAnchor.programmeAt(programmes, it) }
             }
             val anchorRequester = remember { FocusRequester() }
-            if (anchored != null && programmeRequesters != null) {
+            if (anchorMillis != null && programmeRequesters != null) {
                 androidx.compose.runtime.DisposableEffect(row.key) {
                     programmeRequesters[row.key] = anchorRequester
                     onDispose {
@@ -892,21 +980,14 @@ private fun GuideRow(
             }
             if (programmes.isEmpty()) {
                 // Honest placeholder spanning the window, so a guide-less channel reads as
-                // "no guide" rather than as a suspiciously empty gap.
-                Box(
-                    Modifier
-                        .width(HALF_HOUR_WIDTH * HOURS_IN_WINDOW.toFloat() * 2)
-                        .fillMaxSize()
-                        .padding(end = 3.dp)
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.4f), BLOCK_SHAPE),
-                    contentAlignment = Alignment.CenterStart,
-                ) {
-                    Text(
-                        stringResource(R.string.guide_no_info),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                // "no guide" rather than as a suspiciously empty gap. It takes the cursor like a program.
+                NoInfoBlock(
+                    scroll = scroll,
+                    focusRequester = if (anchorMillis != null) anchorRequester else null,
+                    onClick = { onProgramme(null) },
+                    onFocus = { onFocusProgramme(null) },
+                    onSideways = onNoInfoSideways,
+                )
             } else {
                 var cursor = windowStartMillis
                 // A programme almost over (or a very short one) would otherwise be a sliver too
@@ -944,6 +1025,52 @@ private fun GuideRow(
                 }
             }
         }
+    }
+}
+
+/** The one block of a channel with no guide info: as long as the timeline, and highlighted like a program. */
+@Composable
+private fun NoInfoBlock(
+    scroll: androidx.compose.foundation.ScrollState,
+    focusRequester: FocusRequester?,
+    onClick: () -> Unit,
+    onFocus: () -> Unit,
+    onSideways: (right: Boolean) -> Unit,
+) {
+    var focused by remember { mutableStateOf(false) }
+    Box(
+        Modifier
+            .width(HALF_HOUR_WIDTH * HOURS_IN_WINDOW.toFloat() * 2)
+            .fillMaxSize()
+            .padding(end = 3.dp)
+            .background(
+                if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+                BLOCK_SHAPE,
+            )
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+            .onPreviewKeyEvent { event ->
+                val right = event.key == Key.DirectionRight
+                if (!right && event.key != Key.DirectionLeft) return@onPreviewKeyEvent false
+                if (event.type == KeyEventType.KeyDown) onSideways(right)
+                true
+            }
+            .onFocusChanged {
+                focused = it.isFocused
+                if (it.isFocused) onFocus()
+            }
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            stringResource(R.string.guide_no_info),
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (focused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            // Stays at the left of the screen however far along the timeline is.
+            modifier = Modifier
+                .offset { androidx.compose.ui.unit.IntOffset(scroll.value, 0) }
+                .padding(horizontal = 8.dp),
+        )
     }
 }
 
@@ -1081,13 +1208,29 @@ private fun Modifier.guideChannelActivation(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     onLongClickRelease: () -> Unit,
+): Modifier = guideSelectKeys({ enabled }, onClick, onLongClick, onLongClickRelease).combinedClickable(
+    onClick = onClick,
+    onLongClick = {
+        // Pointer/touch long-clicks have no Select key-up for the dialog guard to observe.
+        onLongClick()
+        onLongClickRelease()
+    },
+)
+
+/** The remote's half of [guideChannelActivation]: a short OK against a held one. */
+@Composable
+private fun Modifier.guideSelectKeys(
+    enabled: () -> Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    onLongClickRelease: () -> Unit,
 ): Modifier {
     val scope = rememberCoroutineScope()
     var activeDownTimeMillis by remember { mutableLongStateOf(0L) }
     var longPressTriggered by remember { mutableStateOf(false) }
     var longPressJob by remember { mutableStateOf<Job?>(null) }
     return onPreviewKeyEvent { event ->
-        if (!enabled || !event.key.isGuideSelectKey()) return@onPreviewKeyEvent false
+        if (!enabled() || !event.key.isGuideSelectKey()) return@onPreviewKeyEvent false
         when (event.type) {
             KeyEventType.KeyDown -> {
                 val nativeEvent = event.nativeKeyEvent
@@ -1122,6 +1265,8 @@ private fun Modifier.guideChannelActivation(
             KeyEventType.KeyUp -> {
                 longPressJob?.cancel()
                 longPressJob = null
+                // Let go here but pressed somewhere else (a menu that just closed): not a press.
+                if (activeDownTimeMillis == 0L) return@onPreviewKeyEvent true
                 val wasLongPress = longPressTriggered
                 val heldMillis = (
                     event.nativeKeyEvent.eventTime - activeDownTimeMillis
@@ -1148,14 +1293,7 @@ private fun Modifier.guideChannelActivation(
             }
             else -> true
         }
-    }.combinedClickable(
-        onClick = onClick,
-        onLongClick = {
-            // Pointer/touch long-clicks have no Select key-up for the dialog guard to observe.
-            onLongClick()
-            onLongClickRelease()
-        },
-    )
+    }
 }
 
 private fun Key.isGuideSelectKey(): Boolean =
@@ -1211,9 +1349,16 @@ private object CenterBringIntoView : BringIntoViewSpec {
         offset + size / 2f - containerSize / 2f
 }
 
+/** Where the cursor was, remembered across a guide refresh. */
+private class CursorPlace(val row: ChannelsViewModel.Row, val programme: Programme?, val millis: Long)
+
 /** Where the cursor is in time while it is on programs. Plain fields: nothing redraws for them. */
 private class ProgrammeAnchor {
     var millis: Long? = null
+
+    /** The channel and program the cursor is on; [programme] is null where there is no guide info. */
+    var row: ChannelsViewModel.Row? = null
+    var programme: Programme? = null
 
     /** The last arrow pressed was Up or Down, so the move under way must not change [millis]. */
     var vertical = false

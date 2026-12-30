@@ -39,6 +39,23 @@ class GuideAnchorTest {
     }
 
     @Test
+    fun `a slot that has gone by means what is on now`() {
+        assertThat(GuideAnchor.slotFor(min(0), min(20) + 30_000L)).isEqualTo(min(20))
+        assertThat(GuideAnchor.slotFor(min(90), min(20))).isEqualTo(min(90))
+    }
+
+    @Test
+    fun `a guide refresh leaves the cursor on the same show`() {
+        val before = show(60, 90)
+        val after = listOf(show(30, 60), show(60, 90), show(90, 120))
+        assertThat(GuideAnchor.slotAfterRefresh(before, min(60), after, min(30))).isEqualTo(min(60))
+        assertThat(GuideAnchor.slotAfterRefresh(before, min(0), after, min(30))).isEqualTo(min(60))
+        // Finished and dropped from the guide: the window's first slot. Nothing listed: the same place.
+        assertThat(GuideAnchor.slotAfterRefresh(show(0, 30), min(5), after, min(30))).isEqualTo(min(30))
+        assertThat(GuideAnchor.slotAfterRefresh(null, min(40), emptyList(), min(30))).isEqualTo(min(40))
+    }
+
+    @Test
     fun `the anchor is the start of the show, or the screen edge for a very long one`() {
         assertThat(GuideAnchor.anchorFor(show(30, 60), min(0), min(45), min(180))).isEqualTo(min(30))
         assertThat(GuideAnchor.anchorFor(show(-60, 60), min(0), min(0), min(180))).isEqualTo(min(0))

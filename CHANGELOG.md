@@ -3,6 +3,18 @@
 Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
 Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
+## 0.14.4-25
+
+- **The guide opens with the cursor on the program,** not the channel box: when the guide opens, when
+  you come back from full screen, after typing a channel number and after picking a category.
+- **OK on a channel box changes the channel and stays in the guide.** It plays in the video window.
+- **OK on a program changes the channel and goes full screen.** Hold OK for the program's options
+  (reminders, switching to it when it starts, catch-up), which a short press used to open.
+- **Channels with no guide info can be highlighted** like any program, so the cursor no longer moves
+  over to the channel box on them.
+- Info and Menu open the channel's options from its programs too.
+- The cursor stays put when new guide listings load.
+
 ## 0.14.4-24
 
 - **Frosted glass menus.** See-through panels over a soft background, in the guide, Categories and
