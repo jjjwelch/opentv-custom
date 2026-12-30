@@ -7,6 +7,10 @@
 
 package app.opentv.ui.channels
 
+import app.opentv.ui.theme.cursorOutline
+import app.opentv.ui.theme.guideCellShape
+import app.opentv.ui.theme.glossy
+import app.opentv.ui.theme.aeroGloss
 import androidx.compose.ui.graphics.RectangleShape
 import app.opentv.ui.theme.brackets
 import app.opentv.ui.theme.isSciFi
@@ -641,7 +645,8 @@ private fun ChannelListRow(
     onWrapDown: () -> Unit = {},
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = if (isSciFi) RectangleShape else CELL_SHAPE
+    val shape = guideCellShape()
+    val gloss = aeroGloss
     Row(
         Modifier
             .fillMaxWidth()
@@ -651,8 +656,9 @@ private fun ChannelListRow(
                 else MaterialTheme.colorScheme.surface,
                 shape,
             )
+            .glossy(gloss, shape)
             .then(
-                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, shape)
+                if (focused) Modifier.border(2.dp, cursorOutline, shape)
                 else Modifier,
             )
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -848,6 +854,8 @@ private fun GuideRow(
     // channel the preview is playing — it only changes when you press OK.
     var focused by remember { mutableStateOf(false) }
     val sciFi = isSciFi
+    val gloss = aeroGloss
+    val shape = guideCellShape()
 
     Row(
         Modifier
@@ -885,13 +893,14 @@ private fun GuideRow(
                         isSelected -> MaterialTheme.colorScheme.primaryContainer
                         else -> MaterialTheme.colorScheme.surface
                     },
-                    if (sciFi) RectangleShape else CELL_SHAPE,
+                    shape,
                 )
+                .glossy(gloss, shape)
                 .then(
                     if (focused) Modifier.border(
                         if (sciFi) 1.dp else 2.dp,
-                        MaterialTheme.colorScheme.primary,
-                        if (sciFi) RectangleShape else CELL_SHAPE,
+                        cursorOutline,
+                        shape,
                     ) else Modifier,
                 )
                 .brackets(
@@ -1055,6 +1064,8 @@ private fun NoInfoBlock(
 ) {
     var focused by remember { mutableStateOf(false) }
     val sciFi = isSciFi
+    val gloss = aeroGloss
+    val shape = guideCellShape()
     Box(
         Modifier
             .width(HALF_HOUR_WIDTH * HOURS_IN_WINDOW.toFloat() * 2)
@@ -1062,8 +1073,9 @@ private fun NoInfoBlock(
             .padding(end = 3.dp)
             .background(
                 if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                if (sciFi) RectangleShape else BLOCK_SHAPE,
+                shape,
             )
+            .glossy(gloss, shape)
             .brackets(blockBracket(sciFi, focused, isNow = false), focused)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onPreviewKeyEvent { event ->
@@ -1113,7 +1125,8 @@ private fun ProgrammeBlock(
     var focused by remember { mutableStateOf(false) }
     val glass = LocalGlass.current != null
     val sciFi = isSciFi
-    val shape = if (sciFi) RectangleShape else BLOCK_SHAPE
+    val gloss = aeroGloss
+    val shape = guideCellShape()
     // Performance on TV boxes: a guide screen holds hundreds of these, so no `clip()` (each one
     // would get its own render layer) - the shape is drawn by background/border instead - and a
     // single focus node via `clickable` (an extra `focusable()` doubled the focus tree).
@@ -1130,12 +1143,13 @@ private fun ProgrammeBlock(
                 },
                 shape,
             )
+            .glossy(gloss, shape)
             .brackets(blockBracket(sciFi, focused, isNow), focused)
             .then(
                 // On glass the tint alone marks what's on now.
                 if (focused || (isNow && !glass)) Modifier.border(
                     if (focused) 2.dp else 1.dp,
-                    MaterialTheme.colorScheme.primary,
+                    if (focused) cursorOutline else MaterialTheme.colorScheme.primary,
                     shape,
                 ) else Modifier,
             )
@@ -1423,8 +1437,6 @@ private class SidewaysBringIntoView : BringIntoViewSpec {
 private val ROW_GAP = 3.dp
 // Floor for a programme block so a nearly-finished or very short show still shows its name.
 private val MIN_BLOCK_WIDTH = 72.dp
-private val BLOCK_SHAPE = RoundedCornerShape(9.dp)
-private val CELL_SHAPE = RoundedCornerShape(9.dp)
 private val HALF_HOUR_WIDTH: Dp = (30 * MINUTE_DP).dp
 
 private val clockFormat = SimpleDateFormat("h:mm a", Locale.US)

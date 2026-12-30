@@ -3,6 +3,11 @@
 Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
 Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
+## 0.14.4-28
+
+- **Aero glass** menu style: glossy panels with light edges, over the same background as Frosted glass
+  and in the color theme's colors.
+
 ## 0.14.4-27
 
 - **Sci-fi glass** menu style: square panels with corner brackets and its own lettering, over the same

@@ -5,6 +5,9 @@
  */
 package app.opentv.ui.channels
 
+import app.opentv.ui.theme.menuShape
+import app.opentv.ui.theme.glossy
+import app.opentv.ui.theme.aeroGloss
 import androidx.compose.ui.graphics.RectangleShape
 import app.opentv.ui.WatchLabel
 import app.opentv.ui.theme.sciFiBrackets
@@ -121,6 +124,7 @@ fun GuidePreview(
     modifier: Modifier = Modifier,
 ) {
     val sciFi = isSciFi
+    val gloss = aeroGloss
     if (isClearOverlay) {
         ClearGuideHeader(
             row = row,
@@ -155,10 +159,13 @@ fun GuidePreview(
                 if (LocalGlass.current != null) {
                     Modifier
                         .padding(horizontal = 10.dp, vertical = 6.dp)
-                        .background(MaterialTheme.colorScheme.surface, if (sciFi) RectangleShape else GLASS_PANEL)
+                        .background(MaterialTheme.colorScheme.surface, menuShape(16.dp))
                         .then(
-                            if (sciFi) Modifier.sciFiBrackets(MaterialTheme.colorScheme.primary, arm = 26.dp, thickness = 3.dp)
-                            else Modifier.border(1.dp, MaterialTheme.colorScheme.outline, GLASS_PANEL),
+                            when {
+                                sciFi -> Modifier.sciFiBrackets(MaterialTheme.colorScheme.primary, arm = 26.dp, thickness = 3.dp)
+                                gloss != null -> Modifier.glossy(gloss, menuShape(16.dp))
+                                else -> Modifier.border(1.dp, MaterialTheme.colorScheme.outline, menuShape(16.dp))
+                            },
                         )
                         .padding(horizontal = 6.dp, vertical = 6.dp)
                 } else {
@@ -280,8 +287,6 @@ fun GuidePreview(
         }
     }
 }
-
-private val GLASS_PANEL = RoundedCornerShape(16.dp)
 
 /** ‹ Today › */
 @Composable
@@ -479,7 +484,7 @@ private fun HeaderIcon(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         // The remote button's color, or an empty gap the same size so the icons stay level.
         Box(
-            (if (isSciFi || isClearOverlay) Modifier.padding(start = 8.dp) else Modifier)
+            (if (isSciFi || isClearOverlay || aeroGloss != null) Modifier.padding(start = 8.dp) else Modifier)
                 .size(width = 30.dp, height = 12.dp)
                 .then(
                     if (pill != null) {
@@ -496,14 +501,17 @@ private fun HeaderIcon(
         var focused by remember { mutableStateOf(false) }
         val sciFi = isSciFi
         val clear = isClearOverlay
+        val gloss = aeroGloss
+        val boxed = sciFi || clear || gloss != null
         val shape = when {
             sciFi -> RectangleShape
             clear -> CLEAR_ICON
+            gloss != null -> menuShape(8.dp)
             else -> CircleShape
         }
         IconButton(
             onClick = onClick,
-            modifier = (if (sciFi || clear) Modifier.padding(start = 8.dp, top = 3.dp) else Modifier)
+            modifier = (if (boxed) Modifier.padding(start = 8.dp, top = 3.dp) else Modifier)
                 .then(modifier)
                 .onFocusChanged { focused = it.isFocused }
                 .clip(shape)
@@ -519,7 +527,7 @@ private fun HeaderIcon(
                     when {
                         sciFi -> Modifier.border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), shape)
                         clear -> Modifier.border(1.dp, Color.White.copy(alpha = 0.35f), shape)
-                        else -> Modifier
+                        else -> Modifier.glossy(gloss, shape)
                     },
                 ),
         ) {

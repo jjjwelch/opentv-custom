@@ -50,10 +50,10 @@ class AppSettings private constructor(context: Context) {
     }
 
     /**
-     * How menus are drawn: see-through panels over a soft background (rounded, or square with corner
-     * brackets), a guide over the full-size video, or plain solid panels.
+     * How menus are drawn: see-through panels over a soft background (plain, square with corner
+     * brackets, or glossy), a guide over the full-size video, or plain solid panels.
      */
-    enum class MenuStyle { FROSTED, SCIFI, CLEAR, SOLID }
+    enum class MenuStyle { FROSTED, AERO, SCIFI, CLEAR, SOLID }
 
     private val _menuStyle = MutableStateFlow(
         runCatching { MenuStyle.valueOf(prefs.getString(KEY_MENU_STYLE, null) ?: "") }.getOrDefault(MenuStyle.FROSTED),

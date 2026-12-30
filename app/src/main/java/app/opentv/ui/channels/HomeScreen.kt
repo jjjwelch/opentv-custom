@@ -5,6 +5,8 @@
  */
 package app.opentv.ui.channels
 
+import app.opentv.ui.theme.glossy
+import app.opentv.ui.theme.aeroGloss
 import app.opentv.ui.theme.sciFiBrackets
 import app.opentv.ui.theme.isClearOverlay
 import app.opentv.ui.theme.menuShape
@@ -657,6 +659,7 @@ fun HomeScreen(
                 )
                 .background(MaterialTheme.colorScheme.surface)
                 .sciFiBrackets(arm = 26.dp, thickness = 3.dp)
+                .glossy(aeroGloss, androidx.compose.ui.graphics.RectangleShape, large = true)
                 .clipToBounds()
                 .focusGroup()
                 .onFocusChanged {
@@ -956,6 +959,7 @@ fun HomeScreen(
                     .clip(menuShape(16.dp))
                     .background(app.opentv.ui.theme.dialogSurface)
                     .sciFiBrackets(arm = 26.dp, thickness = 3.dp)
+                    .glossy(aeroGloss, menuShape(16.dp), large = true)
                     .padding(24.dp),
             ) {
                 Box(Modifier.size(1.dp).focusRequester(heldPressFocusRequester).focusable())
@@ -1084,6 +1088,7 @@ fun HomeScreen(
                     .clip(menuShape(16.dp))
                     .background(app.opentv.ui.theme.dialogSurface)
                     .sciFiBrackets(arm = 26.dp, thickness = 3.dp)
+                    .glossy(aeroGloss, menuShape(16.dp), large = true)
                     .padding(20.dp),
             ) {
                 // Own the remainder of the held press. Action rows stay disabled until the release

@@ -173,6 +173,7 @@
     <string name="settings_theme_note">TV boxes stay dark on \"Follow system\". Pick Dark or Light to force it.</string>
     <string name="settings_menu_style_title">Menu style</string>
     <string name="settings_menu_style_frosted">Frosted glass</string>
+    <string name="settings_menu_style_aero">Aero glass</string>
     <string name="settings_menu_style_scifi">Sci-fi glass</string>
     <string name="settings_menu_style_clear">Clear overlay</string>
     <string name="settings_overlay_tint_title">Clear overlay darkness</string>

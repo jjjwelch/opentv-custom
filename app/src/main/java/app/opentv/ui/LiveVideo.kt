@@ -5,6 +5,8 @@
  */
 package app.opentv.ui
 
+import app.opentv.ui.theme.cursorOutline
+import app.opentv.ui.theme.aeroGloss
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -81,6 +83,7 @@ fun LiveVideoCard(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val gloss = aeroGloss
     Box(
         modifier
             .height(LIVE_VIDEO_HEIGHT)
@@ -88,9 +91,10 @@ fun LiveVideoCard(
             .clip(menuShape(12.dp))
             .background(Color.Black)
             .border(
-                width = if (focused) 3.dp else if (isSciFi) 1.dp else 0.dp,
+                width = if (focused) 3.dp else if (isSciFi || gloss != null) 1.dp else 0.dp,
                 color = when {
-                    focused -> MaterialTheme.colorScheme.primary
+                    focused -> cursorOutline
+                    gloss != null -> gloss.edge
                     isSciFi -> MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
                     else -> Color.Transparent
                 },

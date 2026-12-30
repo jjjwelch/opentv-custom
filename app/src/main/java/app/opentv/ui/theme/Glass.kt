@@ -5,6 +5,9 @@
  */
 package app.opentv.ui.theme
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -38,7 +41,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The see-through menu styles: frosted glass, sci-fi glass and the clear overlay.
+ * The see-through menu styles: frosted glass, Aero glass, sci-fi glass and the clear overlay.
  *
  * Everything is worked out from the color theme's accent: a deep backdrop in the accent's own hue
  * with softer glows a little to either side of it, and see-through panels on top. So every color
@@ -55,6 +58,7 @@ internal data class GlassPalette(
     val solid: Color,
     /** Which see-through style this is for; never SOLID. */
     val style: AppSettings.MenuStyle = AppSettings.MenuStyle.FROSTED,
+    val dark: Boolean = true,
 )
 
 /** The backdrop's colors in the current theme, or null in the solid menu style. */
@@ -73,7 +77,76 @@ internal val isClearOverlay: Boolean
 /** A panel's or button's corners: rounded by [radius], or square in the sci-fi style. */
 @Composable
 @ReadOnlyComposable
-internal fun menuShape(radius: Dp): Shape = if (isSciFi) RectangleShape else RoundedCornerShape(radius)
+internal fun menuShape(radius: Dp): Shape = when (LocalGlass.current?.style) {
+    AppSettings.MenuStyle.SCIFI -> RectangleShape
+    AppSettings.MenuStyle.AERO -> RoundedCornerShape(minOf(radius, 8.dp))
+    else -> RoundedCornerShape(radius)
+}
+
+/** The same for the guide's cells, with nothing made anew for each of them. */
+@Composable
+@ReadOnlyComposable
+internal fun guideCellShape(): Shape = when (LocalGlass.current?.style) {
+    AppSettings.MenuStyle.SCIFI -> RectangleShape
+    AppSettings.MenuStyle.AERO -> AERO_CELL
+    else -> ROUND_CELL
+}
+
+private val AERO_CELL = RoundedCornerShape(6.dp)
+private val ROUND_CELL = RoundedCornerShape(9.dp)
+
+/** Aero's gloss: a bright upper half ending in a sharp line, and a deeper lower half. */
+internal class Gloss(val shine: Brush, val sheen: Brush, val edge: Color)
+
+private val DARK_GLOSS = Gloss(
+    shine = Brush.verticalGradient(
+        // Most of the shine is spent before it reaches the text.
+        0f to Color.White.copy(alpha = 0.28f),
+        0.22f to Color.White.copy(alpha = 0.08f),
+        0.48f to Color.White.copy(alpha = 0.03f),
+        0.5f to Color.Black.copy(alpha = 0.2f),
+        1f to Color.Black.copy(alpha = 0.02f),
+    ),
+    sheen = Brush.linearGradient(
+        0f to Color.White.copy(alpha = 0.16f),
+        0.38f to Color.White.copy(alpha = 0.05f),
+        0.39f to Color.White.copy(alpha = 0.01f),
+        1f to Color.White.copy(alpha = 0.06f),
+    ),
+    edge = Color.White.copy(alpha = 0.38f),
+)
+
+private val LIGHT_GLOSS = Gloss(
+    shine = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = 0.6f),
+        0.48f to Color.White.copy(alpha = 0.15f),
+        0.5f to Color.Black.copy(alpha = 0.07f),
+        1f to Color.Transparent,
+    ),
+    sheen = Brush.linearGradient(
+        0f to Color.White.copy(alpha = 0.6f),
+        0.38f to Color.White.copy(alpha = 0.2f),
+        0.39f to Color.Transparent,
+        1f to Color.White.copy(alpha = 0.2f),
+    ),
+    edge = Color.Black.copy(alpha = 0.2f),
+)
+
+/** The gloss to draw over panels and cells, or null outside the Aero style. */
+internal val aeroGloss: Gloss?
+    @Composable @ReadOnlyComposable
+    get() = LocalGlass.current?.takeIf { it.style == AppSettings.MenuStyle.AERO }?.let { if (it.dark) DARK_GLOSS else LIGHT_GLOSS }
+
+/** [gloss] over the fill, with a light glass edge. Large panels get a slanted sheen instead. */
+internal fun Modifier.glossy(gloss: Gloss?, shape: Shape, large: Boolean = false): Modifier =
+    if (gloss == null) this else background(if (large) gloss.sheen else gloss.shine, shape).border(1.dp, gloss.edge, shape)
+
+/** The outline of whatever has the cursor: nearly white on Aero, where the accent alone would sink into the gloss. */
+internal val cursorOutline: Color
+    @Composable @ReadOnlyComposable
+    get() = MaterialTheme.colorScheme.primary.let {
+        if (LocalGlass.current?.let { g -> g.dark && g.style == AppSettings.MenuStyle.AERO } == true) lerp(it, Color.White, 0.65f) else it
+    }
 
 /** Corner brackets at the top left and bottom right, in the sci-fi style only. Drawn over the fill. */
 @Composable
@@ -126,6 +199,7 @@ internal fun glassPalette(
             glows = listOf(tone(0f, 1f, 0.82f), tone(32f, 0.9f, 0.85f), tone(-28f, 0.9f, 0.88f)),
             solid = tone(0f, 0.6f, 0.97f),
             style = style,
+            dark = false,
         )
     }
 }

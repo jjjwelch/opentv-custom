@@ -5,6 +5,9 @@
  */
 package app.opentv.ui.settings
 
+import app.opentv.ui.theme.cursorOutline
+import app.opentv.ui.theme.glossy
+import app.opentv.ui.theme.aeroGloss
 import app.opentv.ui.theme.sciFiBrackets
 import app.opentv.ui.theme.menuShape
 import androidx.compose.foundation.background
@@ -137,8 +140,9 @@ private fun HubRow(entry: HubEntry, modifier: Modifier, onClick: () -> Unit) {
                 else MaterialTheme.colorScheme.surfaceVariant,
             )
             .sciFiBrackets()
+            .glossy(aeroGloss, menuShape(14.dp))
             .then(
-                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, menuShape(14.dp))
+                if (focused) Modifier.border(2.dp, cursorOutline, menuShape(14.dp))
                 else Modifier,
             )
             .clickable(onClick = onClick)
@@ -182,6 +186,7 @@ internal fun HubTextButton(label: String, onClick: () -> Unit) {
             .onFocusChanged { focused = it.isFocused }
             .clip(menuShape(10.dp))
             .background(if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+            .glossy(aeroGloss, menuShape(10.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 8.dp),
     )

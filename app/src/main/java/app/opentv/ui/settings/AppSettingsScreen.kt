@@ -146,6 +146,9 @@ fun AppSettingsScreen(
             ThemeOption(stringResource(R.string.settings_menu_style_frosted), menuStyle == AppSettings.MenuStyle.FROSTED) {
                 settings.setMenuStyle(AppSettings.MenuStyle.FROSTED)
             }
+            ThemeOption(stringResource(R.string.settings_menu_style_aero), menuStyle == AppSettings.MenuStyle.AERO) {
+                settings.setMenuStyle(AppSettings.MenuStyle.AERO)
+            }
             ThemeOption(stringResource(R.string.settings_menu_style_scifi), menuStyle == AppSettings.MenuStyle.SCIFI) {
                 settings.setMenuStyle(AppSettings.MenuStyle.SCIFI)
             }
