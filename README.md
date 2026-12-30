@@ -35,11 +35,13 @@ no subscription and no server behind it.
 
 ### Guide
 
-- Shows a set number of whole rows, 5 by default, or 4, 6 or 7.
+- Shows a set number of whole rows, 7 by default, or 4, 5 or 6.
 - The cursor stays in the middle while channels scroll past it. Up on the first channel wraps around
   to the last, and Down on the last wraps to the first.
 - Channels show their number and logo. The name appears only when there is no logo.
 - Highlighting a later program shows its time, description and when it starts.
+- Up and Down on a program stay in the same time slot.
+- Frosted glass panels, with a background that follows the color theme.
 - Live clock and 12-hour times.
 - Holding Up or Down no longer freezes the app.
 

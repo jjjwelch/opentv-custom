@@ -5,6 +5,8 @@
  */
 package app.opentv.ui.channels
 
+import androidx.compose.foundation.border
+import app.opentv.ui.theme.LocalGlass
 import app.opentv.data.model.Programme
 import android.view.ViewGroup
 import androidx.annotation.OptIn
@@ -117,7 +119,18 @@ fun GuidePreview(
         modifier
             .fillMaxWidth()
             .height(LIVE_VIDEO_HEIGHT + 24.dp)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .then(
+                // One glass panel behind the video and the description, in the same space.
+                if (LocalGlass.current != null) {
+                    Modifier
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                        .background(MaterialTheme.colorScheme.surface, GLASS_PANEL)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, GLASS_PANEL)
+                        .padding(horizontal = 6.dp, vertical = 6.dp)
+                } else {
+                    Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                },
+            ),
     ) {
         LiveVideoCard(
             player = if (row != null) previewPlayer else null,
@@ -254,6 +267,8 @@ fun GuidePreview(
         }
     }
 }
+
+private val GLASS_PANEL = RoundedCornerShape(16.dp)
 
 /** "Starts in 45 min", "Starts in 2 hr 10 min", "Thursday at 9:00 PM", or "Aired at" for past shows. */
 private fun upcomingLabel(startMillis: Long, nowMillis: Long): String {

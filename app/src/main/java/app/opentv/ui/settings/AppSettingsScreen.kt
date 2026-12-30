@@ -80,6 +80,7 @@ fun AppSettingsScreen(
     val themeMode by settings.themeMode.collectAsState()
     val playlistMode by settings.playlistMode.collectAsState()
     val colorTheme by settings.colorTheme.collectAsState()
+    val menuStyle by settings.menuStyle.collectAsState()
     val channelLayout by settings.channelLayout.collectAsState()
     val guideRows by settings.guideRows.collectAsState()
     val previewMode by settings.guidePreviewMode.collectAsState()
@@ -140,6 +141,14 @@ fun AppSettingsScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.settings_menu_style_title), style = MaterialTheme.typography.titleMedium)
+            ThemeOption(stringResource(R.string.settings_menu_style_frosted), menuStyle == AppSettings.MenuStyle.FROSTED) {
+                settings.setMenuStyle(AppSettings.MenuStyle.FROSTED)
+            }
+            ThemeOption(stringResource(R.string.settings_menu_style_solid), menuStyle == AppSettings.MenuStyle.SOLID) {
+                settings.setMenuStyle(AppSettings.MenuStyle.SOLID)
+            }
             Spacer(Modifier.height(12.dp))
             Text(stringResource(R.string.settings_color_theme_title), style = MaterialTheme.typography.titleMedium)
             ColorThemeOption(

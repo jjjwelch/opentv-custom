@@ -101,6 +101,7 @@ class MainActivity : ComponentActivity() {
             val settings = remember { ServiceLocator.get(this).settings }
             val themeMode by settings.themeMode.collectAsState()
             val colorTheme by settings.colorTheme.collectAsState()
+            val menuStyle by settings.menuStyle.collectAsState()
             val uiScale by settings.uiScale.collectAsState()
             val baseDensity = LocalDensity.current
             val darkTheme = when (themeMode) {
@@ -109,7 +110,7 @@ class MainActivity : ComponentActivity() {
                 // A living-room screen defaults to dark.
                 AppSettings.ThemeMode.SYSTEM -> true
             }
-            OpenTvTheme(darkTheme = darkTheme, colorTheme = colorTheme) {
+            OpenTvTheme(darkTheme = darkTheme, colorTheme = colorTheme, menuStyle = menuStyle) {
                 CompositionLocalProvider(
                     LocalDensity provides Density(
                         density = baseDensity.density * uiScale.factor,
@@ -121,6 +122,7 @@ class MainActivity : ComponentActivity() {
                         color = MaterialTheme.colorScheme.background,
                     ) {
                         Box(Modifier.fillMaxSize()) {
+                            app.opentv.ui.theme.FrostedBackdrop()
                             OpenTvRoot()
                         }
                     }

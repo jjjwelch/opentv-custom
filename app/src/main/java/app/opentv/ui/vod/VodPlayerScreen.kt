@@ -956,7 +956,7 @@ private fun ExternalSubtitleDialog(
             Modifier
                 .widthIn(max = 480.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surface)
+                .background(app.opentv.ui.theme.dialogSurface)
                 .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

@@ -171,6 +171,9 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_note">TV boxes stay dark on \"Follow system\". Pick Dark or Light to force it.</string>
+    <string name="settings_menu_style_title">Menu style</string>
+    <string name="settings_menu_style_frosted">Frosted glass</string>
+    <string name="settings_menu_style_solid">Solid</string>
     <string name="settings_color_theme_title">Color theme</string>
     <string name="settings_color_theme_blue">Classic blue</string>
     <string name="settings_color_theme_forest">Forest green</string>

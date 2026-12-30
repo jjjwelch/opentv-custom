@@ -3,6 +3,15 @@
 Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
 Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
+## 0.14.4-24
+
+- **Frosted glass menus.** See-through panels over a soft background, in the guide, Categories and
+  Settings. The background is made from your color theme, so each theme gets its own. Choose Frosted
+  glass or Solid in Settings → Display & playback → Menu style.
+- **Seven guide rows** is the new standard (4, 5 and 6 are still there).
+- **Up and Down on a program go straight up and down.** The cursor keeps to the same time slot and the
+  timeline stays put, instead of drifting right past long shows.
+
 ## 0.14.4-23
 
 - **Type a channel number in the guide** and the cursor jumps to that channel. It goes at once after

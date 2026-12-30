@@ -49,6 +49,19 @@ class AppSettings private constructor(context: Context) {
         _colorTheme.value = theme
     }
 
+    /** How menus are drawn: see-through panels over a soft background, or plain solid ones. */
+    enum class MenuStyle { FROSTED, SOLID }
+
+    private val _menuStyle = MutableStateFlow(
+        runCatching { MenuStyle.valueOf(prefs.getString(KEY_MENU_STYLE, null) ?: "") }.getOrDefault(MenuStyle.FROSTED),
+    )
+    val menuStyle: StateFlow<MenuStyle> = _menuStyle.asStateFlow()
+
+    fun setMenuStyle(style: MenuStyle) {
+        prefs.edit().putString(KEY_MENU_STYLE, style.name).apply()
+        _menuStyle.value = style
+    }
+
     /** Overall UI scale. Recommended preserves the app's current sizing. */
     enum class UiScale(val factor: Float) {
         SMALL(0.85f),
@@ -73,7 +86,7 @@ class AppSettings private constructor(context: Context) {
     enum class ChannelLayout { GRID, LIST }
 
     /** How many channel rows the guide grid shows at once (4-7). */
-    private val _guideRows = MutableStateFlow(prefs.getInt(KEY_GUIDE_ROWS, 5).coerceIn(4, 7))
+    private val _guideRows = MutableStateFlow(prefs.getInt(KEY_GUIDE_ROWS, 7).coerceIn(4, 7))
     val guideRows: StateFlow<Int> = _guideRows.asStateFlow()
 
     private val _channelLayout = MutableStateFlow(readChannelLayout())
@@ -721,7 +734,8 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_COLOR_THEME = "color_theme"
         private const val KEY_UI_SCALE = "ui_scale"
         private const val KEY_CHANNEL_LAYOUT = "channel_layout"
-        private const val KEY_GUIDE_ROWS = "guide_rows"
+        private const val KEY_GUIDE_ROWS = "guide_rows_on_screen"
+        private const val KEY_MENU_STYLE = "menu_style"
         private const val KEY_PLAYLIST_MODE = "playlist_mode"
         private const val KEY_SUBTITLES = "subtitles_enabled"
         private const val KEY_STATS_OVERLAY = "stats_overlay_enabled"

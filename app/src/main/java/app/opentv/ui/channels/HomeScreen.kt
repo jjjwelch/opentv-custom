@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.channels
 
+import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.input.key.KeyEvent
@@ -893,7 +894,7 @@ fun HomeScreen(
                     .fillMaxWidth()
                     .widthIn(max = 440.dp)
                     .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surface)
+                    .background(app.opentv.ui.theme.dialogSurface)
                     .padding(24.dp),
             ) {
                 Text(
@@ -1019,7 +1020,7 @@ fun HomeScreen(
                         }
                     }
                     .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surface)
+                    .background(app.opentv.ui.theme.dialogSurface)
                     .padding(20.dp),
             ) {
                 // Own the remainder of the held press. Action rows stay disabled until the release
@@ -1247,8 +1248,8 @@ private fun RailEntry(
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
             .background(
-                if (selected) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.surface,
+                // Unselected shows the panel itself; a second see-through layer would lighten it.
+                if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
             )
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -1265,7 +1266,7 @@ private fun ChannelRow(
     val now = System.currentTimeMillis()
     val background =
         if (isSelected) MaterialTheme.colorScheme.surfaceVariant
-        else MaterialTheme.colorScheme.background
+        else Color.Transparent
 
     Row(
         modifier = Modifier
