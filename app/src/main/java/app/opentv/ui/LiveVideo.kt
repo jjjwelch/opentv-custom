@@ -5,6 +5,12 @@
  */
 package app.opentv.ui
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
+import app.opentv.ui.theme.isSciFi
+import app.opentv.ui.theme.menuShape
 import android.view.ViewGroup
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
@@ -79,12 +85,16 @@ fun LiveVideoCard(
         modifier
             .height(LIVE_VIDEO_HEIGHT)
             .aspectRatio(16f / 9f)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(menuShape(12.dp))
             .background(Color.Black)
             .border(
-                width = if (focused) 3.dp else 0.dp,
-                color = if (focused) MaterialTheme.colorScheme.primary else Color.Transparent,
-                shape = RoundedCornerShape(12.dp),
+                width = if (focused) 3.dp else if (isSciFi) 1.dp else 0.dp,
+                color = when {
+                    focused -> MaterialTheme.colorScheme.primary
+                    isSciFi -> MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                    else -> Color.Transparent
+                },
+                shape = menuShape(12.dp),
             )
             .clickable(interactionSource = interaction, indication = null, onClick = onWatch),
         contentAlignment = Alignment.Center,
@@ -94,42 +104,80 @@ fun LiveVideoCard(
             AsyncImage(model = logoUrl, contentDescription = null, modifier = Modifier.fillMaxSize(0.6f))
         }
         if (player != null) {
-            AndroidView(
-                modifier = Modifier.fillMaxSize(),
-                factory = { ctx ->
-                    PlayerView(ctx).apply {
-                        useController = false
-                        isFocusable = false
-                        resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                        setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
-                        setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                        this.player = player
-                        layoutParams = ViewGroup.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                        )
-                    }
-                },
-                // Only re-bind when the player really changes: re-binding the same one tears the
-                // surface down and restarts the decoder, a visible stall on a cheap box.
-                update = { view -> if (view.player !== player) view.player = player },
-            )
+            LiveVideoSurface(player)
         }
-        Row(
+        WatchLabel(
+            watchNumber,
             Modifier
                 .align(Alignment.BottomStart)
                 .padding(10.dp)
-                .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(8.dp))
+                .background(Color.Black.copy(alpha = 0.55f), menuShape(8.dp))
                 .padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(
-                listOfNotNull(stringResource(R.string.guide_watch_label), watchNumber?.toString()).joinToString(" "),
-                color = Color.White,
-                style = MaterialTheme.typography.labelMedium,
-            )
+        )
+    }
+}
+
+/** "▶ Watch 296". */
+@Composable
+internal fun WatchLabel(watchNumber: Int?, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Default.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(
+            listOfNotNull(stringResource(R.string.guide_watch_label), watchNumber?.toString()).joinToString(" "),
+            color = Color.White,
+            style = MaterialTheme.typography.labelMedium,
+        )
+    }
+}
+
+/** Just the picture, filling the space it is given. */
+@OptIn(UnstableApi::class)
+@Composable
+private fun LiveVideoSurface(player: ExoPlayer) {
+    AndroidView(
+        modifier = Modifier.fillMaxSize(),
+        factory = { ctx ->
+            PlayerView(ctx).apply {
+                useController = false
+                isFocusable = false
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                setShutterBackgroundColor(android.graphics.Color.TRANSPARENT)
+                setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                this.player = player
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                )
+            }
+        },
+        // Only re-bind when the player really changes: re-binding the same one tears the
+        // surface down and restarts the decoder, a visible stall on a cheap box.
+        update = { view -> if (view.player !== player) view.player = player },
+    )
+}
+
+/**
+ * The clear overlay's background: the live channel at full size, a little shade along the top for
+ * the icons, and from [panelTop] down a tint of [tintAlpha] for the guide to be read against. The
+ * picture is the same decoder the small window uses, so it costs a TV box no more than full screen.
+ */
+@Composable
+fun VideoBehindGuide(player: ExoPlayer?, tint: Color, tintAlpha: Float, panelTop: Dp) {
+    Box(Modifier.fillMaxSize()) {
+        // With nothing to play, the color theme's own background shows instead.
+        if (player != null) {
+            Box(Modifier.fillMaxSize().background(Color.Black)) { LiveVideoSurface(player) }
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(100.dp)
+                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.5f), Color.Transparent))),
+        )
+        Column(Modifier.fillMaxSize().padding(top = panelTop)) {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.3f)))
+            Box(Modifier.fillMaxSize().background(tint.copy(alpha = tintAlpha)))
         }
     }
 }

@@ -5,6 +5,7 @@
  */
 package app.opentv.ui
 
+import app.opentv.ui.theme.menuShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -51,7 +52,7 @@ internal fun NumberEntryBubble(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier
             .padding(32.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(menuShape(12.dp))
             .background(Color.Black.copy(alpha = 0.82f))
             .padding(horizontal = 28.dp, vertical = 16.dp),
     ) {

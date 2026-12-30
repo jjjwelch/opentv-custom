@@ -5,6 +5,9 @@
  */
 package app.opentv.ui.theme
 
+import app.opentv.R
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.Font
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalRippleConfiguration
@@ -234,6 +237,32 @@ private val OpenTvTypography = Typography(
     labelLarge = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium),
 )
 
+/** Chakra Petch (SIL Open Font License), for the sci-fi style. Other scripts fall back to the system font. */
+private val SciFiFont = FontFamily(
+    Font(R.font.chakra_petch_medium, FontWeight.Medium),
+    Font(R.font.chakra_petch_semibold, FontWeight.SemiBold),
+)
+
+private val SciFiTypography = OpenTvTypography.run {
+    copy(
+        displayLarge = displayLarge.copy(fontFamily = SciFiFont),
+        displayMedium = displayMedium.copy(fontFamily = SciFiFont),
+        displaySmall = displaySmall.copy(fontFamily = SciFiFont),
+        headlineLarge = headlineLarge.copy(fontFamily = SciFiFont),
+        headlineMedium = headlineMedium.copy(fontFamily = SciFiFont),
+        headlineSmall = headlineSmall.copy(fontFamily = SciFiFont),
+        titleLarge = titleLarge.copy(fontFamily = SciFiFont),
+        titleMedium = titleMedium.copy(fontFamily = SciFiFont),
+        titleSmall = titleSmall.copy(fontFamily = SciFiFont),
+        bodyLarge = bodyLarge.copy(fontFamily = SciFiFont),
+        bodyMedium = bodyMedium.copy(fontFamily = SciFiFont),
+        bodySmall = bodySmall.copy(fontFamily = SciFiFont),
+        labelLarge = labelLarge.copy(fontFamily = SciFiFont),
+        labelMedium = labelMedium.copy(fontFamily = SciFiFont),
+        labelSmall = labelSmall.copy(fontFamily = SciFiFont),
+    )
+}
+
 /**
  * Material's focus layer is 10% opacity, which is close to invisible on a near-black surface,
  * and a projector or a bright room makes it worse. D-pad focus is the only cue a remote user
@@ -258,41 +287,43 @@ fun OpenTvTheme(
     menuStyle: AppSettings.MenuStyle = AppSettings.MenuStyle.FROSTED,
     content: @Composable () -> Unit,
 ) {
+    // Over moving video only light text on a dark tint stays readable, so that style is always dark.
+    val dark = darkTheme || menuStyle == AppSettings.MenuStyle.CLEAR
     val solidScheme = when (colorTheme) {
-        AppSettings.ColorTheme.BLUE -> if (darkTheme) DarkScheme else LightScheme
-        AppSettings.ColorTheme.FOREST -> if (darkTheme) ForestDarkScheme else ForestLightScheme
-        AppSettings.ColorTheme.AMBER -> if (darkTheme) AmberDarkScheme else AmberLightScheme
-        AppSettings.ColorTheme.ROSE -> if (darkTheme) RoseDarkScheme else RoseLightScheme
-        AppSettings.ColorTheme.RED -> if (darkTheme) Red.dark else Red.light
-        AppSettings.ColorTheme.YELLOW -> if (darkTheme) Yellow.dark else Yellow.light
-        AppSettings.ColorTheme.GREEN -> if (darkTheme) Green.dark else Green.light
-        AppSettings.ColorTheme.ORANGE -> if (darkTheme) Orange.dark else Orange.light
-        AppSettings.ColorTheme.PURPLE -> if (darkTheme) Purple.dark else Purple.light
-        AppSettings.ColorTheme.TEAL -> if (darkTheme) TealAccent.dark else TealAccent.light
-        AppSettings.ColorTheme.CYAN -> if (darkTheme) CyanAccent.dark else CyanAccent.light
-        AppSettings.ColorTheme.SKY -> if (darkTheme) SkyAccent.dark else SkyAccent.light
-        AppSettings.ColorTheme.INDIGO -> if (darkTheme) IndigoAccent.dark else IndigoAccent.light
-        AppSettings.ColorTheme.LAVENDER -> if (darkTheme) LavenderAccent.dark else LavenderAccent.light
-        AppSettings.ColorTheme.MAGENTA -> if (darkTheme) MagentaAccent.dark else MagentaAccent.light
-        AppSettings.ColorTheme.PINK -> if (darkTheme) PinkAccent.dark else PinkAccent.light
-        AppSettings.ColorTheme.CORAL -> if (darkTheme) CoralAccent.dark else CoralAccent.light
-        AppSettings.ColorTheme.CRIMSON -> if (darkTheme) CrimsonAccent.dark else CrimsonAccent.light
-        AppSettings.ColorTheme.GOLD -> if (darkTheme) GoldAccent.dark else GoldAccent.light
-        AppSettings.ColorTheme.LIME -> if (darkTheme) LimeAccent.dark else LimeAccent.light
-        AppSettings.ColorTheme.MINT -> if (darkTheme) MintAccent.dark else MintAccent.light
-        AppSettings.ColorTheme.BROWN -> if (darkTheme) BrownAccent.dark else BrownAccent.light
-        AppSettings.ColorTheme.SLATE -> if (darkTheme) SlateAccent.dark else SlateAccent.light
+        AppSettings.ColorTheme.BLUE -> if (dark) DarkScheme else LightScheme
+        AppSettings.ColorTheme.FOREST -> if (dark) ForestDarkScheme else ForestLightScheme
+        AppSettings.ColorTheme.AMBER -> if (dark) AmberDarkScheme else AmberLightScheme
+        AppSettings.ColorTheme.ROSE -> if (dark) RoseDarkScheme else RoseLightScheme
+        AppSettings.ColorTheme.RED -> if (dark) Red.dark else Red.light
+        AppSettings.ColorTheme.YELLOW -> if (dark) Yellow.dark else Yellow.light
+        AppSettings.ColorTheme.GREEN -> if (dark) Green.dark else Green.light
+        AppSettings.ColorTheme.ORANGE -> if (dark) Orange.dark else Orange.light
+        AppSettings.ColorTheme.PURPLE -> if (dark) Purple.dark else Purple.light
+        AppSettings.ColorTheme.TEAL -> if (dark) TealAccent.dark else TealAccent.light
+        AppSettings.ColorTheme.CYAN -> if (dark) CyanAccent.dark else CyanAccent.light
+        AppSettings.ColorTheme.SKY -> if (dark) SkyAccent.dark else SkyAccent.light
+        AppSettings.ColorTheme.INDIGO -> if (dark) IndigoAccent.dark else IndigoAccent.light
+        AppSettings.ColorTheme.LAVENDER -> if (dark) LavenderAccent.dark else LavenderAccent.light
+        AppSettings.ColorTheme.MAGENTA -> if (dark) MagentaAccent.dark else MagentaAccent.light
+        AppSettings.ColorTheme.PINK -> if (dark) PinkAccent.dark else PinkAccent.light
+        AppSettings.ColorTheme.CORAL -> if (dark) CoralAccent.dark else CoralAccent.light
+        AppSettings.ColorTheme.CRIMSON -> if (dark) CrimsonAccent.dark else CrimsonAccent.light
+        AppSettings.ColorTheme.GOLD -> if (dark) GoldAccent.dark else GoldAccent.light
+        AppSettings.ColorTheme.LIME -> if (dark) LimeAccent.dark else LimeAccent.light
+        AppSettings.ColorTheme.MINT -> if (dark) MintAccent.dark else MintAccent.light
+        AppSettings.ColorTheme.BROWN -> if (dark) BrownAccent.dark else BrownAccent.light
+        AppSettings.ColorTheme.SLATE -> if (dark) SlateAccent.dark else SlateAccent.light
     }
     // The glass style is worked out from the color theme, so all of them get a matching background.
-    val glass = remember(solidScheme, darkTheme, menuStyle) {
-        if (menuStyle == AppSettings.MenuStyle.FROSTED) glassPalette(solidScheme.primary, darkTheme) else null
+    val glass = remember(solidScheme, dark, menuStyle) {
+        if (menuStyle == AppSettings.MenuStyle.SOLID) null else glassPalette(solidScheme.primary, dark, menuStyle)
     }
     val scheme = remember(solidScheme, glass) {
-        if (glass != null) glassScheme(solidScheme, glass, darkTheme) else solidScheme
+        if (glass != null) glassScheme(solidScheme, glass, dark) else solidScheme
     }
     MaterialTheme(
         colorScheme = scheme,
-        typography = OpenTvTypography,
+        typography = if (menuStyle == AppSettings.MenuStyle.SCIFI) SciFiTypography else OpenTvTypography,
     ) {
         CompositionLocalProvider(
             LocalRippleConfiguration provides FocusRipple,

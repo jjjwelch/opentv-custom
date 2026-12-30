@@ -67,6 +67,7 @@ copyleft, so none of them changes what this project owes — but their notices a
 | ZXing core (barcode / QR) | Apache-2.0 |
 | Coil | Apache-2.0 |
 | SMBJ (`com.hierynomus:smbj`) | Apache-2.0 |
+| Chakra Petch font, © 2018 The Chakra Petch Project Authors ([license](docs/licenses/ChakraPetch-OFL.txt)) | OFL-1.1 |
 | JUnit, Truth, Robolectric (test only) | Apache-2.0 / MIT |
 
 Apache-2.0 is compatible with GPL-3.0. Their copyright notices are reproduced in the jars

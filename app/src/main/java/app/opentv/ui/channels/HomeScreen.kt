@@ -5,6 +5,9 @@
  */
 package app.opentv.ui.channels
 
+import app.opentv.ui.theme.sciFiBrackets
+import app.opentv.ui.theme.isClearOverlay
+import app.opentv.ui.theme.menuShape
 import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.first
@@ -593,6 +596,17 @@ fun HomeScreen(
         return true
     }
 
+    val clearOverlay = isClearOverlay
+    val overlayTint by settings.overlayTint.collectAsState()
+    if (clearOverlay && rows.isNotEmpty()) {
+        app.opentv.ui.VideoBehindGuide(
+            player = if (previewVisible && screenResumed) previewController.player else null,
+            tint = MaterialTheme.colorScheme.background,
+            tintAlpha = overlayTint.alpha,
+            panelTop = CLEAR_PANEL_TOP,
+        )
+    }
+
     Row(
         Modifier
             .fillMaxSize()
@@ -636,7 +650,13 @@ fun HomeScreen(
             Modifier
                 .width(railWidth)
                 .fillMaxHeight()
+                // Over video, the panel needs its own tint all the way up.
+                .then(
+                    if (clearOverlay) Modifier.background(MaterialTheme.colorScheme.background.copy(alpha = 0.85f))
+                    else Modifier,
+                )
                 .background(MaterialTheme.colorScheme.surface)
+                .sciFiBrackets(arm = 26.dp, thickness = 3.dp)
                 .clipToBounds()
                 .focusGroup()
                 .onFocusChanged {
@@ -933,8 +953,9 @@ fun HomeScreen(
                             false
                         }
                     }
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(menuShape(16.dp))
                     .background(app.opentv.ui.theme.dialogSurface)
+                    .sciFiBrackets(arm = 26.dp, thickness = 3.dp)
                     .padding(24.dp),
             ) {
                 Box(Modifier.size(1.dp).focusRequester(heldPressFocusRequester).focusable())
@@ -1060,8 +1081,9 @@ fun HomeScreen(
                             false
                         }
                     }
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(menuShape(16.dp))
                     .background(app.opentv.ui.theme.dialogSurface)
+                    .sciFiBrackets(arm = 26.dp, thickness = 3.dp)
                     .padding(20.dp),
             ) {
                 // Own the remainder of the held press. Action rows stay disabled until the release
@@ -1230,7 +1252,7 @@ private fun RecordActionRow(
             .fillMaxWidth()
             .padding(vertical = 3.dp)
             .onFocusChanged { focused = it.isFocused }
-            .clip(RoundedCornerShape(10.dp))
+            .clip(menuShape(10.dp))
             .background(bg)
             .clickable(
                 enabled = !blockActivation,
@@ -1261,7 +1283,7 @@ private fun QualityChip(label: String, selected: Boolean, onClick: () -> Unit) {
         color = fg,
         modifier = Modifier
             .onFocusChanged { focused = it.isFocused }
-            .clip(RoundedCornerShape(8.dp))
+            .clip(menuShape(8.dp))
             .background(bg)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -1287,7 +1309,7 @@ private fun RailEntry(
         overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
+            .clip(menuShape(8.dp))
             .background(
                 // Unselected shows the panel itself; a second see-through layer would lighten it.
                 if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
@@ -1312,7 +1334,7 @@ private fun ChannelRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(menuShape(10.dp))
             .background(background)
             .clickable(onClick = onClick)
             .padding(12.dp),

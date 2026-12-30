@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.settings
 
+import app.opentv.ui.theme.menuShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -165,7 +166,7 @@ private fun ActionRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(menuShape(12.dp))
             .background(
                 if (listening) MaterialTheme.colorScheme.primaryContainer
                 else MaterialTheme.colorScheme.surfaceVariant,
@@ -173,7 +174,7 @@ private fun ActionRow(
             .border(
                 width = if (focused) 2.dp else 0.dp,
                 color = if (focused) MaterialTheme.colorScheme.primary else Color.Transparent,
-                shape = RoundedCornerShape(12.dp),
+                shape = menuShape(12.dp),
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.channels
 
+import app.opentv.ui.theme.menuShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -347,7 +348,7 @@ private fun RailEntry(
         modifier = modifier
             .then(if (fill) Modifier.fillMaxWidth() else Modifier)
             .onFocusChanged { focused = it.isFocused }
-            .clip(RoundedCornerShape(8.dp))
+            .clip(menuShape(8.dp))
             .background(if (!fill && !focused && !selected) MaterialTheme.colorScheme.surfaceVariant else bg)
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 10.dp),
@@ -365,7 +366,7 @@ private fun CategorySwitch(label: String, off: Boolean, onToggle: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .padding(bottom = 10.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(menuShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -419,7 +420,7 @@ private fun ManagerRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(menuShape(10.dp))
             .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

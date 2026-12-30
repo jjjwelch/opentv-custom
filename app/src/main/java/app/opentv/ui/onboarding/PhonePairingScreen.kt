@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.onboarding
 
+import app.opentv.ui.theme.menuShape
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -131,7 +132,7 @@ private fun Listening(session: PairingServer.Session, onCancel: () -> Unit) {
                 contentDescription = stringResource(R.string.pairing_qr_desc),
                 modifier = Modifier
                     .size(300.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(menuShape(16.dp))
                     .background(Color.White)
                     .padding(12.dp),
             )

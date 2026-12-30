@@ -49,8 +49,11 @@ class AppSettings private constructor(context: Context) {
         _colorTheme.value = theme
     }
 
-    /** How menus are drawn: see-through panels over a soft background, or plain solid ones. */
-    enum class MenuStyle { FROSTED, SOLID }
+    /**
+     * How menus are drawn: see-through panels over a soft background (rounded, or square with corner
+     * brackets), a guide over the full-size video, or plain solid panels.
+     */
+    enum class MenuStyle { FROSTED, SCIFI, CLEAR, SOLID }
 
     private val _menuStyle = MutableStateFlow(
         runCatching { MenuStyle.valueOf(prefs.getString(KEY_MENU_STYLE, null) ?: "") }.getOrDefault(MenuStyle.FROSTED),
@@ -60,6 +63,19 @@ class AppSettings private constructor(context: Context) {
     fun setMenuStyle(style: MenuStyle) {
         prefs.edit().putString(KEY_MENU_STYLE, style.name).apply()
         _menuStyle.value = style
+    }
+
+    /** How dark the tint between the video and the guide is, in the clear overlay style. */
+    enum class OverlayTint(val alpha: Float) { LIGHT(0.62f), MEDIUM(0.76f), DARK(0.88f) }
+
+    private val _overlayTint = MutableStateFlow(
+        runCatching { OverlayTint.valueOf(prefs.getString(KEY_OVERLAY_TINT, null) ?: "") }.getOrDefault(OverlayTint.MEDIUM),
+    )
+    val overlayTint: StateFlow<OverlayTint> = _overlayTint.asStateFlow()
+
+    fun setOverlayTint(tint: OverlayTint) {
+        prefs.edit().putString(KEY_OVERLAY_TINT, tint.name).apply()
+        _overlayTint.value = tint
     }
 
     /** Overall UI scale. Recommended preserves the app's current sizing. */
@@ -736,6 +752,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_CHANNEL_LAYOUT = "channel_layout"
         private const val KEY_GUIDE_ROWS = "guide_rows_on_screen"
         private const val KEY_MENU_STYLE = "menu_style"
+        private const val KEY_OVERLAY_TINT = "overlay_tint"
         private const val KEY_PLAYLIST_MODE = "playlist_mode"
         private const val KEY_SUBTITLES = "subtitles_enabled"
         private const val KEY_STATS_OVERLAY = "stats_overlay_enabled"

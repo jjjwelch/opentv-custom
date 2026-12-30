@@ -173,6 +173,13 @@
     <string name="settings_theme_note">TV boxes stay dark on \"Follow system\". Pick Dark or Light to force it.</string>
     <string name="settings_menu_style_title">Menu style</string>
     <string name="settings_menu_style_frosted">Frosted glass</string>
+    <string name="settings_menu_style_scifi">Sci-fi glass</string>
+    <string name="settings_menu_style_clear">Clear overlay</string>
+    <string name="settings_overlay_tint_title">Clear overlay darkness</string>
+    <string name="settings_overlay_tint_light">Light: more of the picture shows</string>
+    <string name="settings_overlay_tint_medium">Medium</string>
+    <string name="settings_overlay_tint_dark">Dark: easiest to read</string>
+    <string name="settings_overlay_note">The channel fills the screen behind the guide. This style is always dark, and needs the guide\'s video preview turned on.</string>
     <string name="settings_menu_style_solid">Solid</string>
     <string name="settings_color_theme_title">Color theme</string>
     <string name="settings_color_theme_blue">Classic blue</string>

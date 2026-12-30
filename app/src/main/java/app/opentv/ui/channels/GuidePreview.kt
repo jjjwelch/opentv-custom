@@ -5,6 +5,11 @@
  */
 package app.opentv.ui.channels
 
+import androidx.compose.ui.graphics.RectangleShape
+import app.opentv.ui.WatchLabel
+import app.opentv.ui.theme.sciFiBrackets
+import app.opentv.ui.theme.isClearOverlay
+import app.opentv.ui.theme.isSciFi
 import androidx.compose.foundation.border
 import app.opentv.ui.theme.LocalGlass
 import app.opentv.data.model.Programme
@@ -115,6 +120,32 @@ fun GuidePreview(
     onNextDay: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val sciFi = isSciFi
+    if (isClearOverlay) {
+        ClearGuideHeader(
+            row = row,
+            nowMillis = nowMillis,
+            shown = focusedProgramme ?: row?.now,
+            watchNumber = watchNumber,
+            onWatch = onWatch,
+            videoFocusRequester = videoFocusRequester,
+            dayNavigation = {
+                if (dayLabel.isNotEmpty()) DayNavigation(dayLabel, canGoPrevDay, onPrevDay, onNextDay)
+            },
+            actions = {
+                GuideHeaderActions(
+                    onCategories = onOpenCategories,
+                    onOpenSearch = onOpenSearch,
+                    onRefresh = onRefresh,
+                    onOpenSettings = onOpenSettings,
+                    categoriesFocusRequester = headerFocusRequester,
+                    onCategoriesFocusChanged = onHeaderFocusChanged,
+                )
+            },
+            modifier = modifier,
+        )
+        return
+    }
     Row(
         modifier
             .fillMaxWidth()
@@ -124,8 +155,11 @@ fun GuidePreview(
                 if (LocalGlass.current != null) {
                     Modifier
                         .padding(horizontal = 10.dp, vertical = 6.dp)
-                        .background(MaterialTheme.colorScheme.surface, GLASS_PANEL)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, GLASS_PANEL)
+                        .background(MaterialTheme.colorScheme.surface, if (sciFi) RectangleShape else GLASS_PANEL)
+                        .then(
+                            if (sciFi) Modifier.sciFiBrackets(MaterialTheme.colorScheme.primary, arm = 26.dp, thickness = 3.dp)
+                            else Modifier.border(1.dp, MaterialTheme.colorScheme.outline, GLASS_PANEL),
+                        )
                         .padding(horizontal = 6.dp, vertical = 6.dp)
                 } else {
                     Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
@@ -146,28 +180,7 @@ fun GuidePreview(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 // ---- Day navigation (Sky Q-style): ‹ Today › ----------------------------
                 // Only shown once the caller wires a label in; keeps older callers unchanged.
-                if (dayLabel.isNotEmpty()) {
-                    IconButton(onClick = onPrevDay, enabled = canGoPrevDay) {
-                        Icon(
-                            Icons.Default.KeyboardArrowLeft,
-                            contentDescription = stringResource(R.string.guide_prev_day),
-                            tint = if (canGoPrevDay) MaterialTheme.colorScheme.onSurface
-                            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
-                        )
-                    }
-                    Text(
-                        dayLabel,
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                    )
-                    IconButton(onClick = onNextDay) {
-                        Icon(
-                            Icons.Default.KeyboardArrowRight,
-                            contentDescription = stringResource(R.string.guide_next_day),
-                        )
-                    }
-                }
+                if (dayLabel.isNotEmpty()) DayNavigation(dayLabel, canGoPrevDay, onPrevDay, onNextDay)
                 Spacer(Modifier.weight(1f))
                 GuideHeaderActions(
                     onCategories = onOpenCategories,
@@ -270,6 +283,140 @@ fun GuidePreview(
 
 private val GLASS_PANEL = RoundedCornerShape(16.dp)
 
+/** ‹ Today › */
+@Composable
+private fun DayNavigation(dayLabel: String, canGoPrevDay: Boolean, onPrevDay: () -> Unit, onNextDay: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onPrevDay, enabled = canGoPrevDay) {
+            Icon(
+                Icons.Default.KeyboardArrowLeft,
+                contentDescription = stringResource(R.string.guide_prev_day),
+                tint = if (canGoPrevDay) MaterialTheme.colorScheme.onSurface
+                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+            )
+        }
+        Text(
+            dayLabel,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
+        IconButton(onClick = onNextDay) {
+            Icon(
+                Icons.Default.KeyboardArrowRight,
+                contentDescription = stringResource(R.string.guide_next_day),
+            )
+        }
+    }
+}
+
+/** How much of the clear overlay's header is the description; the rest above it is open video. */
+private val CLEAR_INFO_HEIGHT = 74.dp
+
+/** Where the clear overlay's tinted panel begins, down from the top of the screen. */
+internal val CLEAR_PANEL_TOP = LIVE_VIDEO_HEIGHT + 24.dp - CLEAR_INFO_HEIGHT - 6.dp
+
+/**
+ * The top of the guide in the clear overlay style. The video fills the screen behind (see
+ * VideoBehindGuide), so there is no window here: a small Watch button stands in for it, and the
+ * description is a strip along the top of the tinted panel. Same height as the other styles.
+ */
+@Composable
+private fun ClearGuideHeader(
+    row: ChannelsViewModel.Row?,
+    nowMillis: Long,
+    shown: Programme?,
+    watchNumber: Int?,
+    onWatch: () -> Unit,
+    videoFocusRequester: FocusRequester?,
+    dayNavigation: @Composable () -> Unit,
+    actions: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val pill = RoundedCornerShape(24.dp)
+    Column(modifier.fillMaxWidth().height(LIVE_VIDEO_HEIGHT + 24.dp).padding(horizontal = 16.dp)) {
+        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            var focused by remember { mutableStateOf(false) }
+            WatchLabel(
+                watchNumber,
+                (if (videoFocusRequester != null) Modifier.focusRequester(videoFocusRequester) else Modifier)
+                    .onFocusChanged { focused = it.isFocused }
+                    .clip(pill)
+                    .background(CLEAR_BUTTON)
+                    .then(if (focused) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, pill) else Modifier)
+                    .clickable(onClick = onWatch)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+            Spacer(Modifier.width(12.dp))
+            Box(Modifier.background(CLEAR_BUTTON, pill)) { dayNavigation() }
+            Spacer(Modifier.weight(1f))
+            actions()
+        }
+        Spacer(Modifier.weight(1f))
+        Column(Modifier.fillMaxWidth().height(CLEAR_INFO_HEIGHT)) {
+            if (row == null) {
+                Text(
+                    stringResource(R.string.guide_highlight_hint),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                return@Column
+            }
+            val live = shown != null && nowMillis in shown.startUtcMillis until shown.endUtcMillis
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    listOfNotNull(row.primary.number?.toString(), row.shownName).joinToString("  "),
+                    style = MaterialTheme.typography.headlineSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Spacer(Modifier.width(18.dp))
+                Text(
+                    if (shown == null) stringResource(R.string.guide_no_info_channel)
+                    else "${formatTime(shown.startUtcMillis)}–${formatTime(shown.endUtcMillis)}   ${shown.title}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(2f, fill = false),
+                )
+                if (shown != null && !live) {
+                    Spacer(Modifier.width(18.dp))
+                    Text(
+                        upcomingLabel(shown.startUtcMillis, nowMillis),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                    )
+                }
+            }
+            shown?.description?.takeIf { it.isNotBlank() }?.let { synopsis ->
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    synopsis,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (shown != null && live) {
+                Spacer(Modifier.height(6.dp))
+                LinearProgressIndicator(
+                    progress = { shown.progressAt(nowMillis) },
+                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
+                )
+            }
+        }
+    }
+}
+
+private val CLEAR_ICON = RoundedCornerShape(12.dp)
+
+/** Behind the buttons that sit straight on the video. */
+private val CLEAR_BUTTON = Color(0xB8060812)
+
 /** "Starts in 45 min", "Starts in 2 hr 10 min", "Thursday at 9:00 PM", or "Aired at" for past shows. */
 private fun upcomingLabel(startMillis: Long, nowMillis: Long): String {
     val minutes = (startMillis - nowMillis) / 60_000L
@@ -332,7 +479,7 @@ private fun HeaderIcon(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         // The remote button's color, or an empty gap the same size so the icons stay level.
         Box(
-            Modifier
+            (if (isSciFi || isClearOverlay) Modifier.padding(start = 8.dp) else Modifier)
                 .size(width = 30.dp, height = 12.dp)
                 .then(
                     if (pill != null) {
@@ -347,12 +494,34 @@ private fun HeaderIcon(
         )
         // A filled circle marks the focused icon, so it is plain where the cursor is.
         var focused by remember { mutableStateOf(false) }
+        val sciFi = isSciFi
+        val clear = isClearOverlay
+        val shape = when {
+            sciFi -> RectangleShape
+            clear -> CLEAR_ICON
+            else -> CircleShape
+        }
         IconButton(
             onClick = onClick,
-            modifier = modifier
+            modifier = (if (sciFi || clear) Modifier.padding(start = 8.dp, top = 3.dp) else Modifier)
+                .then(modifier)
                 .onFocusChanged { focused = it.isFocused }
-                .clip(CircleShape)
-                .background(if (focused) MaterialTheme.colorScheme.primary else Color.Transparent),
+                .clip(shape)
+                .background(
+                    when {
+                        focused -> MaterialTheme.colorScheme.primary
+                        sciFi -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                        clear -> CLEAR_BUTTON
+                        else -> Color.Transparent
+                    },
+                )
+                .then(
+                    when {
+                        sciFi -> Modifier.border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f), shape)
+                        clear -> Modifier.border(1.dp, Color.White.copy(alpha = 0.35f), shape)
+                        else -> Modifier
+                    },
+                ),
         ) {
             Icon(
                 icon,

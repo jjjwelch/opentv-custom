@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.settings
 
+import app.opentv.ui.theme.menuShape
 import app.opentv.ui.ScreenHeader
 import android.content.Intent
 import android.net.Uri
@@ -161,7 +162,7 @@ fun AboutScreen(onBack: () -> Unit) {
                 Image(
                     bitmap = bmp.asImageBitmap(),
                     contentDescription = stringResource(R.string.about_scan_to_donate),
-                    modifier = Modifier.size(180.dp).clip(RoundedCornerShape(8.dp)),
+                    modifier = Modifier.size(180.dp).clip(menuShape(8.dp)),
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
@@ -225,7 +226,7 @@ private fun LinkLine(label: String, value: String, url: String = "https://$value
     Row(
         Modifier
             .onFocusChanged { focused = it.isFocused }
-            .clip(RoundedCornerShape(8.dp))
+            .clip(menuShape(8.dp))
             .then(
                 if (focused) Modifier.background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f))
                 else Modifier,

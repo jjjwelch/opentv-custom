@@ -146,8 +146,31 @@ fun AppSettingsScreen(
             ThemeOption(stringResource(R.string.settings_menu_style_frosted), menuStyle == AppSettings.MenuStyle.FROSTED) {
                 settings.setMenuStyle(AppSettings.MenuStyle.FROSTED)
             }
+            ThemeOption(stringResource(R.string.settings_menu_style_scifi), menuStyle == AppSettings.MenuStyle.SCIFI) {
+                settings.setMenuStyle(AppSettings.MenuStyle.SCIFI)
+            }
+            ThemeOption(stringResource(R.string.settings_menu_style_clear), menuStyle == AppSettings.MenuStyle.CLEAR) {
+                settings.setMenuStyle(AppSettings.MenuStyle.CLEAR)
+            }
             ThemeOption(stringResource(R.string.settings_menu_style_solid), menuStyle == AppSettings.MenuStyle.SOLID) {
                 settings.setMenuStyle(AppSettings.MenuStyle.SOLID)
+            }
+            if (menuStyle == AppSettings.MenuStyle.CLEAR) {
+                val overlayTint by settings.overlayTint.collectAsState()
+                Spacer(Modifier.height(12.dp))
+                Text(stringResource(R.string.settings_overlay_tint_title), style = MaterialTheme.typography.titleMedium)
+                listOf(
+                    AppSettings.OverlayTint.LIGHT to R.string.settings_overlay_tint_light,
+                    AppSettings.OverlayTint.MEDIUM to R.string.settings_overlay_tint_medium,
+                    AppSettings.OverlayTint.DARK to R.string.settings_overlay_tint_dark,
+                ).forEach { (tint, label) ->
+                    ThemeOption(stringResource(label), overlayTint == tint) { settings.setOverlayTint(tint) }
+                }
+                Text(
+                    stringResource(R.string.settings_overlay_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             Spacer(Modifier.height(12.dp))
             Text(stringResource(R.string.settings_color_theme_title), style = MaterialTheme.typography.titleMedium)

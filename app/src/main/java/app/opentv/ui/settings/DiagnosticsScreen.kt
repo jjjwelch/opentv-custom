@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.settings
 
+import app.opentv.ui.theme.menuShape
 import app.opentv.ui.ScreenHeader
 import app.opentv.ui.rememberReturnFocus
 import android.text.format.DateUtils
@@ -520,10 +521,10 @@ internal fun FocusCard(
         modifier
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused }
-            .clip(RoundedCornerShape(14.dp))
+            .clip(menuShape(14.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .then(
-                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp))
+                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, menuShape(14.dp))
                 else Modifier,
             )
             .clickable(onClick = onClick)
@@ -738,7 +739,7 @@ private fun CopyRow(row: StreamTestRow, best: Boolean) {
                     fontWeight = FontWeight.Bold,
                     color = Color.Black,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(menuShape(8.dp))
                         .background(
                             when {
                                 score >= 80 -> Color(0xFF43A047)
@@ -756,7 +757,7 @@ private fun CopyRow(row: StreamTestRow, best: Boolean) {
                     style = MaterialTheme.typography.labelLarge,
                     color = Color.White,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(menuShape(8.dp))
                         .background(Color(0xFF43A047))
                         .padding(horizontal = 8.dp, vertical = 2.dp),
                 )

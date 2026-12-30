@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.channels
 
+import app.opentv.ui.theme.menuShape
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
@@ -135,10 +136,10 @@ private fun KeyCap(
             .width((48 * wide + (wide - 1) * 8).dp)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
-            .clip(RoundedCornerShape(8.dp))
+            .clip(menuShape(8.dp))
             .background(bg)
             .then(
-                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, menuShape(8.dp))
                 else Modifier,
             )
             .clickable(onClick = onClick),

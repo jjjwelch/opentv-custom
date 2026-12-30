@@ -5,6 +5,16 @@
  */
 package app.opentv.ui.theme
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.foundation.shape.RoundedCornerShape
+import app.opentv.core.AppSettings
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,7 +38,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The frosted glass menu style.
+ * The see-through menu styles: frosted glass, sci-fi glass and the clear overlay.
  *
  * Everything is worked out from the color theme's accent: a deep backdrop in the accent's own hue
  * with softer glows a little to either side of it, and see-through panels on top. So every color
@@ -43,17 +53,61 @@ internal data class GlassPalette(
     val glows: List<Color>,
     /** Solid, for dialogs and menus: they float over other content and must not show it through. */
     val solid: Color,
+    /** Which see-through style this is for; never SOLID. */
+    val style: AppSettings.MenuStyle = AppSettings.MenuStyle.FROSTED,
 )
 
 /** The backdrop's colors in the current theme, or null in the solid menu style. */
 internal val LocalGlass = staticCompositionLocalOf<GlassPalette?> { null }
+
+/** Square panels with corner brackets. */
+internal val isSciFi: Boolean
+    @Composable @ReadOnlyComposable
+    get() = LocalGlass.current?.style == AppSettings.MenuStyle.SCIFI
+
+/** The guide drawn over the full-size video. */
+internal val isClearOverlay: Boolean
+    @Composable @ReadOnlyComposable
+    get() = LocalGlass.current?.style == AppSettings.MenuStyle.CLEAR
+
+/** A panel's or button's corners: rounded by [radius], or square in the sci-fi style. */
+@Composable
+@ReadOnlyComposable
+internal fun menuShape(radius: Dp): Shape = if (isSciFi) RectangleShape else RoundedCornerShape(radius)
+
+/** Corner brackets at the top left and bottom right, in the sci-fi style only. Drawn over the fill. */
+@Composable
+internal fun Modifier.sciFiBrackets(
+    color: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+    arm: Dp = 14.dp,
+    thickness: Dp = 2.dp,
+): Modifier = if (isSciFi) drawBehind { drawBrackets(color, arm.toPx(), thickness.toPx()) } else this
+
+/** The same for the guide's many cells, which have already looked the style up. */
+internal fun Modifier.brackets(color: Color?, focused: Boolean): Modifier =
+    if (color == null) this else drawBehind {
+        drawBrackets(color, (if (focused) 16.dp else 11.dp).toPx(), (if (focused) 3.dp else 1.5.dp).toPx())
+    }
+
+private fun DrawScope.drawBrackets(color: Color, arm: Float, thickness: Float) {
+    val across = minOf(arm, size.width)
+    val down = minOf(arm, size.height)
+    drawRect(color, Offset.Zero, Size(across, thickness))
+    drawRect(color, Offset.Zero, Size(thickness, down))
+    drawRect(color, Offset(size.width - across, size.height - thickness), Size(across, thickness))
+    drawRect(color, Offset(size.width - thickness, size.height - down), Size(thickness, down))
+}
 
 /** A dialog's background: solid in either menu style. */
 val dialogSurface: Color
     @Composable @ReadOnlyComposable
     get() = LocalGlass.current?.solid ?: MaterialTheme.colorScheme.surface
 
-internal fun glassPalette(accent: Color, dark: Boolean): GlassPalette {
+internal fun glassPalette(
+    accent: Color,
+    dark: Boolean,
+    style: AppSettings.MenuStyle = AppSettings.MenuStyle.FROSTED,
+): GlassPalette {
     val (hue, saturation) = hueAndSaturation(accent)
     // Muted: strong color belongs to the accent, not to a wall of background. Grays stay gray.
     val tint = (saturation * 0.55f).coerceAtMost(0.46f)
@@ -64,12 +118,14 @@ internal fun glassPalette(accent: Color, dark: Boolean): GlassPalette {
             base = tone(0f, 0.95f, 0.075f),
             glows = listOf(tone(0f, 1f, 0.19f), tone(32f, 0.85f, 0.15f), tone(-28f, 0.8f, 0.13f)),
             solid = tone(0f, 0.7f, 0.13f),
+            style = style,
         )
     } else {
         GlassPalette(
             base = tone(0f, 0.9f, 0.92f),
             glows = listOf(tone(0f, 1f, 0.82f), tone(32f, 0.9f, 0.85f), tone(-28f, 0.9f, 0.88f)),
             solid = tone(0f, 0.6f, 0.97f),
+            style = style,
         )
     }
 }

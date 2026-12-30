@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.channels
 
+import app.opentv.ui.theme.menuShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -196,10 +197,10 @@ private fun VodResultRow(name: String, posterUrl: String?, subtitle: String?, on
         Modifier
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused }
-            .clip(RoundedCornerShape(10.dp))
+            .clip(menuShape(10.dp))
             .background(if (focused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
             .then(
-                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(10.dp))
+                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, menuShape(10.dp))
                 else Modifier,
             )
             .clickable(onClick = onClick)
@@ -234,10 +235,10 @@ private fun SearchResultRow(row: ChannelsViewModel.Row, onClick: () -> Unit, onT
         Modifier
             .weight(1f)
             .onFocusChanged { focused = it.isFocused }
-            .clip(RoundedCornerShape(10.dp))
+            .clip(menuShape(10.dp))
             .background(if (focused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
             .then(
-                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(10.dp))
+                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, menuShape(10.dp))
                 else Modifier,
             )
             .combinedClickable(onClick = onClick, onLongClick = onToggleFavourite)

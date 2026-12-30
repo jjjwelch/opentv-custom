@@ -7,6 +7,9 @@
 
 package app.opentv.ui.channels
 
+import androidx.compose.ui.graphics.RectangleShape
+import app.opentv.ui.theme.brackets
+import app.opentv.ui.theme.isSciFi
 import app.opentv.ui.theme.LocalGlass
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -638,6 +641,7 @@ private fun ChannelListRow(
     onWrapDown: () -> Unit = {},
 ) {
     var focused by remember { mutableStateOf(false) }
+    val shape = if (isSciFi) RectangleShape else CELL_SHAPE
     Row(
         Modifier
             .fillMaxWidth()
@@ -645,10 +649,10 @@ private fun ChannelListRow(
             .background(
                 if (isSelected) MaterialTheme.colorScheme.primaryContainer
                 else MaterialTheme.colorScheme.surface,
-                CELL_SHAPE,
+                shape,
             )
             .then(
-                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CELL_SHAPE)
+                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, shape)
                 else Modifier,
             )
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -785,7 +789,7 @@ private fun TimeHeader(windowStartMillis: Long, scroll: androidx.compose.foundat
                 clock,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = if (isSciFi) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
             )
         }
@@ -843,6 +847,7 @@ private fun GuideRow(
     // Focus (the d-pad border) just moves the highlight. Selection (the filled cell) is the
     // channel the preview is playing — it only changes when you press OK.
     var focused by remember { mutableStateOf(false) }
+    val sciFi = isSciFi
 
     Row(
         Modifier
@@ -880,12 +885,22 @@ private fun GuideRow(
                         isSelected -> MaterialTheme.colorScheme.primaryContainer
                         else -> MaterialTheme.colorScheme.surface
                     },
-                    CELL_SHAPE,
+                    if (sciFi) RectangleShape else CELL_SHAPE,
                 )
                 .then(
                     if (focused) Modifier.border(
-                        2.dp, MaterialTheme.colorScheme.primary, CELL_SHAPE,
+                        if (sciFi) 1.dp else 2.dp,
+                        MaterialTheme.colorScheme.primary,
+                        if (sciFi) RectangleShape else CELL_SHAPE,
                     ) else Modifier,
+                )
+                .brackets(
+                    when {
+                        !sciFi -> null
+                        focused -> MaterialTheme.colorScheme.onSurface
+                        else -> MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                    },
+                    focused,
                 )
                 .then(if (holdRequester != null) Modifier.focusRequester(holdRequester) else Modifier)
                 // LEFT from this leftmost column asks the host to reopen the collapsed category
@@ -1039,6 +1054,7 @@ private fun NoInfoBlock(
     onSideways: (right: Boolean) -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val sciFi = isSciFi
     Box(
         Modifier
             .width(HALF_HOUR_WIDTH * HOURS_IN_WINDOW.toFloat() * 2)
@@ -1046,8 +1062,9 @@ private fun NoInfoBlock(
             .padding(end = 3.dp)
             .background(
                 if (focused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-                BLOCK_SHAPE,
+                if (sciFi) RectangleShape else BLOCK_SHAPE,
             )
+            .brackets(blockBracket(sciFi, focused, isNow = false), focused)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onPreviewKeyEvent { event ->
                 val right = event.key == Key.DirectionRight
@@ -1075,6 +1092,14 @@ private fun NoInfoBlock(
     }
 }
 
+/** Sci-fi corner brackets for a program: bright on the cursor, plain for what's on now, faint after that. */
+@Composable
+private fun blockBracket(sciFi: Boolean, focused: Boolean, isNow: Boolean): Color? = when {
+    !sciFi -> null
+    focused -> MaterialTheme.colorScheme.onSurface
+    else -> MaterialTheme.colorScheme.primary.copy(alpha = if (isNow) 0.85f else 0.4f)
+}
+
 @Composable
 private fun ProgrammeBlock(
     title: String,
@@ -1087,6 +1112,8 @@ private fun ProgrammeBlock(
 ) {
     var focused by remember { mutableStateOf(false) }
     val glass = LocalGlass.current != null
+    val sciFi = isSciFi
+    val shape = if (sciFi) RectangleShape else BLOCK_SHAPE
     // Performance on TV boxes: a guide screen holds hundreds of these, so no `clip()` (each one
     // would get its own render layer) - the shape is drawn by background/border instead - and a
     // single focus node via `clickable` (an extra `focusable()` doubled the focus tree).
@@ -1101,14 +1128,15 @@ private fun ProgrammeBlock(
                     isNow -> MaterialTheme.colorScheme.primaryContainer
                     else -> MaterialTheme.colorScheme.surfaceVariant
                 },
-                BLOCK_SHAPE,
+                shape,
             )
+            .brackets(blockBracket(sciFi, focused, isNow), focused)
             .then(
                 // On glass the tint alone marks what's on now.
                 if (focused || (isNow && !glass)) Modifier.border(
                     if (focused) 2.dp else 1.dp,
                     MaterialTheme.colorScheme.primary,
-                    BLOCK_SHAPE,
+                    shape,
                 ) else Modifier,
             )
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)

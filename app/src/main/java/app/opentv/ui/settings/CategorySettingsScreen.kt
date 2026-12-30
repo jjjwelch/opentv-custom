@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.settings
 
+import app.opentv.ui.theme.menuShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -241,10 +242,10 @@ private fun CategorySourceChip(
         color = fg,
         modifier = Modifier
             .onFocusChanged { focused = it.isFocused }
-            .clip(RoundedCornerShape(8.dp))
+            .clip(menuShape(8.dp))
             .background(bg)
             .then(
-                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(8.dp))
+                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, menuShape(8.dp))
                 else Modifier,
             )
             .clickable(onClick = onClick)
@@ -267,11 +268,11 @@ private fun CategoryRow(
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused }
             .then(
-                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
+                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, menuShape(12.dp))
                 else Modifier,
             )
             .alpha(if (item.isHidden) 0.6f else 1f),
-        shape = RoundedCornerShape(12.dp),
+        shape = menuShape(12.dp),
         colors = CardDefaults.cardColors(
             containerColor = if (focused) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
             else MaterialTheme.colorScheme.surfaceVariant,
