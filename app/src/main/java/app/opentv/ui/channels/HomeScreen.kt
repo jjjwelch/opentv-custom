@@ -5,6 +5,15 @@
  */
 package app.opentv.ui.channels
 
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.first
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.runtime.snapshotFlow
+import app.opentv.ui.keyToDigit
+import app.opentv.ui.appendDigit
+import app.opentv.ui.NumberEntryBubble
+import app.opentv.ui.NUMBER_ENTRY_TIMEOUT_MILLIS
+import app.opentv.ui.NUMBER_ENTRY_MAX_DIGITS
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -498,9 +507,84 @@ fun HomeScreen(
         }
     }
 
+    // ---- Typing a channel number ---------------------------------------------------------------
+    // Digits collect here; when they stop (or OK is pressed, or four are in) the guide's cursor
+    // jumps to that channel. It only moves the cursor: what is playing stays as it is.
+    var numberEntry by remember { mutableStateOf("") }
+    var numberMessage by remember { mutableStateOf<String?>(null) }
+    var numberJob by remember { mutableStateOf<Job?>(null) }
+    // The key that finished or cancelled an entry: the rest of that press must not do its usual job.
+    var swallowKey by remember { mutableStateOf<Key?>(null) }
+    suspend fun jumpToNumber(number: Int) {
+        fun find(list: List<ChannelsViewModel.Row>) = list.firstOrNull { it.primary.number == number }
+            ?: list.firstOrNull { row -> row.variants.any { it.number == number } }
+        var target = find(rows)
+        if (target == null && graph.catalogRepository.hasChannelNumber(number)) {
+            // It exists, but the guide is showing one category, favorites or provider: show all.
+            viewModel.selectSource(null)
+            target = withTimeoutOrNull(NUMBER_FILTER_TIMEOUT_MILLIS) {
+                find(snapshotFlow { rows }.first { find(it) != null })
+            }
+        }
+        if (target == null) {
+            numberMessage = context.getString(R.string.guide_no_channel_number, number)
+            delay(NUMBER_MESSAGE_MILLIS)
+            numberMessage = null
+            return
+        }
+        railExpanded = false
+        pendingRailFocus = false
+        pendingHeaderFocus = false
+        highlightedRow = target
+        guideFocusTargetKey = target.key
+        guideFocusRequestId++
+    }
+    fun finishNumber(waitMillis: Long) {
+        numberJob?.cancel()
+        numberMessage = null
+        numberJob = recordScope.launch {
+            delay(waitMillis)
+            val number = numberEntry.toIntOrNull()
+            numberEntry = ""
+            if (number != null) jumpToNumber(number)
+        }
+    }
+    /** True when the key was part of typing a number. */
+    fun handleNumberKey(event: KeyEvent): Boolean {
+        val down = event.type == KeyEventType.KeyDown
+        val freshPress = down && event.nativeKeyEvent.repeatCount == 0
+        if (event.key == swallowKey) {
+            if (!down || freshPress) swallowKey = null
+            if (!freshPress) return true
+        }
+        if (!down) return false
+        val digit = keyToDigit(event.key)
+        if (digit != null) {
+            if (freshPress) {
+                numberEntry = appendDigit(numberEntry, digit)
+                val full = numberEntry.length == NUMBER_ENTRY_MAX_DIGITS
+                finishNumber(if (full) NUMBER_FULL_MILLIS else NUMBER_ENTRY_TIMEOUT_MILLIS)
+            }
+            return true
+        }
+        if (numberEntry.isEmpty()) return false
+        if (event.key.isChannelMenuSelectKey()) {
+            swallowKey = event.key
+            finishNumber(0)
+            return true
+        }
+        // Anything else drops the number. Back does only that; other keys then work as usual.
+        numberJob?.cancel()
+        numberEntry = ""
+        if (event.key != Key.Back && event.key != Key.Escape) return false
+        swallowKey = event.key
+        return true
+    }
+
     Row(
         Modifier
             .fillMaxSize()
+            .onPreviewKeyEvent { handleNumberKey(it) }
             // The app shell normally treats Back on Live TV as an exit request. Consume both
             // event halves here and navigate on key-up so guide Back resumes the last watched
             // channel without leaking into either MainScreen or the newly-opened PlayerScreen.
@@ -893,6 +977,11 @@ fun HomeScreen(
                 RecordActionRow(stringResource(R.string.common_cancel)) { recordTarget = null }
             }
         }
+    }
+
+    // The number as it is typed. The app shell lays this screen out in a Box, so it sits on top.
+    (numberMessage ?: numberEntry.ifEmpty { null })?.let { text ->
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopEnd) { NumberEntryBubble(text) }
     }
 
     // The channel menu — opened by pressing OK on a channel. Watch, favourite, open elsewhere or
@@ -1362,6 +1451,15 @@ private fun EmptyState(onAddSource: () -> Unit) {
 /** UTC in the database, device zone on screen. Converted here and nowhere else. */
 private const val CHANNEL_MENU_RELEASE_TAIL_MILLIS = 300L
 private val RAIL_WIDTH = 160.dp
+
+/** A full four-digit number is taken almost at once, just long enough to see the last digit. */
+private const val NUMBER_FULL_MILLIS = 300L
+
+/** How long "No channel 123" stays up. */
+private const val NUMBER_MESSAGE_MILLIS = 2_000L
+
+/** How long to wait for the full channel list after leaving a category to reach a number. */
+private const val NUMBER_FILTER_TIMEOUT_MILLIS = 5_000L
 private const val RAIL_FOCUS_RETRY_MILLIS = 16L
 private val timeFormat = SimpleDateFormat("h:mm a", Locale.US)
 

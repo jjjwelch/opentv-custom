@@ -223,6 +223,8 @@ fun GuideGrid(
                         }
                     }
                 }
+                // Off in the icons or the video: no channel has the cursor.
+                .onFocusChanged { if (!it.hasFocus) focusedRowKey = null }
                 .focusGroup()
                 .then(heldVerticalKeys),
         ) {
@@ -281,6 +283,7 @@ fun GuideGrid(
                     onProgramme = { programme -> onProgramme(row, programme) },
                     onFocusProgramme = { programme ->
                         focusedIndex = index
+                        focusedRowKey = null // on a program, not on the channel itself
                         onFocusProgramme(row, programme)
                     },
                     onExitLeft = onExitLeftFromChannel,
@@ -351,7 +354,7 @@ fun ChannelList(
     @OptIn(ExperimentalFoundationApi::class)
     CompositionLocalProvider(LocalBringIntoViewSpec provides CenterBringIntoView) {
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().onFocusChanged { if (!it.hasFocus) focusedRowKey = null },
         state = listState,
         contentPadding = PaddingValues(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),

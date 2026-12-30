@@ -204,6 +204,9 @@ class CatalogRepository(
         seriesDao.searchLoose(SearchFold.likePattern(query), query.trim(), SEARCH_LOOSE_LIMIT)
             .map { rows -> rows.asSequence().filter { SearchFold.matches(it.name, query) }.take(SEARCH_LIMIT).toList() }
 
+    /** Whether a visible live channel has this number, whatever the guide is filtered to. */
+    suspend fun hasChannelNumber(number: Int): Boolean = channelDao.hasNumber(number)
+
     suspend fun channel(id: Long): Channel? = channelDao.byId(id)
 
     suspend fun movie(id: Long): Movie? = movieDao.byId(id)

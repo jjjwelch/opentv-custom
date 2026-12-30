@@ -58,6 +58,7 @@ no subscription and no server behind it.
 | Blue | Settings |
 | Left, from the channel list | Up to the video window, then Right for the icons |
 | Right or Back, from Categories | Close the panel and return to the icons |
+| Number keys, in the guide | Jump the cursor to that channel number |
 | Info or Menu, on a channel | Channel options |
 
 ### Playback and settings

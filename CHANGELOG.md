@@ -3,6 +3,12 @@
 Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
 Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
+## 0.14.4-23
+
+- **Type a channel number in the guide** and the cursor jumps to that channel. It goes at once after
+  four digits or when you press OK, and after two seconds otherwise. What is playing doesn't change.
+- If that channel isn't in the category being shown, the guide switches to All channels first.
+
 ## 0.14.4-22
 
 - **A channel can be in several categories.** `group-title="series;comedy"` in a playlist now lists the

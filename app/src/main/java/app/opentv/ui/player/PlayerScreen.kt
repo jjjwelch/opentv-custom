@@ -7,6 +7,10 @@
 
 package app.opentv.ui.player
 
+import app.opentv.ui.keyToDigit
+import app.opentv.ui.appendDigit
+import app.opentv.ui.NumberEntryBubble
+import app.opentv.ui.NUMBER_ENTRY_TIMEOUT_MILLIS
 import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
@@ -671,7 +675,7 @@ fun PlayerScreen(
                 when {
                     // Typing a channel number jumps to it, TiviMate-style.
                     digit != null -> {
-                        numberEntry = (numberEntry + digit).take(4)
+                        numberEntry = appendDigit(numberEntry, digit)
                         reveal(); interaction++; true
                     }
                     // Info shows the banner, and a second press expands it to the full synopsis.
@@ -739,16 +743,7 @@ fun PlayerScreen(
 
         // The channel number as you type it, top-right, until it resolves.
         if (numberEntry.isNotEmpty() && !inPip) {
-            Box(
-                Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(32.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.Black.copy(alpha = 0.82f))
-                    .padding(horizontal = 28.dp, vertical = 16.dp),
-            ) {
-                Text(numberEntry, color = Color.White, style = MaterialTheme.typography.displaySmall)
-            }
+            NumberEntryBubble(numberEntry, Modifier.align(Alignment.TopEnd))
         }
 
         // Stream health, top-left, for as long as the viewer has it switched on.
@@ -1358,19 +1353,3 @@ private const val INFO_TIMEOUT_MILLIS = 15_000L
 
 /** Progress-bar refresh while the banner is up. A minute's drift is invisible on a 4px bar. */
 private const val CLOCK_TICK_MILLIS = 20_000L
-private const val NUMBER_ENTRY_TIMEOUT_MILLIS = 2_000L
-
-/** Maps a remote's number keys (top row and numeric keypad) to a digit, or null for other keys. */
-private fun keyToDigit(key: Key): Char? = when (key) {
-    Key.Zero, Key.NumPad0 -> '0'
-    Key.One, Key.NumPad1 -> '1'
-    Key.Two, Key.NumPad2 -> '2'
-    Key.Three, Key.NumPad3 -> '3'
-    Key.Four, Key.NumPad4 -> '4'
-    Key.Five, Key.NumPad5 -> '5'
-    Key.Six, Key.NumPad6 -> '6'
-    Key.Seven, Key.NumPad7 -> '7'
-    Key.Eight, Key.NumPad8 -> '8'
-    Key.Nine, Key.NumPad9 -> '9'
-    else -> null
-}

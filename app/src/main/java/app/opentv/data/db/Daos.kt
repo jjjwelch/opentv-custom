@@ -99,6 +99,11 @@ interface SourceDao {
 
 @Dao
 interface ChannelDao {
+
+    /** Whether any channel that can be shown has this number. */
+    @Query("SELECT EXISTS(SELECT 1 FROM channels WHERE number = :number AND hidden = 0 AND $LIVE_ON)")
+    suspend fun hasNumber(number: Int): Boolean
+
     // Guide order: a playlist's channel numbers (tvg-chno) come first, lowest number at the top,
     // so renumbering a playlist re-sorts the guide on the next refresh. Channels without a number
     // follow in playlist / manual order (sortIndex), exactly as before.

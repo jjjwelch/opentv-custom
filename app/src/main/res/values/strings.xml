@@ -30,6 +30,7 @@
     <!-- ============================ Navigation rail ============================ -->
     <string name="nav_live_tv">Live TV</string>
     <string name="guide_categories_title">Categories</string>
+    <string name="guide_no_channel_number">No channel %1$d</string>
     <string name="settings_remote_title">Remote buttons</string>
     <string name="settings_remote_subtitle">Choose what the Guide and colored buttons do</string>
     <string name="remote_desc">Select a job, then press the button on your remote you want for it. The colored pills above the guide\'s icons follow what you set here.</string>
