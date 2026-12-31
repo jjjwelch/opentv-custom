@@ -7,10 +7,6 @@ package app.opentv.ui
 
 import app.opentv.ui.theme.cursorOutline
 import app.opentv.ui.theme.aeroGloss
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Column
 import app.opentv.ui.theme.isSciFi
 import app.opentv.ui.theme.menuShape
 import android.view.ViewGroup
@@ -162,27 +158,18 @@ private fun LiveVideoSurface(player: ExoPlayer) {
 }
 
 /**
- * The clear overlay's background: the live channel at full size, a little shade along the top for
- * the icons, and from [panelTop] down a tint of [tintAlpha] for the guide to be read against. The
- * picture is the same decoder the small window uses, so it costs a TV box no more than full screen.
+ * The clear overlay's background: the live channel at full size, under a tint of [tintAlpha] for
+ * the guide to be read against. The picture is the same decoder the small window uses, so it costs
+ * a TV box no more than full screen.
  */
 @Composable
-fun VideoBehindGuide(player: ExoPlayer?, tint: Color, tintAlpha: Float, panelTop: Dp) {
+fun VideoBehindGuide(player: ExoPlayer?, tint: Color, tintAlpha: Float) {
     Box(Modifier.fillMaxSize()) {
         // With nothing to play, the color theme's own background shows instead.
         if (player != null) {
             Box(Modifier.fillMaxSize().background(Color.Black)) { LiveVideoSurface(player) }
         }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(100.dp)
-                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.5f), Color.Transparent))),
-        )
-        Column(Modifier.fillMaxSize().padding(top = panelTop)) {
-            Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.3f)))
-            Box(Modifier.fillMaxSize().background(tint.copy(alpha = tintAlpha)))
-        }
+        Box(Modifier.fillMaxSize().background(tint.copy(alpha = tintAlpha)))
     }
 }
 

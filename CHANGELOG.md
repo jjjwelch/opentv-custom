@@ -3,6 +3,11 @@
 Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
 Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
+## 0.14.4-29
+
+- **Clear overlay: the guide fills the screen.** The Watch button, description, day arrows and icons
+  share one slim bar at the top, and the channel rows use all the height below it.
+
 ## 0.14.4-28
 
 - **Aero glass** menu style: glossy panels with light edges, over the same background as Frosted glass

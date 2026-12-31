@@ -605,7 +605,6 @@ fun HomeScreen(
             player = if (previewVisible && screenResumed) previewController.player else null,
             tint = MaterialTheme.colorScheme.background,
             tintAlpha = overlayTint.alpha,
-            panelTop = CLEAR_PANEL_TOP,
         )
     }
 

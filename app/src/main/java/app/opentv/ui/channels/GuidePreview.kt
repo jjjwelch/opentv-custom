@@ -315,16 +315,10 @@ private fun DayNavigation(dayLabel: String, canGoPrevDay: Boolean, onPrevDay: ()
     }
 }
 
-/** How much of the clear overlay's header is the description; the rest above it is open video. */
-private val CLEAR_INFO_HEIGHT = 74.dp
-
-/** Where the clear overlay's tinted panel begins, down from the top of the screen. */
-internal val CLEAR_PANEL_TOP = LIVE_VIDEO_HEIGHT + 24.dp - CLEAR_INFO_HEIGHT - 6.dp
-
 /**
- * The top of the guide in the clear overlay style. The video fills the screen behind (see
- * VideoBehindGuide), so there is no window here: a small Watch button stands in for it, and the
- * description is a strip along the top of the tinted panel. Same height as the other styles.
+ * The top of the guide in the clear overlay style: one slim bar, so the channels get nearly the
+ * whole screen. The video fills the screen behind (see VideoBehindGuide), so there is no window
+ * here and a small Watch button stands in for it.
  */
 @Composable
 private fun ClearGuideHeader(
@@ -339,83 +333,70 @@ private fun ClearGuideHeader(
     modifier: Modifier = Modifier,
 ) {
     val pill = RoundedCornerShape(24.dp)
-    Column(modifier.fillMaxWidth().height(LIVE_VIDEO_HEIGHT + 24.dp).padding(horizontal = 16.dp)) {
-        Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            var focused by remember { mutableStateOf(false) }
-            WatchLabel(
-                watchNumber,
-                (if (videoFocusRequester != null) Modifier.focusRequester(videoFocusRequester) else Modifier)
-                    .onFocusChanged { focused = it.isFocused }
-                    .clip(pill)
-                    .background(CLEAR_BUTTON)
-                    .then(if (focused) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, pill) else Modifier)
-                    .clickable(onClick = onWatch)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            )
-            Spacer(Modifier.width(12.dp))
-            Box(Modifier.background(CLEAR_BUTTON, pill)) { dayNavigation() }
-            Spacer(Modifier.weight(1f))
-            actions()
-        }
-        Spacer(Modifier.weight(1f))
-        Column(Modifier.fillMaxWidth().height(CLEAR_INFO_HEIGHT)) {
+    Row(
+        modifier.fillMaxWidth().height(CLEAR_BAR_HEIGHT).padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        var focused by remember { mutableStateOf(false) }
+        WatchLabel(
+            watchNumber,
+            (if (videoFocusRequester != null) Modifier.focusRequester(videoFocusRequester) else Modifier)
+                .onFocusChanged { focused = it.isFocused }
+                .clip(pill)
+                .background(CLEAR_BUTTON)
+                .then(if (focused) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, pill) else Modifier)
+                .clickable(onClick = onWatch)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+        )
+        Spacer(Modifier.width(16.dp))
+        // What the cursor is on: channel, program, then a line about it.
+        Column(Modifier.weight(1f)) {
             if (row == null) {
                 Text(
                     stringResource(R.string.guide_highlight_hint),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 2,
                 )
                 return@Column
             }
             val live = shown != null && nowMillis in shown.startUtcMillis until shown.endUtcMillis
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                listOfNotNull(row.primary.number?.toString(), row.shownName).joinToString("  "),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                if (shown == null) stringResource(R.string.guide_no_info_channel)
+                else "${formatTime(shown.startUtcMillis)}–${formatTime(shown.endUtcMillis)}   ${shown.title}",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val about = listOfNotNull(
+                shown?.takeIf { !live }?.let { upcomingLabel(it.startUtcMillis, nowMillis) },
+                shown?.description?.takeIf { it.isNotBlank() },
+            ).joinToString("  ·  ")
+            if (about.isNotEmpty()) {
                 Text(
-                    listOfNotNull(row.primary.number?.toString(), row.shownName).joinToString("  "),
-                    style = MaterialTheme.typography.headlineSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                Spacer(Modifier.width(18.dp))
-                Text(
-                    if (shown == null) stringResource(R.string.guide_no_info_channel)
-                    else "${formatTime(shown.startUtcMillis)}–${formatTime(shown.endUtcMillis)}   ${shown.title}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(2f, fill = false),
-                )
-                if (shown != null && !live) {
-                    Spacer(Modifier.width(18.dp))
-                    Text(
-                        upcomingLabel(shown.startUtcMillis, nowMillis),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                    )
-                }
-            }
-            shown?.description?.takeIf { it.isNotBlank() }?.let { synopsis ->
-                Spacer(Modifier.height(3.dp))
-                Text(
-                    synopsis,
+                    about,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            if (shown != null && live) {
-                Spacer(Modifier.height(6.dp))
-                LinearProgressIndicator(
-                    progress = { shown.progressAt(nowMillis) },
-                    modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
-                )
-            }
         }
+        Spacer(Modifier.width(12.dp))
+        dayNavigation()
+        actions()
     }
 }
+
+private val CLEAR_BAR_HEIGHT = 76.dp
 
 private val CLEAR_ICON = RoundedCornerShape(12.dp)
 
