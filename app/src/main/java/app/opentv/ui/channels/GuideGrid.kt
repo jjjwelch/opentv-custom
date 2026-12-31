@@ -856,6 +856,8 @@ private fun GuideRow(
     val sciFi = isSciFi
     val gloss = aeroGloss
     val shape = guideCellShape()
+    // With many rows on screen there is only room for one line of text.
+    val slim = rowHeight < SLIM_ROW_HEIGHT
 
     Row(
         Modifier
@@ -949,7 +951,7 @@ private fun GuideRow(
             val logoUrl = row.primary.logoUrl
             var logoShown by remember(logoUrl) { mutableStateOf(false) }
             Box(
-                Modifier.weight(1f).fillMaxHeight().padding(vertical = 6.dp),
+                Modifier.weight(1f).fillMaxHeight().padding(vertical = if (slim) 3.dp else 6.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 if (!logoUrl.isNullOrBlank()) {
@@ -971,7 +973,7 @@ private fun GuideRow(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        if (row.variants.size > 1) {
+                        if (row.variants.size > 1 && !slim) {
                             Text(
                                 stringResource(R.string.guide_qualities_count, row.variants.size),
                                 style = MaterialTheme.typography.bodyMedium,
@@ -1040,6 +1042,7 @@ private fun GuideRow(
                     ProgrammeBlock(
                         title = programme.title,
                         width = drawnWidth,
+                        titleLines = if (slim) 1 else 2,
                         isNow = isNow,
                         progress = if (isNow) programme.progressAt(nowMillis) else 0f,
                         onClick = { onProgramme(programme) },
@@ -1116,6 +1119,7 @@ private fun blockBracket(sciFi: Boolean, focused: Boolean, isNow: Boolean): Colo
 private fun ProgrammeBlock(
     title: String,
     width: Dp,
+    titleLines: Int,
     isNow: Boolean,
     progress: Float,
     onClick: () -> Unit,
@@ -1168,7 +1172,7 @@ private fun ProgrammeBlock(
                 isNow -> MaterialTheme.colorScheme.onPrimaryContainer
                 else -> MaterialTheme.colorScheme.onSurface
             },
-            maxLines = 2,
+            maxLines = titleLines,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.align(Alignment.CenterStart).padding(horizontal = 8.dp),
         )
@@ -1350,6 +1354,9 @@ private const val HOURS_IN_WINDOW = 24
 private const val HALF_HOUR_MS = 30 * 60 * 1000L
 private val CHANNEL_COLUMN = 220.dp
 private val ROW_HEIGHT = 64.dp
+
+/** Below this, a row fits one line of a program's title instead of two. */
+private val SLIM_ROW_HEIGHT = 38.dp
 /**
  * When the last Up/Down press arrived. While a direction is held (a key repeat, or presses closer
  * together than [HELD_GAP_MILLIS]) GuideGrid moves row to row itself, one per frame; a single press

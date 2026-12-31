@@ -3,6 +3,12 @@
 Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
 Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
+## 0.14.4-30
+
+- **Guide rows on screen now goes up to 10.** Where rows get thin, titles take one line instead of two.
+- **Clear overlay: more room for the program info.** Larger channel and program lines, and a two-line
+  description across the full width.
+
 ## 0.14.4-29
 
 - **Clear overlay: the guide fills the screen.** The Watch button, description, day arrows and icons

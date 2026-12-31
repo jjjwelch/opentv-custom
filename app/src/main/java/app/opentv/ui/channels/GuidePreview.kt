@@ -333,70 +333,72 @@ private fun ClearGuideHeader(
     modifier: Modifier = Modifier,
 ) {
     val pill = RoundedCornerShape(24.dp)
-    Row(
-        modifier.fillMaxWidth().height(CLEAR_BAR_HEIGHT).padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        var focused by remember { mutableStateOf(false) }
-        WatchLabel(
-            watchNumber,
-            (if (videoFocusRequester != null) Modifier.focusRequester(videoFocusRequester) else Modifier)
-                .onFocusChanged { focused = it.isFocused }
-                .clip(pill)
-                .background(CLEAR_BUTTON)
-                .then(if (focused) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, pill) else Modifier)
-                .clickable(onClick = onWatch)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-        )
-        Spacer(Modifier.width(16.dp))
-        // What the cursor is on: channel, program, then a line about it.
-        Column(Modifier.weight(1f)) {
-            if (row == null) {
+    val live = shown != null && nowMillis in shown.startUtcMillis until shown.endUtcMillis
+    Column(modifier.fillMaxWidth().height(CLEAR_BAR_HEIGHT).padding(horizontal = 12.dp)) {
+        Row(Modifier.fillMaxWidth().height(CLEAR_BUTTONS_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+            var focused by remember { mutableStateOf(false) }
+            WatchLabel(
+                watchNumber,
+                (if (videoFocusRequester != null) Modifier.focusRequester(videoFocusRequester) else Modifier)
+                    .onFocusChanged { focused = it.isFocused }
+                    .clip(pill)
+                    .background(CLEAR_BUTTON)
+                    .then(if (focused) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, pill) else Modifier)
+                    .clickable(onClick = onWatch)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+            Spacer(Modifier.width(16.dp))
+            // What the cursor is on: the channel, then the program.
+            Column(Modifier.weight(1f)) {
+                if (row == null) {
+                    Text(
+                        stringResource(R.string.guide_highlight_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                    )
+                    return@Column
+                }
                 Text(
-                    stringResource(R.string.guide_highlight_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
+                    listOfNotNull(row.primary.number?.toString(), row.shownName).joinToString("  "),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-                return@Column
-            }
-            val live = shown != null && nowMillis in shown.startUtcMillis until shown.endUtcMillis
-            Text(
-                listOfNotNull(row.primary.number?.toString(), row.shownName).joinToString("  "),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                if (shown == null) stringResource(R.string.guide_no_info_channel)
-                else "${formatTime(shown.startUtcMillis)}–${formatTime(shown.endUtcMillis)}   ${shown.title}",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            val about = listOfNotNull(
-                shown?.takeIf { !live }?.let { upcomingLabel(it.startUtcMillis, nowMillis) },
-                shown?.description?.takeIf { it.isNotBlank() },
-            ).joinToString("  ·  ")
-            if (about.isNotEmpty()) {
+                Spacer(Modifier.height(2.dp))
                 Text(
-                    about,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    if (shown == null) stringResource(R.string.guide_no_info_channel)
+                    else "${formatTime(shown.startUtcMillis)}–${formatTime(shown.endUtcMillis)}   ${shown.title}",
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            Spacer(Modifier.width(12.dp))
+            dayNavigation()
+            actions()
         }
-        Spacer(Modifier.width(12.dp))
-        dayNavigation()
-        actions()
+        // The description has the full width to itself, under the buttons.
+        val about = listOfNotNull(
+            shown?.takeIf { !live }?.let { upcomingLabel(it.startUtcMillis, nowMillis) },
+            shown?.description?.takeIf { it.isNotBlank() },
+        ).joinToString("  ·  ")
+        if (row != null && about.isNotEmpty()) {
+            Text(
+                about,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp),
+            )
+        }
     }
 }
 
-private val CLEAR_BAR_HEIGHT = 76.dp
+private val CLEAR_BUTTONS_HEIGHT = 70.dp
+private val CLEAR_BAR_HEIGHT = 112.dp
 
 private val CLEAR_ICON = RoundedCornerShape(12.dp)
 

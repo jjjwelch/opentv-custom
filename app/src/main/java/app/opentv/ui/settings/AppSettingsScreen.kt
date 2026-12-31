@@ -397,7 +397,7 @@ fun AppSettingsScreen(
                 stringResource(R.string.settings_guide_rows_title),
                 style = MaterialTheme.typography.titleMedium,
             )
-            for (n in 4..7) {
+            for (n in settings.guideRowChoices) {
                 ThemeOption(
                     stringResource(R.string.settings_guide_rows_option, n),
                     guideRows == n,

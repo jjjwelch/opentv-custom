@@ -101,8 +101,9 @@ class AppSettings private constructor(context: Context) {
      */
     enum class ChannelLayout { GRID, LIST }
 
-    /** How many channel rows the guide grid shows at once (4-7). */
-    private val _guideRows = MutableStateFlow(prefs.getInt(KEY_GUIDE_ROWS, 7).coerceIn(4, 7))
+    /** How many channel rows the guide grid shows at once. */
+    val guideRowChoices = 4..10
+    private val _guideRows = MutableStateFlow(prefs.getInt(KEY_GUIDE_ROWS, 7).coerceIn(guideRowChoices))
     val guideRows: StateFlow<Int> = _guideRows.asStateFlow()
 
     private val _channelLayout = MutableStateFlow(readChannelLayout())
@@ -456,7 +457,7 @@ class AppSettings private constructor(context: Context) {
     }
 
     fun setGuideRows(rows: Int) {
-        val r = rows.coerceIn(4, 7)
+        val r = rows.coerceIn(guideRowChoices)
         prefs.edit().putInt(KEY_GUIDE_ROWS, r).apply()
         _guideRows.value = r
     }

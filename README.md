@@ -35,7 +35,7 @@ no subscription and no server behind it.
 
 ### Guide
 
-- Shows a set number of whole rows, 7 by default, or 4, 5 or 6.
+- Shows a set number of whole rows, 7 by default, or anything from 4 to 10.
 - The cursor stays in the middle while channels scroll past it. Up on the first channel wraps around
   to the last, and Down on the last wraps to the first.
 - Channels show their number and logo. The name appears only when there is no logo.
