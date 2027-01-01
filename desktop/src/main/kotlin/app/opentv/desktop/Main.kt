@@ -85,7 +85,7 @@ private val KEYS = """
 fun main(args: Array<String>) {
     // --selftest <video> <folder>: play a file, photograph the window with and without the guide, leave.
     val selfTest = args.indexOf("--selftest").takeIf { it >= 0 }?.let { args[it + 1] to File(args[it + 2]) }
-    val channel = selfTest?.let { (file, _) -> TestChannel("Self test", "238", "6036e7c385749f00075dbd3b", file) } ?: findChannel()
+    val channel = selfTest?.let { (file, _) -> TestChannel("Game Shows Pluto TV", "238", "PlutoTVGameShows.us", file) } ?: findChannel()
 
     application {
         val windowState = rememberWindowState(size = DpSize(1280.dp, 760.dp))

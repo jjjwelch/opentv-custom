@@ -103,9 +103,9 @@ fun GuideOverlay(state: GuideState, now: Long, onPick: (Row) -> Unit) {
     ) {
         Header(state, now)
         LayoutRow(Modifier.fillMaxWidth().height(28.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(clockText(now), Modifier.width(CHANNEL_WIDTH), Color.White, 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(clockText(now), Modifier.width(CHANNEL_WIDTH), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             repeat(5) { i ->
-                Text(clockText(state.windowStart + i * HALF_HOUR), Modifier.weight(1f).padding(start = 6.dp), Soft, 13.sp)
+                Text(clockText(state.windowStart + i * HALF_HOUR), Modifier.weight(1f).padding(start = 6.dp), color = Soft, fontSize = 13.sp)
             }
         }
         val rows = state.rows
