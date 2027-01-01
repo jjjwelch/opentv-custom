@@ -90,8 +90,9 @@ jobs:
             --title "Desktop test (Windows and Linux)" \
             --notes "An early test of drawing the guide over live video with libmpv. Not the finished app. Put a channel.m3u holding one channel next to the program." || true
           mkdir -p out
-          for f in shots/*; do [ -f "$f" ] && cp "$f" "out/check-${{ matrix.name }}-$(basename "$f")"; done
-          [ -f run.log ] && cp run.log "out/check-${{ matrix.name }}-run.log.txt"
+          for f in shots/*; do [ -s "$f" ] && cp "$f" "out/check-${{ matrix.name }}-$(basename "$f")"; done
+          # GitHub refuses empty files.
+          if [ -s run.log ]; then cp run.log "out/check-${{ matrix.name }}-run.log.txt"; fi
           if [ -d build/compose/binaries/main/app/IPTV-Test ]; then
             cd build/compose/binaries/main/app
             if [ "$RUNNER_OS" = Windows ]; then 7z a -mx=9 ../../../../../out/IPTV-Test-Windows.zip IPTV-Test >/dev/null
