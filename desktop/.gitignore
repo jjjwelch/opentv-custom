@@ -1,0 +1,5 @@
+.gradle/
+build/
+natives/
+.kotlin/
+channel.m3u

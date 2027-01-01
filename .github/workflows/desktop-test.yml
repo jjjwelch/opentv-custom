@@ -1,0 +1,101 @@
+# Builds the desktop test app (desktop/) for Windows and Linux, runs it on each against a generated
+# video, and puts the results on the "desktop-test" pre-release. The Android app's updater skips
+# pre-releases, so nobody is offered this by mistake.
+name: Desktop test
+
+on:
+  push:
+    branches: [desktop-test]
+    paths: ['desktop/**', '.github/workflows/desktop-test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-test
+  cancel-in-progress: true
+
+jobs:
+  video:
+    runs-on: ubuntu-22.04
+    steps:
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+          ffmpeg -v error -f lavfi -i testsrc2=size=1280x720:rate=30:duration=15 -f lavfi -i sine=440:duration=15 \
+            -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac test.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: test-video, path: test.mp4 }
+
+  build:
+    needs: video
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows }
+          - { os: ubuntu-22.04, name: Linux }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash, working-directory: desktop } }
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.14.3' }
+      - uses: actions/download-artifact@v4
+        with: { name: test-video, path: desktop }
+
+      - name: libmpv for Windows
+        if: runner.os == 'Windows'
+        run: |
+          gh release download --repo shinchiro/mpv-winbuild-cmake --pattern 'mpv-dev-x86_64-2*.7z' --output mpv-dev.7z
+          mkdir -p natives/windows-x64
+          7z e mpv-dev.7z -onatives/windows-x64 libmpv-2.dll
+          ls -l natives/windows-x64 && sha256sum natives/windows-x64/libmpv-2.dll
+      - name: libmpv for Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq libmpv1 xvfb libgl1
+
+      - name: Build
+        run: |
+          set -o pipefail
+          gradle createDistributable --stacktrace 2>&1 | tee build.log
+
+      - name: Run it
+        timeout-minutes: 3
+        run: |
+          set -o pipefail
+          APP=build/compose/binaries/main/app/IPTV-Test
+          if [ "$RUNNER_OS" = Windows ]; then
+            "$APP/IPTV-Test.exe" --selftest "$(cygpath -w "$PWD/test.mp4")" "$(cygpath -w "$PWD/shots")" 2>&1 | tee run.log
+          else
+            xvfb-run -a -s "-screen 0 1600x900x24" "$APP/bin/IPTV-Test" --selftest "$PWD/test.mp4" "$PWD/shots" 2>&1 | tee run.log
+          fi
+          ls -l shots; cat shots/*.txt
+
+      - name: Report
+        if: failure()
+        run: |
+          grep -hE '^e: |FAILED|went wrong|Exception|Error|^\[mpv' build.log run.log 2>/dev/null | head -40 > errors.txt || true
+          body=$(sed -e 's/%/%25/g' errors.txt | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Desktop ${{ matrix.name }}::${body}"
+
+      - name: Publish
+        if: always()
+        run: |
+          gh release view desktop-test >/dev/null 2>&1 || gh release create desktop-test --prerelease --target desktop-test \
+            --title "Desktop test (Windows and Linux)" \
+            --notes "An early test of drawing the guide over live video with libmpv. Not the finished app. Put a channel.m3u holding one channel next to the program." || true
+          mkdir -p out
+          for f in shots/*; do [ -f "$f" ] && cp "$f" "out/check-${{ matrix.name }}-$(basename "$f")"; done
+          [ -f run.log ] && cp run.log "out/check-${{ matrix.name }}-run.log.txt"
+          if [ -d build/compose/binaries/main/app/IPTV-Test ]; then
+            cd build/compose/binaries/main/app
+            if [ "$RUNNER_OS" = Windows ]; then 7z a -mx=9 ../../../../../out/IPTV-Test-Windows.zip IPTV-Test >/dev/null
+            else tar czf ../../../../../out/IPTV-Test-Linux.tar.gz IPTV-Test; fi
+            cd - >/dev/null
+          fi
+          ls -l out && gh release upload desktop-test out/* --clobber
