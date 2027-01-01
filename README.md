@@ -69,6 +69,21 @@ no subscription and no server behind it.
 | Hold OK, on a channel | Channel options |
 | Hold OK, on a program | Program options: reminders, catch-up |
 
+### Windows and Linux
+
+The same app, with the same screens, also builds for PCs. It takes the Android app's own source files and
+plays video with [mpv](https://mpv.io). Test builds are on the
+[desktop-test pre-release](https://github.com/jjjwelch/opentv-custom/releases/tag/desktop-test); the
+code is in [`desktop/`](desktop). Put a playlist (`.m3u`) beside the program and it is loaded on first start.
+
+| Key | Job |
+|---|---|
+| Arrows, Enter, Esc | The remote's arrows, OK and Back. Hold Enter for options |
+| F1 to F5 | Guide, Categories, Search, Refresh, Settings |
+| Page Up / Page Down | Channel up and down |
+| F11 | Full screen |
+| + / - / M | Volume and mute |
+
 ### Playback and settings
 
 - Opens on the last channel watched, full screen. Back goes to the guide. This can be turned off in

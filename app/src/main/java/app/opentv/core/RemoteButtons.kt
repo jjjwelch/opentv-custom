@@ -72,8 +72,11 @@ class RemoteButtons private constructor(context: Context) {
             else -> null
         }
 
+        /** Names for buttons that stand for something else, such as the desktop app's F1 for Guide. */
+        var ownNames: Map<Int, String> = emptyMap()
+
         /** A readable name for a button, for the settings screen. */
-        fun nameOf(keyCode: Int): String = when (keyCode) {
+        fun nameOf(keyCode: Int): String = ownNames[keyCode] ?: when (keyCode) {
             NONE -> "Not set"
             KeyEvent.KEYCODE_GUIDE -> "Guide"
             KeyEvent.KEYCODE_PROG_RED -> "Red"
