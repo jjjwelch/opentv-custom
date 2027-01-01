@@ -306,8 +306,6 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
             waiting = player.get("paused-for-cache") == "yes",
             seekable = player.get("seekable") == "yes",
         )
-        // "no" and "auto" (nothing found yet) are the settings without a track.
-        player.setWholeSize(player.get("sid")?.toIntOrNull() != null)
         val bytes = ((player.get("cache-speed")?.toDoubleOrNull() ?: 0.0) * seconds).toInt()
         val dropped = (player.get("frame-drop-count")?.toLongOrNull() ?: 0) + (player.get("decoder-frame-drop-count")?.toLongOrNull() ?: 0)
         val newlyDropped = (dropped - droppedSeen).coerceAtLeast(0).toInt()

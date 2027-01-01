@@ -78,7 +78,11 @@ class SelfTest(private val video: File, private val shots: File) {
                 controller.player.tell("set", "sub-ass-override", override)
                 controller.player.tell("seek", "3", "absolute")
                 delay(1_500)
-                photograph(window, "02-captions-$name")
+                // Several, since a fault in handing frames over shows only now and then.
+                repeat(4) { n ->
+                    photograph(window, "02-captions-$name-$n")
+                    delay(230)
+                }
             }
             controller.player.tell("sub-remove")
             captions.delete()
