@@ -220,6 +220,9 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
 
     // ---- mpv's side
 
+    /** Any of mpv's own commands, for the self-test. */
+    fun tell(vararg words: String) = command { command(*words) }
+
     private fun command(action: MpvPlayer.() -> Unit) {
         if (!released) worker.execute { mpv?.let { runCatching { it.action() } } }
     }

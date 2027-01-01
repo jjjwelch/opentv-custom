@@ -71,6 +71,18 @@ class SelfTest(private val video: File, private val shots: File) {
             println("after choosing a program: route ${nav.currentDestination?.route}, state ${controller.state.value}, position ${controller.player.currentPosition}")
             if (nav.currentDestination?.route != Routes.PLAYER) failed += "a program did not open the player"
             if (controller.player.frames.latest == null) failed += "no picture"
+            // Three lines of captions as they come inside an American channel's picture, the way mpv
+            // places them by itself and the way the app has it do.
+            val captions = File(shots, "captions.scc").apply { writeText("Scenarist_SCC V1.0\n\n00:00:01:00\t$CAPTIONS\n") }
+            controller.player.tell("sub-add", captions.path)
+            for ((name, override) in listOf("plain" to "scale", "ours" to "strip")) {
+                controller.player.tell("set", "sub-ass-override", override)
+                controller.player.tell("seek", "3", "absolute")
+                delay(1_500)
+                photograph(window, "02-captions-$name")
+            }
+            controller.player.tell("sub-remove")
+            captions.delete()
             press(KeyEvent.VK_ENTER)
             delay(1_500)
             photograph(window, "03-player-controls")
@@ -142,6 +154,10 @@ class SelfTest(private val video: File, private val shots: File) {
         DesktopLog.file.takeIf { it.isFile }?.copyTo(File(shots, "log.txt"), overwrite = true)
         // halt: a fault while closing must not hide what was found.
         Runtime.getRuntime().halt(if (failed.isEmpty()) 0 else 3)
+    }
+
+    private companion object {
+        const val CAPTIONS = "9420 9420 94ae 94ae 1370 1370 4920 ea75 6d70 e564 20f1 75e9 e36b ec79 2c20 6d61 7962 e520 6779 7073 7920 94d0 94d0 3e3e 204a d5c4 c745 ba20 79ef 7520 67ef f4f4 6120 7061 7920 68e9 6d20 9470 9470 70ec 61e9 6ef4 e9e6 e62c 2067 f261 7920 eaef 6720 6279 2070 7967 6d79 942f 942f"
     }
 
     private val robot = Robot()
