@@ -30,7 +30,7 @@ object DesktopStrings {
 
     fun get(id: Int): String {
         val name = name(id)
-        return translated?.single?.get(name) ?: english.single[name] ?: name
+        return translated?.single?.get(name) ?: OWN[name] ?: english.single[name] ?: name
     }
 
     fun get(id: Int, vararg args: Any?): String = if (args.isEmpty()) get(id) else String.format(Locale.getDefault(), get(id), *args)
@@ -41,6 +41,15 @@ object DesktopStrings {
         val form = (if (count == 1) forms["one"] else null) ?: forms.getValue("other")
         return if (args.isEmpty()) form else String.format(Locale.getDefault(), form, *args)
     }
+
+    /** Where the Android app's words only make sense on a television. */
+    private val OWN = mapOf(
+        "exit_body" to "The app will close.",
+        "pairing_type_on_tv" to "Type it here instead",
+        "pairing_setup_desc" to english.single.getValue("pairing_setup_desc").replace("this television", "this computer"),
+        "webmanager_desc" to english.single.getValue("webmanager_desc").replace("this TV", "this computer"),
+        "webmanager_local_only" to english.single.getValue("webmanager_local_only").replace("this television", "this computer"),
+    )
 
     private fun read(folder: String): Texts? {
         val stream = DesktopStrings::class.java.getResourceAsStream("/android/$folder/strings.xml") ?: return null

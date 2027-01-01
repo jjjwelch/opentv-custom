@@ -236,6 +236,7 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
     private val events = object : MpvPlayer.Events {
         override fun onStart() {
             if (unstarted > 0) unstarted--
+            if (unstarted == 0) frames.reopen()
         }
 
         override fun onPlaying() {

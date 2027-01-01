@@ -59,7 +59,10 @@ import app.opentv.core.AppReopen
 import app.opentv.core.AppSettings
 import app.opentv.core.ServiceLocator
 import app.opentv.core.TypedText
+import app.opentv.data.model.Source
+import app.opentv.data.model.SourceKind
 import app.opentv.data.repo.CatalogRepository
+import app.opentv.data.repo.SourceRepository
 import app.opentv.data.work.OptimiseWorker
 import app.opentv.data.work.SyncWorker
 import app.opentv.reminders.ReminderScheduler
@@ -69,11 +72,14 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
+import java.io.File
 import kotlin.system.exitProcess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import okio.Path.Companion.toOkioPath
 
 /** The television screen the Android app is laid out for. The window shows this much, at any size. */
@@ -98,6 +104,7 @@ fun main(args: Array<String>) {
             .build()
     }
     DesktopKeys.install()
+    if (selfTest == null) runCatching { useOwnPlaylist() }.onFailure { DesktopLog.write("Playlist beside the program", it) }
     startBackgroundWork()
 
     val prefs = DesktopApplication.getSharedPreferences("desktop", Context.MODE_PRIVATE)
@@ -225,11 +232,13 @@ private fun onUnusedKey(event: KeyEvent): Boolean {
         return true
     }
     // On a page with the on-screen keyboard, the real one types too.
-    if (TypedText.keys.subscriptionCount.value > 0) {
+    if (!TypedText.boxOpen && TypedText.keys.subscriptionCount.value > 0) {
         if (event.key == Key.Backspace) return TypedText.keys.tryEmit(TypedText.BACKSPACE)
         val typed = event.utf16CodePoint.toChar()
         if (typed.isLetterOrDigit() || typed == ' ' || typed in ".,'&+-") return TypedText.keys.tryEmit(typed.uppercase())
     }
+    // Letters reach a text box separately from the key itself.
+    if (TypedText.boxOpen) return false
     when (event.key) {
         Key.Equals, Key.Plus, Key.NumPadAdd -> DesktopVolume.change(5)
         Key.Minus, Key.NumPadSubtract -> DesktopVolume.change(-5)
@@ -253,6 +262,28 @@ private fun Typography.inRoboto(): Typography {
         titleLarge.r(), titleMedium.r(), titleSmall.r(), bodyLarge.r(), bodyMedium.r(), bodySmall.r(),
         labelLarge.r(), labelMedium.r(), labelSmall.r(),
     )
+}
+
+/**
+ * A playlist lying beside the program is loaded the first time, so there is nothing to set up. If
+ * the folder is moved later, the playlist is found again in its new place.
+ */
+private fun useOwnPlaylist() = runBlocking(Dispatchers.IO) {
+    val program = System.getProperty("jpackage.app-path")?.let(::File)?.parentFile ?: return@runBlocking
+    val playlist = listOfNotNull(program, program.parentFile.takeIf { program.name == "bin" })
+        .flatMap { it.listFiles().orEmpty().toList() }
+        .filter { it.isFile && it.extension.lowercase() in setOf("m3u", "m3u8") }
+        .minByOrNull { it.name } ?: return@runBlocking
+    val address = playlist.toURI().toString().replaceFirst(Regex("^file:/+"), "file:///")
+    val sources = ServiceLocator.get(DesktopApplication).sourceRepository
+    val known = sources.observeAll().first()
+    if (known.isEmpty()) {
+        sources.save(Source(name = "My channels", kind = SourceKind.M3U, url = address))
+        SyncWorker.refreshNow(DesktopApplication)
+    } else {
+        known.filter { it.url != address && SourceRepository.localFile(it.url)?.let { file -> file.name == playlist.name && !file.exists() } == true }
+            .forEach { sources.save(it.copy(url = address)) }
+    }
 }
 
 /** What the Android app does each time it starts. */

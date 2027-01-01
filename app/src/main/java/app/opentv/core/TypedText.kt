@@ -13,5 +13,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
  */
 object TypedText {
     const val BACKSPACE = "\b"
+    /** True while a text box has the keyboard, so that letters in it aren't taken for shortcuts. */
+    @Volatile var boxOpen = false
     val keys = MutableSharedFlow<String>(extraBufferCapacity = 32)
 }

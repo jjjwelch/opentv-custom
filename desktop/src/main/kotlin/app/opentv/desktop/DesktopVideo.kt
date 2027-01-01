@@ -41,10 +41,13 @@ class VideoFrames {
     var latest by mutableStateOf<Image?>(null)
         private set
 
+    private var open = true
+
     private val recent = ArrayDeque<Image>()
 
     @Synchronized
     fun show(pixels: Pointer, width: Int, height: Int, stride: Int) {
+        if (!open) return
         val info = ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.OPAQUE)
         val image = Image.makeFromPixmap(Pixmap.make(info, Pointer.nativeValue(pixels), stride))
         latest = image
@@ -53,8 +56,16 @@ class VideoFrames {
         if (recent.size > 4) recent.removeFirst().close()
     }
 
+    /** Blank until [reopen]: mpv may still be drawing the channel that was just left. */
+    @Synchronized
     fun clear() {
+        open = false
         latest = null
+    }
+
+    @Synchronized
+    fun reopen() {
+        open = true
     }
 }
 

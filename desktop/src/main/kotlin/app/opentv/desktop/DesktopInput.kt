@@ -7,8 +7,12 @@ package app.opentv.desktop
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import app.opentv.core.RemoteButtons
 import app.opentv.core.RemoteCommands
 import android.app.DesktopApplication
@@ -38,16 +42,26 @@ object DesktopBack {
 
 /** The part of the window the arrow keys move around in: the page itself, or the box open over it. */
 object DesktopFocus {
-    private val managers = mutableListOf<FocusManager>()
-    val current: FocusManager? get() = managers.lastOrNull()
+    private class Part(val focus: FocusManager, val mode: InputModeManager)
+
+    private val managers = mutableListOf<Part>()
+    val current: FocusManager? get() = managers.lastOrNull()?.focus
+
+    /** After a click Compose stops marking the selected item; the keys bring that back. */
+    @OptIn(ExperimentalComposeUiApi::class)
+    fun keysInUse() {
+        managers.lastOrNull()?.mode?.let { if (it.inputMode != InputMode.Keyboard) it.requestInputMode(InputMode.Keyboard) }
+    }
     val boxOpen: Boolean get() = managers.size > 1
 
     @Composable
     fun Register() {
-        val manager = LocalFocusManager.current
-        DisposableEffect(manager) {
-            managers += manager
-            onDispose { managers -= manager }
+        val focus = LocalFocusManager.current
+        val mode = LocalInputModeManager.current
+        DisposableEffect(focus, mode) {
+            val part = Part(focus, mode)
+            managers += part
+            onDispose { managers -= part }
         }
     }
 }
@@ -100,6 +114,7 @@ object DesktopKeys : KeyEventDispatcher {
 
     private fun pressed(event: KeyEvent): Boolean {
         eventAt = System.nanoTime() / 1_000_000
+        DesktopFocus.keysInUse()
         // Linux reports a held key as let go and pressed again, over and over.
         heldRelease?.stop()
         heldRelease = null

@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.VisualTransformation
+import app.opentv.core.TypedText
 
 /**
  * The app's text box. On a phone or tablet it is a plain [OutlinedTextField].
@@ -77,6 +79,11 @@ fun RemoteTextField(
         editing = false
         keyboard?.hide()
         runCatching { restFocus.requestFocus() }
+    }
+
+    DisposableEffect(editing) {
+        if (editing) TypedText.boxOpen = true
+        onDispose { if (editing) TypedText.boxOpen = false }
     }
 
     LaunchedEffect(editing) {
