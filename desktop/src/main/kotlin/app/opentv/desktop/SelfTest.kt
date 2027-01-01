@@ -131,6 +131,9 @@ class SelfTest(private val video: File, private val shots: File) {
             DesktopKeys.onFullScreen()
             delay(3_000)
             photograph(window, "31-fullscreen")
+            val screen = window.graphicsConfiguration.bounds
+            println("full screen: window ${window.bounds}, screen $screen")
+            if (window.width < screen.width || window.height < screen.height) failed += "full screen does not fill the screen"
         } catch (e: Throwable) {
             e.printStackTrace()
             failed += e.toString()

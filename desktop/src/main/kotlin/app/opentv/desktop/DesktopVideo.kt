@@ -14,6 +14,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.onSizeChanged
@@ -85,6 +88,9 @@ internal fun MpvPicture(view: PlayerView, modifier: Modifier) {
         val width = image.width * x
         val height = image.height * y
         val target = Rect.makeXYWH((size.width - width) / 2, (size.height - height) / 2, width, height)
+        // mpv leaves the see-through part of each dot empty, which some graphics drivers take at its
+        // word: without black underneath, whatever is behind the picture would shine through.
+        drawRect(Color.Black, Offset(target.left, target.top), Size(width, height))
         drawIntoCanvas {
             it.nativeCanvas.drawImageRect(
                 image, Rect.makeWH(image.width.toFloat(), image.height.toFloat()), target, SamplingMode.LINEAR, null, true,
