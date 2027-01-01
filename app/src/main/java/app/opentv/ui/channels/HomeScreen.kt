@@ -270,10 +270,14 @@ fun HomeScreen(
         pendingRailFocus = false
         focusGuideAfterPick = true
     }
-    // Settings keeps the preview playing: tell the shared player the settings screen will take it.
+    // Settings and Search keep the preview playing: tell the shared player the next screen will take it.
     fun openSettings() {
         liveSession.prepareHandoff(LivePlaybackSession.Surface.SETTINGS)
         onOpenSettings()
+    }
+    fun openSearch() {
+        liveSession.prepareHandoff(LivePlaybackSession.Surface.SETTINGS)
+        onOpenSearch()
     }
     val railFocusCategoryKey = remember(selectedCategory, categories) {
         selectedCategory?.takeIf { selected -> categories.any { it.key == selected } }
@@ -599,14 +603,6 @@ fun HomeScreen(
     }
 
     val clearOverlay = isClearOverlay
-    val overlayTint by settings.overlayTint.collectAsState()
-    if (clearOverlay && rows.isNotEmpty()) {
-        app.opentv.ui.VideoBehindGuide(
-            player = if (previewVisible && screenResumed) previewController.player else null,
-            tint = MaterialTheme.colorScheme.background,
-            tintAlpha = overlayTint.alpha,
-        )
-    }
 
     Row(
         Modifier
@@ -791,7 +787,7 @@ fun HomeScreen(
                     Spacer(Modifier.weight(1f))
                     GuideHeaderActions(
                         onCategories = { if (railExpanded) closeCategories() else openCategories() },
-                        onOpenSearch = onOpenSearch,
+                        onOpenSearch = ::openSearch,
                         onRefresh = onRefresh,
                         onOpenSettings = ::openSettings,
                         categoriesFocusRequester = headerFocusRequester,
@@ -836,7 +832,7 @@ fun HomeScreen(
                     onWatch = { (previewChannel ?: highlightedRow?.primary)?.let { goFullscreen(it) } },
                     onRefresh = onRefresh,
                     onOpenSettings = ::openSettings,
-                    onOpenSearch = onOpenSearch,
+                    onOpenSearch = ::openSearch,
                     onOpenCategories = { if (railExpanded) closeCategories() else openCategories() },
                     headerFocusRequester = headerFocusRequester,
                     onHeaderFocusChanged = { headerHasFocus = it },

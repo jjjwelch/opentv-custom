@@ -180,7 +180,7 @@
     <string name="settings_overlay_tint_light">Light: more of the picture shows</string>
     <string name="settings_overlay_tint_medium">Medium</string>
     <string name="settings_overlay_tint_dark">Dark: easiest to read</string>
-    <string name="settings_overlay_note">The channel fills the screen behind the guide. This style is always dark, and needs the guide\'s video preview turned on.</string>
+    <string name="settings_overlay_note">The channel fills the screen behind the guide, Search and Settings. This style is always dark, and needs the guide\'s video preview turned on.</string>
     <string name="settings_menu_style_solid">Solid</string>
     <string name="settings_color_theme_title">Color theme</string>
     <string name="settings_color_theme_blue">Classic blue</string>
@@ -426,7 +426,8 @@
 
     <!-- ============================ Search ============================ -->
     <string name="search_type_name">Type a name</string>
-    <string name="search_start_hint">Start typing to search channels, movies and shows.</string>
+    <string name="search_channel_number">Channel %1$d</string>
+    <string name="search_start_hint">Start typing to search channels.</string>
     <string name="search_no_results">No results for “%1$s”.</string>
 
     <!-- ============================ On-screen keyboard ============================ -->

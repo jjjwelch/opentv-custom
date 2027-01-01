@@ -5,6 +5,9 @@
  */
 package app.opentv.ui
 
+import app.opentv.ui.theme.isClearOverlay
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.focus.onFocusChanged
 import app.opentv.ui.theme.cursorOutline
 import app.opentv.ui.theme.aeroGloss
 import app.opentv.ui.theme.isSciFi
@@ -158,23 +161,42 @@ private fun LiveVideoSurface(player: ExoPlayer) {
 }
 
 /**
- * The clear overlay's background: the live channel at full size, under a tint of [tintAlpha] for
- * the guide to be read against. The picture is the same decoder the small window uses, so it costs
- * a TV box no more than full screen.
+ * The clear overlay's background: the live channel at full size, tinted so that what is drawn over
+ * it can be read. The app shell keeps this one view behind the guide, Search and Settings alike, so
+ * going from one to another never interrupts the picture. Same decoder as the small window.
  */
 @Composable
-fun VideoBehindGuide(player: ExoPlayer?, tint: Color, tintAlpha: Float) {
-    Box(Modifier.fillMaxSize()) {
-        // With nothing to play, the color theme's own background shows instead.
-        if (player != null) {
-            Box(Modifier.fillMaxSize().background(Color.Black)) { LiveVideoSurface(player) }
-        }
-        Box(Modifier.fillMaxSize().background(tint.copy(alpha = tintAlpha)))
+fun LiveVideoBackdrop() {
+    val context = LocalContext.current
+    val graph = remember { ServiceLocator.get(context) }
+    val tint by graph.settings.overlayTint.collectAsState()
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        LiveVideoSurface(graph.livePlaybackSession.controller.player)
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = tint.alpha)))
     }
 }
 
+/** Stands in for the video window where the video is the whole background: back to full screen. */
+@Composable
+fun WatchPill(watchNumber: Int?, onWatch: () -> Unit, modifier: Modifier = Modifier) {
+    var focused by remember { mutableStateOf(false) }
+    WatchLabel(
+        watchNumber,
+        modifier
+            .onFocusChanged { focused = it.isFocused }
+            .clip(WATCH_PILL)
+            .background(WATCH_PILL_FILL)
+            .then(if (focused) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, WATCH_PILL) else Modifier)
+            .clickable(onClick = onWatch)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    )
+}
+
+private val WATCH_PILL = RoundedCornerShape(24.dp)
+private val WATCH_PILL_FILL = Color(0xB8060812)
+
 /**
- * The video window on settings screens: keeps playing whatever the guide was playing (or the last
+ * The video window on Search and the settings screens: keeps playing whatever the guide was playing (or the last
  * channel watched, if nothing is), and opens it full screen when selected.
  */
 @Composable
@@ -222,16 +244,22 @@ fun SettingsLiveVideo(modifier: Modifier = Modifier) {
         }
     }
 
+    val onWatch = {
+        if (channelId != 0L) {
+            session.prepareHandoff(LivePlaybackSession.Surface.PLAYER)
+            watch(channelId)
+        }
+    }
+    if (isClearOverlay) {
+        // The picture is already behind the whole screen (LiveVideoBackdrop).
+        WatchPill(number, onWatch, modifier)
+        return
+    }
     LiveVideoCard(
         player = session.controller.player,
         logoUrl = logo,
         watchNumber = number,
-        onWatch = {
-            if (channelId != 0L) {
-                session.prepareHandoff(LivePlaybackSession.Surface.PLAYER)
-                watch(channelId)
-            }
-        },
+        onWatch = onWatch,
         modifier = modifier,
     )
 }

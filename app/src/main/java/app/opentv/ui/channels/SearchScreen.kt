@@ -5,6 +5,17 @@
  */
 package app.opentv.ui.channels
 
+import app.opentv.ui.theme.sciFiBrackets
+import app.opentv.ui.theme.isClearOverlay
+import app.opentv.ui.theme.glossy
+import app.opentv.ui.theme.cursorOutline
+import app.opentv.ui.theme.aeroGloss
+import app.opentv.ui.settings.HubTextButton
+import app.opentv.ui.SettingsLiveVideo
+import app.opentv.ui.ScreenHeader
+import androidx.compose.ui.unit.Dp
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.filled.Search
 import app.opentv.ui.theme.menuShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -67,16 +78,14 @@ import app.opentv.data.model.shownName
 import app.opentv.data.parser.displayTitle
 import app.opentv.ui.ChannelsViewModel
 import coil.compose.AsyncImage
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /**
  * Channel search with an on-screen keyboard.
  *
  * Android TV's default text field punts to "type on your phone", which is useless if your phone
  * isn't to hand. This screen draws its own d-pad keyboard so search works with the remote alone,
- * and shows matching channels live as you type.
+ * and shows matching channels live as you type. The channel you were watching keeps playing: in a
+ * window above the keyboard, or behind the whole screen in the clear overlay style.
  */
 @Composable
 fun SearchScreen(
@@ -85,8 +94,9 @@ fun SearchScreen(
     initialQuery: String = "",
     viewModel: ChannelsViewModel = viewModel(),
 ) {
-    // Starts with whatever a deep link (opentv://search?q=…) asked for; empty otherwise.
-    var query by remember(initialQuery) { mutableStateOf(initialQuery) }
+    // Starts with whatever a deep link (opentv://search?q=…) asked for; empty otherwise. Kept while a
+    // result is being watched, so Back returns to the same search.
+    var query by rememberSaveable(initialQuery) { mutableStateOf(initialQuery) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val externalDefault by remember { ServiceLocator.get(context).settings.externalPlayerDefault }.collectAsState()
@@ -123,8 +133,12 @@ fun SearchScreen(
                             row = row,
                             onClick = {
                                 // The "external player" setting applies here too.
-                                if (externalDefault) scope.launch { ExternalPlayer.play(context, row.primary, chooser = false) }
-                                else onPlayChannel(row.primary)
+                                if (externalDefault) {
+                                    ServiceLocator.get(context).livePlaybackSession.stop()
+                                    scope.launch { ExternalPlayer.play(context, row.primary, chooser = false) }
+                                } else {
+                                    onPlayChannel(row.primary)
+                                }
                             },
                             onToggleFavourite = toggleFavourite,
                         )
@@ -134,42 +148,104 @@ fun SearchScreen(
         }
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(horizontal = 28.dp, vertical = 20.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.nav_search), style = MaterialTheme.typography.headlineMedium)
-            Spacer(Modifier.width(20.dp))
-            Text(
-                query.ifEmpty { stringResource(R.string.search_type_name) },
-                style = MaterialTheme.typography.titleLarge,
-                color = if (query.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant
-                else MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Spacer(Modifier.width(12.dp))
-            OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
-        }
-
-        Spacer(Modifier.height(20.dp))
-
-        Row(Modifier.fillMaxSize()) {
-            OnScreenKeyboard(
-                onKey = { if (query.length < 40) query += it },
-                onSpace = { if (query.length < 40) query += " " },
-                onBackspace = { query = query.dropLast(1) },
-                onClear = { query = "" },
+    val keyboard: @Composable (Dp) -> Unit = { keySize ->
+        OnScreenKeyboard(
+            onKey = { if (query.length < 40) query += it },
+            onSpace = { if (query.length < 40) query += " " },
+            onBackspace = { query = query.dropLast(1) },
+            onClear = { query = "" },
             value = query,
-            )
+            keySize = keySize,
+            keyGap = KEY_GAP,
+        )
+    }
 
-            Spacer(Modifier.width(28.dp))
-
-            Column(Modifier.weight(1f).fillMaxSize()) { results() }
+    if (isClearOverlay) {
+        // Drawn over the full-size picture, like the guide: one slim bar, then keyboard and results.
+        Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
+            ScreenHeader(stringResource(R.string.nav_search), icon = Icons.Filled.Search) {
+                HubTextButton(stringResource(R.string.common_done), onBack)
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(Modifier.fillMaxSize()) {
+                Column(Modifier.width(keyboardWidth(CLEAR_KEY, KEY_GAP))) {
+                    SearchField(query)
+                    Spacer(Modifier.height(12.dp))
+                    keyboard(CLEAR_KEY)
+                }
+                Spacer(Modifier.width(24.dp))
+                Box(Modifier.weight(1f).fillMaxSize()) { results() }
+            }
         }
+        return
+    }
+
+    // The live window with the keyboard under it; what you've typed and the matches have the rest
+    // of the screen, top to bottom.
+    Row(Modifier.fillMaxSize().padding(horizontal = 28.dp, vertical = 20.dp)) {
+        Column(Modifier.width(keyboardWidth(KEY, KEY_GAP))) {
+            Row(Modifier.fillMaxWidth()) {
+                SettingsLiveVideo()
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(
+                        Icons.Filled.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(top = 8.dp).size(32.dp),
+                    )
+                    Text(stringResource(R.string.nav_search), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                    Spacer(Modifier.height(16.dp))
+                    HubTextButton(stringResource(R.string.common_done), onBack)
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            keyboard(KEY)
+        }
+        Spacer(Modifier.width(24.dp))
+        Column(Modifier.weight(1f).fillMaxSize()) {
+            SearchField(query)
+            Spacer(Modifier.height(12.dp))
+            results()
+        }
+    }
+}
+
+private val KEY_GAP = 6.dp
+private val KEY = 40.dp
+private val CLEAR_KEY = 44.dp
+
+/** What has been typed so far. The keyboard does the typing; this only shows it. */
+@Composable
+private fun SearchField(query: String) {
+    val shape = menuShape(12.dp)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface, shape)
+            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Filled.Search,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            // The end of a long search is the part being typed.
+            when {
+                query.isEmpty() -> stringResource(R.string.search_type_name)
+                query.length > 30 -> "…" + query.takeLast(28)
+                else -> query
+            },
+            style = MaterialTheme.typography.titleLarge,
+            color = if (query.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -190,38 +266,6 @@ private fun SectionHeader(title: String) {
     )
 }
 
-@Composable
-private fun VodResultRow(name: String, posterUrl: String?, subtitle: String?, onClick: () -> Unit) {
-    var focused by remember { mutableStateOf(false) }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .onFocusChanged { focused = it.isFocused }
-            .clip(menuShape(10.dp))
-            .background(if (focused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
-            .then(
-                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, menuShape(10.dp))
-                else Modifier,
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AsyncImage(
-            model = posterUrl,
-            contentDescription = null,
-            modifier = Modifier.size(width = 34.dp, height = 48.dp).clip(RoundedCornerShape(6.dp)),
-        )
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (!subtitle.isNullOrBlank()) {
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
-}
-
 /**
  * A channel in the results. OK plays it; a long press, or Right to the star and OK, adds it to
  * favourites or takes it off, without leaving the search. (#60)
@@ -237,8 +281,10 @@ private fun SearchResultRow(row: ChannelsViewModel.Row, onClick: () -> Unit, onT
             .onFocusChanged { focused = it.isFocused }
             .clip(menuShape(10.dp))
             .background(if (focused) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
+            .sciFiBrackets()
+            .glossy(aeroGloss, menuShape(10.dp))
             .then(
-                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, menuShape(10.dp))
+                if (focused) Modifier.border(2.dp, cursorOutline, menuShape(10.dp))
                 else Modifier,
             )
             .combinedClickable(onClick = onClick, onLongClick = onToggleFavourite)
@@ -258,13 +304,15 @@ private fun SearchResultRow(row: ChannelsViewModel.Row, onClick: () -> Unit, onT
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                row.now?.let { "${searchTime(it.startUtcMillis)}  ${it.title}" } ?: stringResource(R.string.guide_no_info),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // Search doesn't look the guide up, so there is no program to name here.
+            row.primary.number?.let { number ->
+                Text(
+                    stringResource(R.string.search_channel_number, number),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
         }
     }
     Spacer(Modifier.width(6.dp))
@@ -278,6 +326,3 @@ private fun SearchResultRow(row: ChannelsViewModel.Row, onClick: () -> Unit, onT
     }
     }
 }
-
-private val searchTimeFormat = SimpleDateFormat("h:mm a", Locale.US)
-private fun searchTime(utcMillis: Long): String = searchTimeFormat.format(Date(utcMillis))

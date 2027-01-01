@@ -5,6 +5,7 @@
  */
 package app.opentv.ui
 
+import app.opentv.ui.theme.isClearOverlay
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,7 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
 /**
- * The top of a settings screen: the live video window on the left (the channel keeps playing
+ * The top of a settings screen or Search: the live video window on the left (the channel keeps playing
  * while you're in Settings), the title beside it, and the screen's buttons on the right. The rest
  * of the screen goes underneath at full width.
  */
@@ -36,13 +37,15 @@ fun ScreenHeader(
     showVideo: Boolean = true,
     actions: @Composable () -> Unit,
 ) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+    // Over the full-size picture there is no window, just a slim bar with a Watch button.
+    val slim = isClearOverlay
+    Row(modifier.fillMaxWidth(), verticalAlignment = if (slim) Alignment.CenterVertically else Alignment.Top) {
         if (showVideo) {
             SettingsLiveVideo()
             Spacer(Modifier.width(24.dp))
         }
         Row(
-            Modifier.weight(1f).padding(top = 8.dp),
+            Modifier.weight(1f).padding(top = if (slim) 0.dp else 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) {

@@ -5,6 +5,8 @@
  */
 package app.opentv.ui.settings
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import app.opentv.ui.theme.isClearOverlay
 import app.opentv.ui.theme.cursorOutline
 import app.opentv.ui.theme.glossy
 import app.opentv.ui.theme.aeroGloss
@@ -106,6 +108,24 @@ fun SettingsHubScreen(
 
         Spacer(Modifier.height(20.dp))
 
+        if (isClearOverlay) {
+            // The picture is the background and there is no window to make room for: two columns
+            // that fill the screen, everything in view at once.
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                entries.chunked(2).forEach { pair ->
+                    Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { entry ->
+                            HubRow(entry, returnFocus.item(entry.title).weight(1f).fillMaxHeight(), slim = true) {
+                                returnFocus.opening(entry.title)
+                                entry.onClick()
+                            }
+                        }
+                    }
+                }
+            }
+            return@Column
+        }
+
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.widthIn(max = 760.dp),
@@ -128,7 +148,7 @@ private data class HubEntry(
 )
 
 @Composable
-private fun HubRow(entry: HubEntry, modifier: Modifier, onClick: () -> Unit) {
+private fun HubRow(entry: HubEntry, modifier: Modifier, slim: Boolean = false, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Row(
         modifier
@@ -146,7 +166,7 @@ private fun HubRow(entry: HubEntry, modifier: Modifier, onClick: () -> Unit) {
                 else Modifier,
             )
             .clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 16.dp),
+            .padding(horizontal = 18.dp, vertical = if (slim) 4.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -167,6 +187,8 @@ private fun HubRow(entry: HubEntry, modifier: Modifier, onClick: () -> Unit) {
             Text(
                 entry.subtitle,
                 style = MaterialTheme.typography.bodyMedium,
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 color = if (focused) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                 else MaterialTheme.colorScheme.onSurfaceVariant,
             )

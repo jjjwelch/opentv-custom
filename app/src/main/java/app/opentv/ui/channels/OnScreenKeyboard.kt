@@ -5,6 +5,11 @@
  */
 package app.opentv.ui.channels
 
+import app.opentv.ui.theme.cursorOutline
+import app.opentv.ui.theme.aeroGloss
+import app.opentv.ui.theme.glossy
+import app.opentv.ui.theme.sciFiBrackets
+import androidx.compose.ui.unit.Dp
 import app.opentv.ui.theme.menuShape
 import android.content.ClipboardManager
 import android.content.Context
@@ -60,6 +65,8 @@ internal fun OnScreenKeyboard(
     onBackspace: () -> Unit,
     onClear: () -> Unit,
     value: String? = null,
+    keySize: Dp = 48.dp,
+    keyGap: Dp = 8.dp,
 ) {
     val context = LocalContext.current
     val useSystemKeyboard by remember { AppSettings.get(context) }.systemKeyboard.collectAsState()
@@ -74,7 +81,7 @@ internal fun OnScreenKeyboard(
             },
             singleLine = true,
             placeholder = { Text(stringResource(R.string.kbd_system_hint)) },
-            modifier = Modifier.width(SYSTEM_BOX_WIDTH.dp).focusRequester(box),
+            modifier = Modifier.width(keyboardWidth(keySize, keyGap)).focusRequester(box),
         )
         LaunchedEffect(Unit) { runCatching { box.requestFocus() } }
         return
@@ -83,24 +90,28 @@ internal fun OnScreenKeyboard(
     val keyRows = listOf("1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM")
     val firstKey = remember { FocusRequester() }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(keyGap)) {
         keyRows.forEachIndexed { rowIndex, line ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(keyGap)) {
                 line.forEachIndexed { colIndex, ch ->
                     KeyCap(
                         label = ch.toString(),
+                        size = keySize,
+                        gap = keyGap,
                         focusRequester = if (rowIndex == 0 && colIndex == 0) firstKey else null,
                         onClick = { onKey(ch.toString()) },
                     )
                 }
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            KeyCap(label = stringResource(R.string.kbd_space), wide = 3, onClick = onSpace)
+        Row(horizontalArrangement = Arrangement.spacedBy(keyGap)) {
+            KeyCap(label = stringResource(R.string.kbd_space), size = keySize, gap = keyGap, wide = 3, onClick = onSpace)
             // Paste the clipboard through the same onKey callback the letter keys use, so it lands
             // in whatever field this keyboard is driving. Empty clipboard just says so, no crash.
             KeyCap(
                 label = stringResource(R.string.kbd_paste),
+                size = keySize,
+                gap = keyGap,
                 wide = 2,
                 onClick = {
                     val pasted = readClipboardText(context)
@@ -108,20 +119,22 @@ internal fun OnScreenKeyboard(
                     else Toast.makeText(context, context.getString(R.string.kbd_clipboard_empty), Toast.LENGTH_SHORT).show()
                 },
             )
-            KeyCap(label = stringResource(R.string.kbd_del), icon = true, wide = 2, onClick = onBackspace)
-            KeyCap(label = stringResource(R.string.kbd_clear), wide = 2, onClick = onClear)
+            KeyCap(label = stringResource(R.string.kbd_del), size = keySize, gap = keyGap, icon = true, wide = 2, onClick = onBackspace)
+            KeyCap(label = stringResource(R.string.kbd_clear), size = keySize, gap = keyGap, wide = 2, onClick = onClear)
         }
     }
 
     LaunchedEffect(Unit) { runCatching { firstKey.requestFocus() } }
 }
 
-/** As wide as the ten-key rows it replaces, so the results beside it don't jump. */
-private const val SYSTEM_BOX_WIDTH = 552
+/** Ten keys across. */
+internal fun keyboardWidth(keySize: Dp, keyGap: Dp): Dp = keySize * 10 + keyGap * 9
 
 @Composable
 private fun KeyCap(
     label: String,
+    size: Dp,
+    gap: Dp,
     onClick: () -> Unit,
     wide: Int = 1,
     icon: Boolean = false,
@@ -132,14 +145,16 @@ private fun KeyCap(
     val fg = if (focused) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
     Box(
         Modifier
-            .height(48.dp)
-            .width((48 * wide + (wide - 1) * 8).dp)
+            .height(size)
+            .width(size * wide + gap * (wide - 1))
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .clip(menuShape(8.dp))
             .background(bg)
+            .sciFiBrackets(arm = 8.dp)
+            .glossy(aeroGloss, menuShape(8.dp))
             .then(
-                if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, menuShape(8.dp))
+                if (focused) Modifier.border(2.dp, cursorOutline, menuShape(8.dp))
                 else Modifier,
             )
             .clickable(onClick = onClick),

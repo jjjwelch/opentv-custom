@@ -9,7 +9,7 @@ import app.opentv.ui.theme.menuShape
 import app.opentv.ui.theme.glossy
 import app.opentv.ui.theme.aeroGloss
 import androidx.compose.ui.graphics.RectangleShape
-import app.opentv.ui.WatchLabel
+import app.opentv.ui.WatchPill
 import app.opentv.ui.theme.sciFiBrackets
 import app.opentv.ui.theme.isClearOverlay
 import app.opentv.ui.theme.isSciFi
@@ -317,7 +317,7 @@ private fun DayNavigation(dayLabel: String, canGoPrevDay: Boolean, onPrevDay: ()
 
 /**
  * The top of the guide in the clear overlay style: one slim bar, so the channels get nearly the
- * whole screen. The video fills the screen behind (see VideoBehindGuide), so there is no window
+ * whole screen. The video fills the screen behind (see LiveVideoBackdrop), so there is no window
  * here and a small Watch button stands in for it.
  */
 @Composable
@@ -332,20 +332,13 @@ private fun ClearGuideHeader(
     actions: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val pill = RoundedCornerShape(24.dp)
     val live = shown != null && nowMillis in shown.startUtcMillis until shown.endUtcMillis
     Column(modifier.fillMaxWidth().height(CLEAR_BAR_HEIGHT).padding(horizontal = 12.dp)) {
         Row(Modifier.fillMaxWidth().height(CLEAR_BUTTONS_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
-            var focused by remember { mutableStateOf(false) }
-            WatchLabel(
+            WatchPill(
                 watchNumber,
-                (if (videoFocusRequester != null) Modifier.focusRequester(videoFocusRequester) else Modifier)
-                    .onFocusChanged { focused = it.isFocused }
-                    .clip(pill)
-                    .background(CLEAR_BUTTON)
-                    .then(if (focused) Modifier.border(3.dp, MaterialTheme.colorScheme.primary, pill) else Modifier)
-                    .clickable(onClick = onWatch)
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                onWatch,
+                if (videoFocusRequester != null) Modifier.focusRequester(videoFocusRequester) else Modifier,
             )
             Spacer(Modifier.width(16.dp))
             // What the cursor is on: the channel, then the program.

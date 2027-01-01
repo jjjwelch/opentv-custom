@@ -45,7 +45,7 @@ no subscription and no server behind it.
   the video window and stays in the guide.
 - Channels with no guide info can be highlighted and selected the same way.
 - Five menu styles: Frosted glass, Aero glass, Sci-fi glass, Clear overlay (the channel fills the screen
-  behind the guide) and Solid. The glass styles take their background from the color theme.
+  behind the guide, Search and Settings) and Solid. The glass styles take their background from the color theme.
 - Live clock and 12-hour times.
 - Holding Up or Down no longer freezes the app.
 

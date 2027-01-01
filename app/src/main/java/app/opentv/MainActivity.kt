@@ -281,6 +281,12 @@ object Routes {
     // the player can look up the way a channel is.
     const val VOD_PLAYER = "vod?key={key}&url={url}&title={title}&ua={ua}"
 
+    /** Besides the guide, the screens the clear overlay style draws over the live picture. */
+    val overVideo = setOf(
+        SEARCH, SETTINGS_HUB, PROVIDERS, EPG_SETTINGS, CHANNELS, CATEGORIES, WEB_MANAGER,
+        APP_SETTINGS, REMOTE_BUTTONS, PARENTAL, DIAGNOSTICS, ABOUT,
+    )
+
     fun player(channelId: Long) = "player/$channelId"
     fun search(query: String = "") = "search?q=${java.net.URLEncoder.encode(query, "UTF-8")}"
     fun editSource(sourceId: Long) = "edit-source/$sourceId"
@@ -412,8 +418,11 @@ private fun OpenTvRoot() {
                     goToGuide()
                     app.opentv.core.RemoteCommands.openCategories.value = true
                 }
-                app.opentv.core.RemoteAction.SEARCH -> navController.navigate(Routes.search()) {
-                    popUpTo(Routes.SEARCH) { inclusive = true }
+                app.opentv.core.RemoteAction.SEARCH -> {
+                    graph.livePlaybackSession.prepareHandoff(app.opentv.player.LivePlaybackSession.Surface.SETTINGS)
+                    navController.navigate(Routes.search()) {
+                        popUpTo(Routes.SEARCH) { inclusive = true }
+                    }
                 }
                 app.opentv.core.RemoteAction.REFRESH -> sourcesViewModel.refreshAll()
                 app.opentv.core.RemoteAction.SETTINGS -> if (route != Routes.SETTINGS_HUB) {
@@ -424,7 +433,12 @@ private fun OpenTvRoot() {
         }
     }
 
+    val route = currentBackStackEntry?.destination?.route
+    val guideVideo by graph.settings.guidePreviewVideo.collectAsState()
     Box(Modifier.fillMaxSize()) {
+      if (app.opentv.ui.theme.isClearOverlay && (route in Routes.overVideo || (route == Routes.HOME && guideVideo))) {
+          app.opentv.ui.LiveVideoBackdrop()
+      }
       CompositionLocalProvider(
           app.opentv.ui.LocalWatchChannel provides { id -> navController.navigate(Routes.player(id)) },
       ) {
