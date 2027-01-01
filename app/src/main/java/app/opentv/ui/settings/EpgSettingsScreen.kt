@@ -39,7 +39,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
 import app.opentv.data.model.EpgFeed
 import app.opentv.ui.EpgViewModel
-import app.opentv.ui.ScreenHeader
+import app.opentv.ui.SettingsPage
 
 /**
  * Guide settings: where guide data comes from.
@@ -60,18 +60,15 @@ fun EpgSettingsScreen(
     var newName by remember { mutableStateOf("") }
     var newUrl by remember { mutableStateOf("") }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp, vertical = 24.dp),
-    ) {
-        ScreenHeader(stringResource(R.string.settings_guide_title)) {
+    SettingsPage(
+        stringResource(R.string.settings_guide_title),
+        actions = {
             OutlinedButton(onClick = { viewModel.refresh() }, enabled = !ui.syncing) {
                 Text(if (ui.syncing) stringResource(R.string.epg_updating) else stringResource(R.string.epg_update_now))
             }
             OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
-        }
-
+        },
+    ) {
         ui.statusLine?.let { line ->
             Spacer(Modifier.height(8.dp))
             Text(

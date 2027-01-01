@@ -6,7 +6,7 @@
 package app.opentv.ui.settings
 
 import app.opentv.ui.theme.menuShape
-import app.opentv.ui.ScreenHeader
+import app.opentv.ui.SettingsPage
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -64,18 +64,13 @@ fun AboutScreen(onBack: () -> Unit) {
     var updateLine by remember { mutableStateOf<String?>(null) }
     var checking by remember { mutableStateOf(false) }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 32.dp, vertical = 24.dp),
-    ) {
-        ScreenHeader(stringResource(R.string.about_title)) {
+    SettingsPage(
+        stringResource(R.string.about_title),
+        scroll = true,
+        actions = {
             OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
-        }
-
-        Spacer(Modifier.height(20.dp))
-
+        },
+    ) {
         Section(stringResource(R.string.about_version)) {
             Text("IPTV ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.titleMedium)
             // Updates for the Play build come through Google Play.

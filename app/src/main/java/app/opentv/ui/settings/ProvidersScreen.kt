@@ -41,7 +41,7 @@ import app.opentv.R
 import app.opentv.data.model.LiveStreamFormat
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
-import app.opentv.ui.ScreenHeader
+import app.opentv.ui.SettingsPage
 import app.opentv.ui.rememberReturnFocus
 import app.opentv.ui.SourcesViewModel
 
@@ -61,28 +61,23 @@ fun ProvidersScreen(
     val returnFocus = rememberReturnFocus()
     var pendingRemove by remember { mutableStateOf<Source?>(null) }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp, vertical = 24.dp),
-    ) {
-        ScreenHeader(stringResource(R.string.settings_providers_title)) {
+    SettingsPage(
+        stringResource(R.string.settings_providers_title),
+        actions = {
             OutlinedButton(
                 onClick = { returnFocus.opening("add"); onAddSource() },
                 modifier = returnFocus.item("add"),
             ) { Text(stringResource(R.string.providers_add)) }
             OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
-        }
-
-        Spacer(Modifier.height(16.dp))
-
+        },
+    ) {
         if (ui.sources.isEmpty()) {
             Text(
                 stringResource(R.string.providers_empty),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            return@Column
+            return@SettingsPage
         }
 
         LazyColumn(

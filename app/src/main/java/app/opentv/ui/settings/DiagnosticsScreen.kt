@@ -6,7 +6,7 @@
 package app.opentv.ui.settings
 
 import app.opentv.ui.theme.menuShape
-import app.opentv.ui.ScreenHeader
+import app.opentv.ui.SettingsPage
 import app.opentv.ui.rememberReturnFocus
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
@@ -221,16 +221,12 @@ fun DiagnosticsScreen(onBack: () -> Unit, onOpenOptimise: () -> Unit = {}) {
         return
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp, vertical = 24.dp),
-    ) {
-        ScreenHeader(stringResource(R.string.settings_diagnostics_title), icon = Icons.Filled.Speed) {
+    SettingsPage(
+        stringResource(R.string.settings_diagnostics_title), icon = Icons.Filled.Speed,
+        actions = {
             HubTextButton(stringResource(R.string.common_done), onBack)
-        }
-        Spacer(Modifier.height(16.dp))
-
+        },
+    ) {
         LazyColumn(
             state = listState,
             verticalArrangement = Arrangement.spacedBy(10.dp),

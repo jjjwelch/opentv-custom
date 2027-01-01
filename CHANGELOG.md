@@ -3,6 +3,12 @@
 Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
 Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
+## 0.14.4-33
+
+- **The picture stays put on the settings pages.** The video window, title and buttons keep their place
+  on the left, and the settings scroll beside them at the full height of the screen.
+- In Clear overlay, the bar at the top of the settings pages stays put in the same way.
+
 ## 0.14.4-32
 
 - **The channel now keeps playing on the remaining settings pages:** adding or editing a provider, phone

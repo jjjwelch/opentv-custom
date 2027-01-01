@@ -43,7 +43,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import app.opentv.R
 import app.opentv.core.ServiceLocator
 import app.opentv.ui.ChannelsViewModel
-import app.opentv.ui.ScreenHeader
+import app.opentv.ui.SettingsPage
 
 /**
  * Parental controls: a PIN, and a list of categories to keep out of the guide.
@@ -75,18 +75,13 @@ fun ParentalControlsScreen(
         return
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 32.dp, vertical = 24.dp),
-    ) {
-        ScreenHeader(stringResource(R.string.settings_parental_title)) {
+    SettingsPage(
+        stringResource(R.string.settings_parental_title),
+        scroll = true,
+        actions = {
             OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
-        }
-
-        Spacer(Modifier.height(20.dp))
-
+        },
+    ) {
         PinSection(pinIsSet = pinIsSet, onSetPin = settings::setPin, onClearPin = settings::clearPin)
 
         Spacer(Modifier.height(16.dp))
@@ -239,8 +234,7 @@ private fun PinGate(onCancel: () -> Unit, onSubmit: (String) -> Boolean) {
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 24.dp)) {
-        ScreenHeader(stringResource(R.string.settings_parental_title)) {}
+    SettingsPage(stringResource(R.string.settings_parental_title), actions = {}) {
     Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.parental_enter_pin), style = MaterialTheme.typography.headlineMedium)

@@ -50,7 +50,7 @@ import app.opentv.R
 import app.opentv.core.RemoteAction
 import app.opentv.core.RemoteButtons
 import app.opentv.core.RemoteCommands
-import app.opentv.ui.ScreenHeader
+import app.opentv.ui.SettingsPage
 import kotlinx.coroutines.flow.first
 
 /**
@@ -88,19 +88,16 @@ fun RemoteButtonsScreen(onBack: () -> Unit) {
         if (listeningFor != null && code in RemoteButtons.reserved && code !in MOVE_KEYS) message = reservedText
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 32.dp, vertical = 24.dp),
-    ) {
-        ScreenHeader(stringResource(R.string.settings_remote_title)) {
+    SettingsPage(
+        stringResource(R.string.settings_remote_title),
+        scroll = true,
+        actions = {
             OutlinedButton(onClick = { buttons.resetToDefaults(); listeningFor = null }) {
                 Text(stringResource(R.string.remote_reset))
             }
             OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
-        }
-        Spacer(Modifier.height(20.dp))
+        },
+    ) {
         Text(
             stringResource(R.string.remote_desc),
             style = MaterialTheme.typography.bodyLarge,

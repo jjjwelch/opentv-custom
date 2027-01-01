@@ -68,7 +68,7 @@ import app.opentv.R
 import app.opentv.data.model.Source
 import app.opentv.data.model.StreamKind
 import app.opentv.ui.CategoriesViewModel
-import app.opentv.ui.ScreenHeader
+import app.opentv.ui.SettingsPage
 
 /**
  * Settings screen to hide or reorder entire categories of TV channels.
@@ -86,24 +86,14 @@ fun CategorySettingsScreen(
 
     BackHandler { onBack() }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp, vertical = 24.dp),
-    ) {
-        // Top bar
-        ScreenHeader(
-            stringResource(R.string.settings_categories_title),
-            icon = Icons.Filled.Folder,
-            subtitle = stringResource(R.string.settings_categories_subtitle),
-        ) {
+    SettingsPage(
+        stringResource(R.string.settings_categories_title), icon = Icons.Filled.Folder, subtitle = stringResource(R.string.settings_categories_subtitle),
+        actions = {
             OutlinedButton(onClick = onBack) {
                 Text(stringResource(R.string.common_done))
             }
-        }
-
-        Spacer(Modifier.height(18.dp))
-
+        },
+    ) {
         // Provider filter if multiple sources configured
         if (sources.size > 1) {
             Spacer(Modifier.height(10.dp))

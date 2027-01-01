@@ -61,7 +61,7 @@ import app.opentv.core.DecoderPreference
 import app.opentv.core.SleepTimer
 import app.opentv.core.findActivity
 import app.opentv.data.work.SyncWorker
-import app.opentv.ui.ScreenHeader
+import app.opentv.ui.SettingsPage
 import app.opentv.ui.rememberReturnFocus
 
 /**
@@ -111,20 +111,13 @@ fun AppSettingsScreen(
         Toast.makeText(context, refreshingMessage, Toast.LENGTH_SHORT).show()
     }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 32.dp, vertical = 24.dp),
-    ) {
-        ScreenHeader(stringResource(R.string.settings_display_title)) {
+    SettingsPage(
+        stringResource(R.string.settings_display_title),
+        scroll = true,
+        actions = {
             OutlinedButton(onClick = onBack) { Text(stringResource(R.string.common_done)) }
-        }
-
-        Spacer(Modifier.height(20.dp))
-
-        Spacer(Modifier.height(16.dp))
-
+        },
+    ) {
         SettingsSection(stringResource(R.string.settings_appearance)) {
             ThemeOption(stringResource(R.string.settings_theme_system), themeMode == AppSettings.ThemeMode.SYSTEM) {
                 settings.setThemeMode(AppSettings.ThemeMode.SYSTEM)

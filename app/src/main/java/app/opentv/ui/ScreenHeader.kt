@@ -24,7 +24,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 
 /**
- * The top of a settings screen or Search: the live video window on the left (the channel keeps playing
+ * The top of the main Settings menu, and of any page drawn over the full-size picture: the live video window on the left (the channel keeps playing
  * while you're in Settings), the title beside it, and the screen's buttons on the right. The rest
  * of the screen goes underneath at full width.
  */

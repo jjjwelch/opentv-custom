@@ -5,7 +5,7 @@
  */
 package app.opentv.ui.onboarding
 
-import app.opentv.ui.ScreenHeader
+import app.opentv.ui.SettingsPage
 import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -141,21 +141,11 @@ fun AddSourceScreen(
         SourceKind.STALKER -> mac.isNotBlank()
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        val title = stringResource(
-            if (existing != null) R.string.settings_edit_provider_title
-            else R.string.onboarding_add_provider_title,
-        )
-        if (showVideo) {
-            ScreenHeader(title, subtitle = stringResource(R.string.onboarding_add_provider_desc)) {}
-            Spacer(Modifier.height(24.dp))
-        }
+    val title = stringResource(
+        if (existing != null) R.string.settings_edit_provider_title
+        else R.string.onboarding_add_provider_title,
+    )
+    val form: @Composable () -> Unit = {
         Column(Modifier.widthIn(max = 640.dp)) {
             if (!showVideo) {
                 Text(title, style = MaterialTheme.typography.displaySmall)
@@ -364,6 +354,23 @@ fun AddSourceScreen(
             )
         }
     }
+
+    if (showVideo) {
+        SettingsPage(
+            title,
+            subtitle = stringResource(R.string.onboarding_add_provider_desc),
+            scroll = true,
+            actions = {},
+        ) { form() }
+        return
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) { form() }
 }
 
 /**
