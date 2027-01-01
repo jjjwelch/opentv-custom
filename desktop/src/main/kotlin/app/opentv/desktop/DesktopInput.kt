@@ -88,6 +88,7 @@ object DesktopKeys : KeyEventDispatcher {
     )
 
     fun install() {
+        RemoteButtons.ownNames = shortcuts.entries.associate { (key, code) -> code to KeyEvent.getKeyText(key) }
         KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(this)
     }
 

@@ -158,12 +158,12 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
             player.set("volume", level.toString())
             player.set("pause", "no")
             player.set("user-agent", item.headers.entries.firstOrNull { it.key.equals("User-Agent", true) }?.value.orEmpty())
-            player.set("http-header-fields", "")
+            player.command("change-list", "http-header-fields", "clr", "")
             item.headers.filterKeys { !it.equals("User-Agent", true) }.forEach { (name, value) ->
                 player.command("change-list", "http-header-fields", "append", "$name: $value")
             }
             player.set("start", if (item.startMillis > 0) (item.startMillis / 1000.0).toString() else "none")
-            player.set("sub-files", "")
+            player.command("change-list", "sub-files", "clr", "")
             item.subtitleFile?.let { player.command("change-list", "sub-files", "append", it) }
             unstarted++
             loaded = number

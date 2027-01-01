@@ -179,7 +179,7 @@ class SelfTest(private val video: File, private val shots: File) {
         names.forEachIndexed { i, name ->
             val group = listOf("News", "Movies", "Kids", "Entertainment")[i % 4]
             appendLine("#EXTINF:-1 tvg-id=\"test$i\" tvg-chno=\"${200 + i}\" tvg-logo=\"$address/logo$i.png\" group-title=\"$group\",$name")
-            appendLine("$address/video$i.mp4")
+            appendLine("$address/video$i.ts")
         }
     }
 

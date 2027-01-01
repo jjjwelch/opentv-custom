@@ -23,9 +23,9 @@ jobs:
       - run: |
           sudo apt-get update -q && sudo apt-get install -yq ffmpeg
           ffmpeg -v error -f lavfi -i testsrc2=size=1280x720:rate=30:duration=300 -f lavfi -i sine=440:duration=300 \
-            -c:v libx264 -preset veryfast -b:v 800k -pix_fmt yuv420p -c:a aac test.mp4
+            -c:v libx264 -preset veryfast -b:v 800k -pix_fmt yuv420p -g 30 -c:a aac -f mpegts test.ts
       - uses: actions/upload-artifact@v4
-        with: { name: test-video, path: test.mp4 }
+        with: { name: test-video, path: test.ts }
 
   build:
     needs: video
@@ -71,9 +71,9 @@ jobs:
           export IPTV_DATA="$PWD/testdata" IPTV_MPV="ao=null"
           APP=build/compose/binaries/main/app/IPTV
           if [ "$RUNNER_OS" = Windows ]; then
-            "$APP/IPTV.exe" --selftest "$(cygpath -w "$PWD/test.mp4")" "$(cygpath -w "$PWD/shots")" 2>&1 | tee run.log
+            "$APP/IPTV.exe" --selftest "$(cygpath -w "$PWD/test.ts")" "$(cygpath -w "$PWD/shots")" 2>&1 | tee run.log
           else
-            xvfb-run -a -s "-screen 0 1920x1080x24" sh -c "openbox & sleep 2; exec $APP/bin/IPTV --selftest $PWD/test.mp4 $PWD/shots" 2>&1 | tee run.log
+            xvfb-run -a -s "-screen 0 1920x1080x24" sh -c "openbox & sleep 2; exec $APP/bin/IPTV --selftest $PWD/test.ts $PWD/shots" 2>&1 | tee run.log
           fi
           ls -l shots
 
