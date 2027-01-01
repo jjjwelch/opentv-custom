@@ -28,8 +28,7 @@ private const val GUIDE_URL = "https://raw.githubusercontent.com/jjjwelch/opentv
 
 /** channel.m3u next to the program, or in the folder it was started from. */
 fun findChannel(): TestChannel? {
-    val exe = System.getProperty("jpackage.app-path")?.let(::File)
-    val folders = listOfNotNull(exe?.parentFile, exe?.parentFile?.parentFile, File(".").absoluteFile)
+    val folders = listOfNotNull(programFolder(), File(".").absoluteFile)
     val file = folders.map { File(it, "channel.m3u") }.firstOrNull { it.isFile } ?: return null
     val lines = file.readLines().map { it.trim() }.filter { it.isNotEmpty() }
     val info = lines.firstOrNull { it.startsWith("#EXTINF") }.orEmpty()

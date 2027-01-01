@@ -97,11 +97,12 @@ class GuideState {
 }
 
 @Composable
-fun GuideOverlay(state: GuideState, now: Long, onPick: (Row) -> Unit) {
+fun GuideOverlay(state: GuideState, now: Long, figuresShown: Boolean, onPick: (Row) -> Unit) {
     Column(
         Modifier.fillMaxSize().background(Base.copy(alpha = state.tint)).padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Header(state, now)
+        // The figures sit at the top right, so the description leaves them room.
+        Box(Modifier.padding(end = if (figuresShown) 400.dp else 0.dp)) { Header(state, now) }
         LayoutRow(Modifier.fillMaxWidth().height(28.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(clockText(now), Modifier.width(CHANNEL_WIDTH), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             repeat(5) { i ->

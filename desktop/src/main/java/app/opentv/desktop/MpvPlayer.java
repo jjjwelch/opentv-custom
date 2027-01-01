@@ -77,6 +77,7 @@ public final class MpvPlayer implements AutoCloseable {
     private final Pointer render;
     private final FrameSink frames;
     private final StatusSink status;
+    private final StatusSink log;
     private final Semaphore wake = new Semaphore(0);
     // Kept in a field: JNA would otherwise let it be collected while mpv still calls it.
     private final UpdateCallback onUpdate = data -> wake.release();
@@ -86,11 +87,12 @@ public final class MpvPlayer implements AutoCloseable {
     private volatile boolean closed;
     private volatile int targetWidth = 1280;
     private volatile int targetHeight = 720;
-    private volatile long renderNanos;
+    private volatile long longestGapNanos;
     private volatile long rendered;
 
-    public MpvPlayer(Map<String, String> options, FrameSink frames, StatusSink status) {
+    public MpvPlayer(Map<String, String> options, FrameSink frames, StatusSink status, StatusSink log) {
         this.frames = frames;
+        this.log = log;
         this.status = status;
         mpv = load();
         // mpv refuses to start unless numbers are written with a dot, whatever the system's language.
@@ -181,13 +183,15 @@ public final class MpvPlayer implements AutoCloseable {
         targetHeight = Math.max(16, height);
     }
 
-    public long framesRendered() {
-        return rendered;
+    /** The longest wait between two frames since this was last asked, in milliseconds: a stutter shows up here. */
+    public long takeLongestGapMillis() {
+        long gap = longestGapNanos;
+        longestGapNanos = 0;
+        return gap / 1_000_000;
     }
 
-    /** Time spent drawing one frame into memory, averaged. */
-    public double averageRenderMillis() {
-        return rendered == 0 ? 0 : renderNanos / 1e6 / rendered;
+    public long framesRendered() {
+        return rendered;
     }
 
     private void renderLoop() {
@@ -196,6 +200,7 @@ public final class MpvPlayer implements AutoCloseable {
         Memory format = cString("bgr0");
         Memory block = null;
         Pointer pixels = null;
+        long lastFrame = 0;
         int width = 0;
         int height = 0;
         while (running) {
@@ -224,13 +229,14 @@ public final class MpvPlayer implements AutoCloseable {
             Memory params = params(
                 new int[] {PARAM_SW_SIZE, PARAM_SW_FORMAT, PARAM_SW_STRIDE, PARAM_SW_POINTER},
                 new Pointer[] {size, format, stride, pixels});
-            long start = System.nanoTime();
             int result = mpv.mpv_render_context_render(render, params);
             if (result < 0) {
                 status.onStatus("Drawing failed: " + mpv.mpv_error_string(result));
                 continue;
             }
-            renderNanos += System.nanoTime() - start;
+            long now = System.nanoTime();
+            if (lastFrame != 0) longestGapNanos = Math.max(longestGapNanos, now - lastFrame);
+            lastFrame = now;
             rendered++;
             frames.onFrame(pixels, width, height, rowBytes);
         }
@@ -272,7 +278,7 @@ public final class MpvPlayer implements AutoCloseable {
             if (id == EVENT_FILE_LOADED) status.onStatus("");
             if (id == EVENT_LOG_MESSAGE && data != null) {
                 // struct { const char *prefix, *level, *text; … }
-                System.err.print("[mpv " + text(data, 0) + "] " + text(data, 2));
+                log.onStatus("mpv " + text(data, 0) + ": " + text(data, 2).strip());
             }
             if (id == EVENT_END_FILE && data != null) {
                 // struct { int reason; int error; … }; reason 4 is an error

@@ -63,6 +63,17 @@ import org.jetbrains.skia.SamplingMode
 private class VideoFrames {
     var latest by mutableStateOf<Image?>(null)
         private set
+
+    /** Frames that really reached the window; one replaced before it was drawn is not counted. */
+    var shown = 0L
+        private set
+    private var lastDrawn: Image? = null
+
+    fun drawn(image: Image) {
+        if (image !== lastDrawn) shown++
+        lastDrawn = image
+    }
+
     private val recent = ArrayDeque<Image>()
 
     fun show(pixels: com.sun.jna.Pointer, width: Int, height: Int, stride: Int) {
@@ -87,6 +98,8 @@ fun main(args: Array<String>) {
     val selfTest = args.indexOf("--selftest").takeIf { it >= 0 }?.let { args[it + 1] to File(args[it + 2]) }
     val channel = selfTest?.let { (file, _) -> TestChannel("Game Shows Pluto TV", "238", "PlutoTVGameShows.us", file) } ?: findChannel()
 
+    val log = TestLog(selfTest?.second)
+
     application {
         val windowState = rememberWindowState(size = DpSize(1280.dp, 760.dp))
         val frames = remember { VideoFrames() }
@@ -99,9 +112,9 @@ fun main(args: Array<String>) {
         var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
         val player = remember {
             runCatching {
-                MpvPlayer(if (selfTest != null) mapOf("ao" to "null", "loop-file" to "inf") else emptyMap(), frames::show) { status = it }
+                MpvPlayer(if (selfTest != null) mapOf("ao" to "null", "loop-file" to "inf") else emptyMap(), frames::show, { status = it; log.note(it) }, log::note)
             }.onFailure {
-                it.printStackTrace()
+                log.note(it.stackTraceToString())
                 status = if (it is UnsatisfiedLinkError) "libmpv is missing. On Linux: sudo apt install libmpv2 (or libmpv1)" else "mpv: ${it.message}"
             }.getOrNull()
         }
@@ -109,6 +122,7 @@ fun main(args: Array<String>) {
 
         fun quit() {
             player?.close()
+            log.finish()
             exitApplication()
         }
 
@@ -165,6 +179,7 @@ fun main(args: Array<String>) {
             ) {
                 Canvas(Modifier.fillMaxSize()) {
                     val image = frames.latest ?: return@Canvas
+                    frames.drawn(image)
                     val scale = minOf(size.width / image.width, size.height / image.height)
                     val width = image.width * scale
                     val height = image.height * scale
@@ -175,7 +190,7 @@ fun main(args: Array<String>) {
                         )
                     }
                 }
-                if (guideOpen) GuideOverlay(guide, now, ::pick)
+                if (guideOpen) GuideOverlay(guide, now, statsOpen, ::pick)
                 val message = notice.ifEmpty {
                     if (channel == null) "channel.m3u was not found next to the program." else status
                 }
@@ -199,17 +214,22 @@ fun main(args: Array<String>) {
             }
 
             LaunchedEffect(Unit) {
-                if (channel == null) return@LaunchedEffect
+                notice = "Writing a log to ${log.file}"
+                if (channel == null) return@LaunchedEffect log.note("channel.m3u was not found")
+                log.note("channel: ${channel.name}")
                 player?.play(channel.url)
                 guide.show(listOf(channelOnly(channel)))
                 runCatching { withContext(Dispatchers.IO) { loadGuide(channel, System.currentTimeMillis()) } }
-                    .onSuccess(guide::show)
-                    .onFailure { notice = "The guide could not be loaded: ${it.message}" }
+                    .onSuccess { guide.show(it); log.note("guide: ${it.size} channels, ${it.sumOf { row -> row.programmes.size }} programs") }
+                    .onFailure { log.note("guide: $it"); notice = "The guide could not be loaded: ${it.message}" }
             }
             LaunchedEffect(notice) { if (notice.isNotEmpty()) { delay(3000); notice = "" } }
             LaunchedEffect(Unit) {
                 val system = ManagementFactory.getOperatingSystemMXBean() as OperatingSystemMXBean
                 var lastFrames = 0L
+                var lastShown = 0L
+                var lastDropped = 0L
+                var described = ""
                 var lastCpu = system.processCpuTime
                 var lastAt = System.nanoTime()
                 while (true) {
@@ -220,14 +240,40 @@ fun main(args: Array<String>) {
                     val cpu = system.processCpuTime
                     val drawn = p.framesRendered()
                     val seconds = (at - lastAt) / 1e9
+                    val dropped = (p.get("frame-drop-count")?.toLongOrNull() ?: 0) + (p.get("decoder-frame-drop-count")?.toLongOrNull() ?: 0)
+                    val shown = frames.shown
+                    val gap = p.takeLongestGapMillis()
+                    val decoder = p.get("hwdec-current")?.takeIf { it != "no" } ?: "processor only"
+                    val cpuPercent = (cpu - lastCpu) / 1e7 / seconds
+                    // avsync is how far the sound is from the picture, in seconds.
+                    val sound = p.get("avsync")?.toDoubleOrNull()?.times(1000)
+                    val fps = p.get("container-fps")?.toDoubleOrNull() ?: p.get("estimated-vf-fps")?.toDoubleOrNull() ?: 0.0
+                    val description = "stream: ${p.get("width")}x${p.get("height")} ${p.get("video-codec")}, sound ${p.get("audio-codec-name")} through ${p.get("current-ao")}; " +
+                        "window ${window.width}x${window.height} at ${window.graphicsConfiguration.defaultTransform.scaleX}x on ${window.renderApi}; mpv ${p.get("mpv-version")}"
+                    if (drawn > 0) {
+                        // Logged again whenever the channel switches quality or the window changes size.
+                        if (description != described) log.note(description)
+                        described = description
+                        val place = if (windowState.placement == WindowPlacement.Fullscreen) "full screen" else "window"
+                        log.sample(
+                            "$place, guide ${if (guideOpen) "open" else "closed"}",
+                            Sample(
+                                fps, (drawn - lastFrames) / seconds, (shown - lastShown) / seconds, gap, (dropped - lastDropped).coerceAtLeast(0),
+                                cpuPercent, sound, p.get("demuxer-cache-duration")?.toDoubleOrNull(), decoder,
+                            ),
+                        )
+                    }
                     figures = """
                         Picture    ${p.get("width") ?: "?"}x${p.get("height") ?: "?"}  ${p.get("video-format") ?: ""}, shown at ${frames.latest?.width ?: 0}x${frames.latest?.height ?: 0}
-                        Frames     ${"%.1f".format((drawn - lastFrames) / seconds)} a second of ${p.get("container-fps")?.toDoubleOrNull()?.let { "%.1f".format(it) } ?: "?"}, ${(p.get("frame-drop-count")?.toLongOrNull() ?: 0) + (p.get("decoder-frame-drop-count")?.toLongOrNull() ?: 0)} dropped
-                        Decoding   ${p.get("hwdec-current")?.takeIf { it != "no" } ?: "processor only"}
-                        Processor  ${"%.0f".format((cpu - lastCpu) / 1e7 / seconds)}% of one core, of ${system.availableProcessors}
+                        Frames     ${"%.1f".format((shown - lastShown) / seconds)} a second of ${"%.1f".format(fps)}, $dropped dropped
+                        Decoding   $decoder
+                        Sound      ${sound?.let { "%+.0f ms".format(it) } ?: "?"}, longest gap $gap ms
+                        Processor  ${"%.0f".format(cpuPercent)}% of one core, of ${system.availableProcessors}
                         Window     ${window.renderApi}, mpv ${p.get("mpv-version")?.removePrefix("mpv ") ?: ""}
                     """.trimIndent()
                     lastFrames = drawn
+                    lastShown = shown
+                    lastDropped = dropped
                     lastCpu = cpu
                     lastAt = at
                 }
@@ -248,8 +294,12 @@ fun main(args: Array<String>) {
                 guide.sideways(true)
                 delay(8_000)
                 photograph("guide")
+                toggleFullScreen()
+                delay(7_000)
+                photograph("fullscreen")
                 val fine = (player?.framesRendered() ?: 0) > 100
                 player?.close()
+                log.finish()
                 exitProcess(if (fine) 0 else 3)
             }
         }
