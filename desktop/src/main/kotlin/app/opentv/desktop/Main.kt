@@ -115,6 +115,10 @@ fun main(args: Array<String>) {
             }
             .build()
     }
+    // The guide keeps the channel's sound on here, unless the person has switched that off.
+    DesktopApplication.getSharedPreferences("opentv_settings", Context.MODE_PRIVATE).let {
+        if (!it.contains("guide_preview_sound")) it.edit().putBoolean("guide_preview_sound", true).apply()
+    }
     DesktopKeys.install()
     if (selfTest == null) runCatching { useOwnPlaylist() }.onFailure { DesktopLog.write("Playlist beside the program", it) }
     startBackgroundWork()

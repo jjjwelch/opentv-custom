@@ -92,6 +92,9 @@ class SelfTest(private val video: File, private val shots: File) {
             repeat(3) { if (nav.currentDestination?.route != Routes.HOME) { press(KeyEvent.VK_ESCAPE); delay(1_500) } }
             if (nav.currentDestination?.route != Routes.HOME) failed += "Esc did not go back to the guide"
             photograph(window, "04-back-in-guide")
+            val loudness = withContext(Dispatchers.IO) { controller.player.figure("volume") }
+            println("sound in the guide: $loudness")
+            if (loudness?.toDoubleOrNull() != 100.0) failed += "the guide is silent"
 
             for (style in AppSettings.MenuStyle.entries) {
                 app.settings.setMenuStyle(style)
