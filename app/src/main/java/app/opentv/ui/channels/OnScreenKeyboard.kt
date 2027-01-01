@@ -35,6 +35,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.opentv.R
 import app.opentv.core.AppSettings
+import app.opentv.core.TypedText
 import app.opentv.ui.RemoteTextField
 
 /**
@@ -85,6 +87,12 @@ internal fun OnScreenKeyboard(
         )
         LaunchedEffect(Unit) { runCatching { box.requestFocus() } }
         return
+    }
+
+    val typeKey by rememberUpdatedState(onKey)
+    val typeBackspace by rememberUpdatedState(onBackspace)
+    LaunchedEffect(Unit) {
+        TypedText.keys.collect { if (it == TypedText.BACKSPACE) typeBackspace() else typeKey(it) }
     }
 
     val keyRows = listOf("1234567890", "QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM")

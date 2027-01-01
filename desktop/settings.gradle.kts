@@ -1,3 +1,3 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-rootProject.name = "iptv-desktop-test"
+rootProject.name = "iptv-desktop"

@@ -9,63 +9,24 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import app.opentv.data.model.Category
 import app.opentv.data.model.Channel
 import app.opentv.data.model.Download
-import app.opentv.data.model.DownloadStatus
 import app.opentv.data.model.EpgChannelAlias
 import app.opentv.data.model.EpgFeed
 import app.opentv.data.model.Episode
-import app.opentv.data.model.LiveStreamFormat
 import app.opentv.data.model.Movie
 import app.opentv.data.model.PlaybackPosition
 import app.opentv.data.model.Profile
 import app.opentv.data.model.Programme
 import app.opentv.data.model.Recording
-import app.opentv.data.model.RecordingStatus
 import app.opentv.data.model.Reminder
 import app.opentv.data.model.Series
 import app.opentv.data.model.SeriesRule
 import app.opentv.data.model.Source
-import app.opentv.data.model.SourceKind
-import app.opentv.data.model.StreamKind
-
-class Converters {
-    @TypeConverter fun sourceKindToString(value: SourceKind): String = value.name
-
-    @TypeConverter fun stringToSourceKind(value: String): SourceKind =
-        runCatching { SourceKind.valueOf(value) }.getOrDefault(SourceKind.M3U)
-
-    @TypeConverter fun liveStreamFormatToString(value: LiveStreamFormat): String = value.name
-
-    @TypeConverter fun stringToLiveStreamFormat(value: String): LiveStreamFormat =
-        runCatching { LiveStreamFormat.valueOf(value) }.getOrDefault(LiveStreamFormat.HLS)
-
-    @TypeConverter fun streamKindToString(value: StreamKind): String = value.name
-
-    @TypeConverter fun stringToStreamKind(value: String): StreamKind =
-        runCatching { StreamKind.valueOf(value) }.getOrDefault(StreamKind.LIVE)
-
-    @TypeConverter fun recordingStatusToString(value: RecordingStatus): String = value.name
-
-    @TypeConverter fun stringToRecordingStatus(value: String): RecordingStatus =
-        runCatching { RecordingStatus.valueOf(value) }.getOrDefault(RecordingStatus.FAILED)
-
-    @TypeConverter fun downloadStatusToString(value: DownloadStatus): String = value.name
-
-    @TypeConverter fun stringToDownloadStatus(value: String): DownloadStatus =
-        runCatching { DownloadStatus.valueOf(value) }.getOrDefault(DownloadStatus.FAILED)
-}
-
-/**
- * The schema version, in one place: the annotation below uses it, and the migration tests
- * migrate *to* it, so a version bump that forgets the tests cannot pass quietly.
- */
-const val DATABASE_VERSION = 15
 
 @Database(
     entities = [

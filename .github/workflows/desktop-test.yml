@@ -1,12 +1,12 @@
-# Builds the desktop test app (desktop/) for Windows and Linux, runs it on each against a generated
-# video, and puts the results on the "desktop-test" pre-release. The Android app's updater skips
+# Builds the desktop app (desktop/, with the Android app's own screens) for Windows and Linux, runs
+# it on each with made-up channels, and puts the results on the "desktop-test" pre-release. The Android app's updater skips
 # pre-releases, so nobody is offered this by mistake.
-name: Desktop test
+name: Desktop app
 
 on:
   push:
     branches: [desktop-test]
-    paths: ['desktop/**', '.github/workflows/desktop-test.yml']
+    paths: ['desktop/**', 'app/src/main/**', '.github/workflows/desktop-test.yml']
   workflow_dispatch:
 
 permissions:
@@ -22,8 +22,8 @@ jobs:
     steps:
       - run: |
           sudo apt-get update -q && sudo apt-get install -yq ffmpeg
-          ffmpeg -v error -f lavfi -i testsrc2=size=1280x720:rate=30:duration=15 -f lavfi -i sine=440:duration=15 \
-            -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac test.mp4
+          ffmpeg -v error -f lavfi -i testsrc2=size=1280x720:rate=30:duration=300 -f lavfi -i sine=440:duration=300 \
+            -c:v libx264 -preset veryfast -b:v 800k -pix_fmt yuv420p -c:a aac test.mp4
       - uses: actions/upload-artifact@v4
         with: { name: test-video, path: test.mp4 }
 
@@ -57,7 +57,7 @@ jobs:
           ls -l natives/windows-x64 && sha256sum natives/windows-x64/libmpv-2.dll
       - name: libmpv for Linux
         if: runner.os == 'Linux'
-        run: sudo apt-get update -q && sudo apt-get install -yq libmpv1 xvfb libgl1
+        run: sudo apt-get update -q && sudo apt-get install -yq libmpv1 xvfb libgl1 openbox
 
       - name: Build
         run: |
@@ -65,21 +65,22 @@ jobs:
           gradle createDistributable --stacktrace 2>&1 | tee build.log
 
       - name: Run it
-        timeout-minutes: 3
+        timeout-minutes: 8
         run: |
           set -o pipefail
-          APP=build/compose/binaries/main/app/IPTV-Test
+          export IPTV_DATA="$PWD/testdata" IPTV_MPV="ao=null"
+          APP=build/compose/binaries/main/app/IPTV
           if [ "$RUNNER_OS" = Windows ]; then
-            "$APP/IPTV-Test.exe" --selftest "$(cygpath -w "$PWD/test.mp4")" "$(cygpath -w "$PWD/shots")" 2>&1 | tee run.log
+            "$APP/IPTV.exe" --selftest "$(cygpath -w "$PWD/test.mp4")" "$(cygpath -w "$PWD/shots")" 2>&1 | tee run.log
           else
-            xvfb-run -a -s "-screen 0 1600x900x24" "$APP/bin/IPTV-Test" --selftest "$PWD/test.mp4" "$PWD/shots" 2>&1 | tee run.log
+            xvfb-run -a -s "-screen 0 1920x1080x24" sh -c "openbox & sleep 2; exec $APP/bin/IPTV --selftest $PWD/test.mp4 $PWD/shots" 2>&1 | tee run.log
           fi
-          ls -l shots; cat shots/*.txt
+          ls -l shots
 
       - name: Report
         if: failure()
         run: |
-          grep -hE '^e: |FAILED|went wrong|Exception|Error|^\[mpv' build.log run.log 2>/dev/null | head -40 > errors.txt || true
+          grep -hE '^e: |FAILED|went wrong|Exception|Error|RESULT' build.log run.log 2>/dev/null | head -60 > errors.txt || true
           body=$(sed -e 's/%/%25/g' errors.txt | awk '{printf "%s%%0A", $0}')
           echo "::error title=Desktop ${{ matrix.name }}::${body}"
 
@@ -87,16 +88,15 @@ jobs:
         if: always()
         run: |
           gh release view desktop-test >/dev/null 2>&1 || gh release create desktop-test --prerelease --target desktop-test \
-            --title "Desktop test (Windows and Linux)" \
-            --notes "An early test of drawing the guide over live video with libmpv. Not the finished app. Put a channel.m3u holding one channel next to the program." || true
+            --title "IPTV for Windows and Linux (test builds)" --notes "Test builds of the desktop app." || true
           mkdir -p out
           for f in shots/*; do [ -s "$f" ] && cp "$f" "out/check-${{ matrix.name }}-$(basename "$f")"; done
           # GitHub refuses empty files.
           if [ -s run.log ]; then cp run.log "out/check-${{ matrix.name }}-run.log.txt"; fi
-          if [ -d build/compose/binaries/main/app/IPTV-Test ]; then
+          if [ -d build/compose/binaries/main/app/IPTV ]; then
             cd build/compose/binaries/main/app
-            if [ "$RUNNER_OS" = Windows ]; then 7z a -mx=9 ../../../../../out/IPTV-Test-Windows.zip IPTV-Test >/dev/null
-            else tar czf ../../../../../out/IPTV-Test-Linux.tar.gz IPTV-Test; fi
+            if [ "$RUNNER_OS" = Windows ]; then 7z a -mx=9 ../../../../../out/IPTV-Windows.zip IPTV >/dev/null
+            else tar czf ../../../../../out/IPTV-Linux.tar.gz IPTV; fi
             cd - >/dev/null
           fi
           ls -l out

@@ -13,15 +13,17 @@ import com.sun.jna.Platform;
 import com.sun.jna.Pointer;
 import com.sun.jna.ptr.PointerByReference;
 import java.io.File;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 /**
  * libmpv, drawing each frame into memory so that the app can put anything it likes on top.
  *
  * mpv can also own a window and draw into that faster, but then nothing can be drawn over it on
- * Windows. Whether this route is quick enough is the question the test app is here to answer.
+ * Windows.
  */
 public final class MpvPlayer implements AutoCloseable {
     /** Called on the render thread. The pixels are only valid until it returns. */
@@ -29,9 +31,21 @@ public final class MpvPlayer implements AutoCloseable {
         void onFrame(Pointer pixels, int width, int height, int stride);
     }
 
-    public interface StatusSink {
-        void onStatus(String line);
+    /** Called on mpv's event thread. */
+    public interface Events {
+        /** mpv has begun on a new address; what it says from here on is about that one. */
+        void onStart();
+        /** There is a picture, or there is one again after a jump. */
+        void onPlaying();
+        void onEnd(int reason, int error, String text);
+        void onLog(String line);
     }
+
+    public static final int END_FINISHED = 0;
+    public static final int END_ERROR = 4;
+    public static final int ERROR_LOADING = -13;
+    public static final int ERROR_NOTHING = -16;
+    public static final int ERROR_FORMAT = -17;
 
     interface Mpv extends Library {
         Pointer mpv_create();
@@ -65,7 +79,8 @@ public final class MpvPlayer implements AutoCloseable {
     private static final int EVENT_LOG_MESSAGE = 2;
     private static final int EVENT_START_FILE = 6;
     private static final int EVENT_END_FILE = 7;
-    private static final int EVENT_FILE_LOADED = 8;
+    private static final int EVENT_VIDEO_RECONFIG = 17;
+    private static final int EVENT_PLAYBACK_RESTART = 21;
     private static final int PARAM_API_TYPE = 1;
     private static final int PARAM_SW_SIZE = 17;
     private static final int PARAM_SW_FORMAT = 18;
@@ -76,8 +91,9 @@ public final class MpvPlayer implements AutoCloseable {
     private final Pointer ctx;
     private final Pointer render;
     private final FrameSink frames;
-    private final StatusSink status;
-    private final StatusSink log;
+    private final Events events;
+    /** Held for reading while mpv is in use, and for writing to take it away. */
+    private final ReentrantReadWriteLock use = new ReentrantReadWriteLock();
     private final Semaphore wake = new Semaphore(0);
     // Kept in a field: JNA would otherwise let it be collected while mpv still calls it.
     private final UpdateCallback onUpdate = data -> wake.release();
@@ -87,13 +103,12 @@ public final class MpvPlayer implements AutoCloseable {
     private volatile boolean closed;
     private volatile int targetWidth = 1280;
     private volatile int targetHeight = 720;
-    private volatile long longestGapNanos;
-    private volatile long rendered;
+    private volatile int videoWidth;
+    private volatile int videoHeight;
 
-    public MpvPlayer(Map<String, String> options, FrameSink frames, StatusSink status, StatusSink log) {
+    public MpvPlayer(Map<String, String> options, FrameSink frames, Events events) {
         this.frames = frames;
-        this.log = log;
-        this.status = status;
+        this.events = events;
         mpv = load();
         // mpv refuses to start unless numbers are written with a dot, whatever the system's language.
         if (!Platform.isWindows()) Native.load("c", CLib.class).setlocale(1, "C");
@@ -148,32 +163,49 @@ public final class MpvPlayer implements AutoCloseable {
 
     private void option(String name, String value) {
         int result = mpv.mpv_set_option_string(ctx, name, value);
-        if (result < 0) status.onStatus("mpv option " + name + ": " + mpv.mpv_error_string(result));
+        if (result < 0) events.onLog("mpv option " + name + ": " + mpv.mpv_error_string(result));
     }
 
     private void check(int result, String doing) {
         if (result < 0) throw new IllegalStateException("Could not " + doing + ": " + mpv.mpv_error_string(result));
     }
 
-    public synchronized void play(String url) {
-        if (closed) return;
-        int result = mpv.mpv_command(ctx, new String[] {"loadfile", url, null});
-        if (result < 0) status.onStatus("Could not open the channel: " + mpv.mpv_error_string(result));
+    /** Runs one of mpv's commands, such as "loadfile" and an address. */
+    public void command(String... words) {
+        String[] args = Arrays.copyOf(words, words.length + 1);
+        use.readLock().lock();
+        try {
+            if (closed) return;
+            int result = mpv.mpv_command(ctx, args);
+            if (result < 0) events.onLog("mpv " + words[0] + ": " + mpv.mpv_error_string(result));
+        } finally {
+            use.readLock().unlock();
+        }
     }
 
-    public synchronized void set(String property, String value) {
-        if (!closed) mpv.mpv_set_property_string(ctx, property, value);
+    public void set(String property, String value) {
+        use.readLock().lock();
+        try {
+            if (!closed) mpv.mpv_set_property_string(ctx, property, value);
+        } finally {
+            use.readLock().unlock();
+        }
     }
 
     /** A property as text, or null when mpv has no value for it yet. */
-    public synchronized String get(String property) {
-        if (closed) return null;
-        Pointer value = mpv.mpv_get_property_string(ctx, property);
-        if (value == null) return null;
+    public String get(String property) {
+        use.readLock().lock();
         try {
-            return value.getString(0, "UTF-8");
+            if (closed) return null;
+            Pointer value = mpv.mpv_get_property_string(ctx, property);
+            if (value == null) return null;
+            try {
+                return value.getString(0, "UTF-8");
+            } finally {
+                mpv.mpv_free(value);
+            }
         } finally {
-            mpv.mpv_free(value);
+            use.readLock().unlock();
         }
     }
 
@@ -183,24 +215,12 @@ public final class MpvPlayer implements AutoCloseable {
         targetHeight = Math.max(16, height);
     }
 
-    /** The longest wait between two frames since this was last asked, in milliseconds: a stutter shows up here. */
-    public long takeLongestGapMillis() {
-        long gap = longestGapNanos;
-        longestGapNanos = 0;
-        return gap / 1_000_000;
-    }
-
-    public long framesRendered() {
-        return rendered;
-    }
-
     private void renderLoop() {
         Memory size = new Memory(8);
         Memory stride = new Memory(Native.SIZE_T_SIZE);
         Memory format = cString("bgr0");
         Memory block = null;
         Pointer pixels = null;
-        long lastFrame = 0;
         int width = 0;
         int height = 0;
         while (running) {
@@ -231,13 +251,9 @@ public final class MpvPlayer implements AutoCloseable {
                 new Pointer[] {size, format, stride, pixels});
             int result = mpv.mpv_render_context_render(render, params);
             if (result < 0) {
-                status.onStatus("Drawing failed: " + mpv.mpv_error_string(result));
+                events.onLog("Drawing failed: " + mpv.mpv_error_string(result));
                 continue;
             }
-            long now = System.nanoTime();
-            if (lastFrame != 0) longestGapNanos = Math.max(longestGapNanos, now - lastFrame);
-            lastFrame = now;
-            rendered++;
             frames.onFrame(pixels, width, height, rowBytes);
         }
         mpv.mpv_render_context_set_update_callback(render, null, null);
@@ -246,13 +262,11 @@ public final class MpvPlayer implements AutoCloseable {
 
     /** The video's own shape and size, or smaller if the window is. */
     private int[] frameSize() {
-        int videoWidth = number(get("dwidth"));
-        int videoHeight = number(get("dheight"));
-        if (videoWidth <= 0 || videoHeight <= 0) return null;
-        double scale = Math.min(1.0, Math.min(targetWidth / (double) videoWidth, targetHeight / (double) videoHeight));
-        return new int[] {
-            Math.max(2, (int) Math.round(videoWidth * scale)), Math.max(2, (int) Math.round(videoHeight * scale)),
-        };
+        int width = videoWidth;
+        int height = videoHeight;
+        if (width <= 0 || height <= 0) return null;
+        double scale = Math.min(1.0, Math.min(targetWidth / (double) width, targetHeight / (double) height));
+        return new int[] {Math.max(2, (int) Math.round(width * scale)), Math.max(2, (int) Math.round(height * scale))};
     }
 
     private static int number(String value) {
@@ -274,18 +288,22 @@ public final class MpvPlayer implements AutoCloseable {
             // struct mpv_event { int event_id; int error; uint64_t reply_userdata; void *data; }
             Pointer data = event.getPointer(16);
             if (id == EVENT_SHUTDOWN) return;
-            if (id == EVENT_START_FILE) status.onStatus("Opening the channel…");
-            if (id == EVENT_FILE_LOADED) status.onStatus("");
+            if (id == EVENT_START_FILE) events.onStart();
+            if (id == EVENT_PLAYBACK_RESTART) events.onPlaying();
+            if (id == EVENT_VIDEO_RECONFIG) {
+                // Kept for the drawing thread, which must never wait for mpv.
+                videoWidth = number(get("dwidth"));
+                videoHeight = number(get("dheight"));
+                wake.release();
+            }
             if (id == EVENT_LOG_MESSAGE && data != null) {
                 // struct { const char *prefix, *level, *text; … }
-                log.onStatus("mpv " + text(data, 0) + ": " + text(data, 2).strip());
+                events.onLog("mpv " + text(data, 0) + ": " + text(data, 2).strip());
             }
             if (id == EVENT_END_FILE && data != null) {
-                // struct { int reason; int error; … }; reason 4 is an error
-                int reason = data.getInt(0);
-                status.onStatus(reason == 4
-                    ? "The channel stopped: " + mpv.mpv_error_string(data.getInt(4))
-                    : "The channel ended.");
+                // struct { int reason; int error; … }
+                int error = data.getInt(4);
+                events.onEnd(data.getInt(0), error, error < 0 ? mpv.mpv_error_string(error) : "");
             }
         }
     }
@@ -325,9 +343,12 @@ public final class MpvPlayer implements AutoCloseable {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        synchronized (this) {
+        use.writeLock().lock();
+        try {
             closed = true;
             if (!renderThread.isAlive() && !eventThread.isAlive()) mpv.mpv_terminate_destroy(ctx);
+        } finally {
+            use.writeLock().unlock();
         }
     }
 }

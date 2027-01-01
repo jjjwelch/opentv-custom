@@ -5,303 +5,278 @@
  */
 package app.opentv.desktop
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
+import android.app.DesktopApplication
+import android.content.Context
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.onPointerEvent
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.key.utf16CodePoint
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.platform.Font
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import com.sun.management.OperatingSystemMXBean
-import java.awt.Robot
-import java.io.File
-import java.lang.management.ManagementFactory
-import javax.imageio.ImageIO
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.navigation.compose.rememberNavController
+import app.opentv.MainActivity
+import app.opentv.OpenTvRoot
+import app.opentv.core.AppReopen
+import app.opentv.core.AppSettings
+import app.opentv.core.ServiceLocator
+import app.opentv.core.TypedText
+import app.opentv.data.repo.CatalogRepository
+import app.opentv.data.work.OptimiseWorker
+import app.opentv.data.work.SyncWorker
+import app.opentv.reminders.ReminderScheduler
+import app.opentv.ui.theme.FrostedBackdrop
+import app.opentv.ui.theme.OpenTvTheme
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.disk.DiskCache
+import coil3.memory.MemoryCache
 import kotlin.system.exitProcess
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
-import org.jetbrains.skia.ColorAlphaType
-import org.jetbrains.skia.ColorType
-import org.jetbrains.skia.Image
-import org.jetbrains.skia.ImageInfo
-import org.jetbrains.skia.Pixmap
-import org.jetbrains.skia.Rect
-import org.jetbrains.skia.SamplingMode
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import okio.Path.Companion.toOkioPath
 
-/** The newest frame, as something the window can draw. Written by mpv's thread, drawn by the window's. */
-private class VideoFrames {
-    var latest by mutableStateOf<Image?>(null)
-        private set
+/** The television screen the Android app is laid out for. The window shows this much, at any size. */
+private const val SCREEN_WIDTH_DP = 960f
+private const val SCREEN_HEIGHT_DP = 540f
 
-    /** Frames that really reached the window; one replaced before it was drawn is not counted. */
-    var shown = 0L
-        private set
-    private var lastDrawn: Image? = null
-
-    fun drawn(image: Image) {
-        if (image !== lastDrawn) shown++
-        lastDrawn = image
-    }
-
-    private val recent = ArrayDeque<Image>()
-
-    fun show(pixels: com.sun.jna.Pointer, width: Int, height: Int, stride: Int) {
-        val info = ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.OPAQUE)
-        val image = Image.makeFromPixmap(Pixmap.make(info, com.sun.jna.Pointer.nativeValue(pixels), stride))
-        latest = image
-        // Freed by hand, a few frames late so that one still being drawn is never pulled away.
-        recent.addLast(image)
-        if (recent.size > 4) recent.removeFirst().close()
-    }
-}
-
-private val KEYS = """
-    G or Enter   guide        Arrows   move           OK on a channel   watch it
-    T   guide darkness        F or F11   full screen     M   mute
-    + / -   volume            I   these figures       Esc   close the guide, or quit
-""".trimIndent()
-
-@OptIn(ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
-    // --selftest <video> <folder>: play a file, photograph the window with and without the guide, leave.
-    val selfTest = args.indexOf("--selftest").takeIf { it >= 0 }?.let { args[it + 1] to File(args[it + 2]) }
-    val channel = selfTest?.let { (file, _) -> TestChannel("Game Shows Pluto TV", "238", "PlutoTVGameShows.us", file) } ?: findChannel()
+    // --selftest <folder>: fill the app with made-up channels, photograph its screens, leave.
+    val selfTest = args.indexOf("--selftest").takeIf { it >= 0 }?.let { SelfTest(java.io.File(args[it + 1]), java.io.File(args[it + 2])) }
+    Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+        DesktopLog.write("Crash on ${thread.name}", error)
+        if (selfTest != null) error.printStackTrace()
+    }
+    DesktopLog.write("IPTV ${app.opentv.BuildConfig.VERSION_NAME} on ${System.getProperty("os.name")} ${System.getProperty("os.version")}")
+    DesktopStrings.useLanguage(AppSettings.savedLanguageTag(DesktopApplication))
+    SingletonImageLoader.setSafe { context ->
+        ImageLoader.Builder(context)
+            .memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.25).build() }
+            .diskCache {
+                DiskCache.Builder().directory(DesktopDirs.cache.resolve("image_cache").toOkioPath()).maxSizeBytes(256L * 1024 * 1024).build()
+            }
+            .build()
+    }
+    DesktopKeys.install()
+    startBackgroundWork()
 
-    val log = TestLog(selfTest?.second)
-
-    application {
-        val windowState = rememberWindowState(size = DpSize(1280.dp, 760.dp))
-        val frames = remember { VideoFrames() }
-        val guide = remember { GuideState() }
-        var guideOpen by remember { mutableStateOf(false) }
-        var statsOpen by remember { mutableStateOf(true) }
-        var status by remember { mutableStateOf("") }
-        var notice by remember { mutableStateOf("") }
-        var figures by remember { mutableStateOf("") }
-        var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-        val player = remember {
-            runCatching {
-                MpvPlayer(if (selfTest != null) mapOf("ao" to "null", "loop-file" to "inf") else emptyMap(), frames::show, { status = it; log.note(it) }, log::note)
-            }.onFailure {
-                log.note(it.stackTraceToString())
-                status = if (it is UnsatisfiedLinkError) "libmpv is missing. On Linux: sudo apt install libmpv2 (or libmpv1)" else "mpv: ${it.message}"
-            }.getOrNull()
-        }
-        DisposableEffect(Unit) { onDispose { player?.close() } }
+    val prefs = DesktopApplication.getSharedPreferences("desktop", Context.MODE_PRIVATE)
+    application(exitProcessOnExit = false) {
+        val windowState = rememberWindowState(
+            placement = if (prefs.getBoolean("fullscreen", false)) WindowPlacement.Fullscreen else WindowPlacement.Floating,
+            position = WindowPosition.PlatformDefault,
+            size = DpSize(prefs.getInt("width", 1280).dp, prefs.getInt("height", 752).dp),
+        )
+        var restarts by remember { mutableIntStateOf(0) }
 
         fun quit() {
-            player?.close()
-            log.finish()
+            runCatching {
+                val editor = prefs.edit().putBoolean("fullscreen", windowState.placement == WindowPlacement.Fullscreen)
+                if (windowState.placement == WindowPlacement.Floating) {
+                    editor.putInt("width", windowState.size.width.value.toInt()).putInt("height", windowState.size.height.value.toInt())
+                }
+                editor.apply()
+                ServiceLocator.get(DesktopApplication).livePlaybackSession.controller.release()
+            }
             exitApplication()
         }
 
-        fun toggleFullScreen() {
-            windowState.placement =
-                if (windowState.placement == WindowPlacement.Fullscreen) WindowPlacement.Floating else WindowPlacement.Fullscreen
+        val activity = remember {
+            MainActivity(close = ::quit, restart = {
+                AppReopen.rebuilding = true
+                DesktopStrings.useLanguage(AppSettings.savedLanguageTag(DesktopApplication))
+                restarts++
+            })
         }
-
-        fun pick(row: Row) {
-            if (row.playable) guideOpen = false
-            else notice = "This test only plays ${channel?.name}. The others are here to show the guide."
-        }
-
-        fun volume(by: Int) {
-            val level = ((player?.get("volume")?.toDoubleOrNull() ?: 100.0) + by).coerceIn(0.0, 100.0)
-            player?.set("volume", level.toString())
-            notice = "Volume ${level.toInt()}"
-        }
-
-        fun onKey(event: KeyEvent): Boolean {
-            if (event.type != KeyEventType.KeyDown) return false
-            when (event.key) {
-                Key.G -> { guideOpen = !guideOpen; if (guideOpen) guide.open() }
-                Key.Enter, Key.NumPadEnter, Key.Spacebar ->
-                    if (guideOpen) guide.rows.getOrNull(guide.cursor)?.let(::pick) else { guideOpen = true; guide.open() }
-                Key.DirectionUp -> if (guideOpen) guide.vertical(-1) else volume(5)
-                Key.DirectionDown -> if (guideOpen) guide.vertical(1) else volume(-5)
-                Key.DirectionLeft -> if (guideOpen) guide.sideways(false)
-                Key.DirectionRight -> if (guideOpen) guide.sideways(true)
-                Key.T -> guide.tint = when (guide.tint) { 0.62f -> 0.76f; 0.76f -> 0.88f; else -> 0.62f }
-                Key.F, Key.F11 -> toggleFullScreen()
-                Key.I -> statsOpen = !statsOpen
-                Key.M -> { val muted = player?.get("mute") == "yes"; player?.set("mute", if (muted) "no" else "yes"); notice = if (muted) "Sound on" else "Muted" }
-                Key.Equals, Key.Plus, Key.NumPadAdd -> volume(5)
-                Key.Minus, Key.NumPadSubtract -> volume(-5)
-                Key.Escape, Key.Back -> when {
-                    guideOpen -> guideOpen = false
-                    windowState.placement == WindowPlacement.Fullscreen -> toggleFullScreen()
-                    else -> quit()
-                }
-                else -> return false
+        DisposableEffect(Unit) {
+            DesktopKeys.onFullScreen = {
+                windowState.placement =
+                    if (windowState.placement == WindowPlacement.Fullscreen) WindowPlacement.Floating else WindowPlacement.Fullscreen
             }
-            return true
+            onDispose { }
         }
 
-        Window(onCloseRequest = ::quit, state = windowState, title = "IPTV desktop test", onPreviewKeyEvent = ::onKey) {
-            Box(
-                Modifier.fillMaxSize().background(Color.Black)
-                    .onSizeChanged { player?.setTargetSize(it.width, it.height) }
-                    .onPointerEvent(PointerEventType.Scroll) { event ->
-                        val turn = event.changes.first().scrollDelta.y
-                        if (guideOpen && turn != 0f) guide.vertical(if (turn > 0) 1 else -1)
-                    },
-            ) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val image = frames.latest ?: return@Canvas
-                    frames.drawn(image)
-                    val scale = minOf(size.width / image.width, size.height / image.height)
-                    val width = image.width * scale
-                    val height = image.height * scale
-                    val target = Rect.makeXYWH((size.width - width) / 2, (size.height - height) / 2, width, height)
-                    drawIntoCanvas {
-                        it.nativeCanvas.drawImageRect(
-                            image, Rect.makeWH(image.width.toFloat(), image.height.toFloat()), target, SamplingMode.LINEAR, null, true,
-                        )
-                    }
-                }
-                if (guideOpen) GuideOverlay(guide, now, statsOpen, ::pick)
-                val message = notice.ifEmpty {
-                    if (channel == null) "channel.m3u was not found next to the program." else status
-                }
-                if (message.isNotEmpty()) {
-                    Text(
-                        message, color = Color.White, fontSize = 18.sp,
-                        modifier = Modifier.align(Alignment.Center).background(Color(0xD0060812), RoundedCornerShape(12.dp)).padding(18.dp),
-                    )
-                }
-                if (statsOpen) {
-                    Column(
-                        Modifier.align(if (guideOpen) Alignment.TopEnd else Alignment.BottomStart).padding(14.dp)
-                            .background(Color(0xC0060812), RoundedCornerShape(10.dp)).padding(12.dp),
-                    ) {
-                        Text(figures, color = Color.White, fontSize = 12.sp, fontFamily = FontFamily.Monospace)
-                        if (!guideOpen) {
-                            Text(KEYS, color = Color(0xFFD6D7E0), fontSize = 12.sp, fontFamily = FontFamily.Monospace, modifier = Modifier.padding(top = 8.dp))
+        Window(onCloseRequest = ::quit, state = windowState, title = "IPTV", icon = appIcon, onKeyEvent = ::onUnusedKey) {
+            LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(640, 400) }
+            CompositionLocalProvider(LocalContext provides activity, LocalLifecycleOwner provides AlwaysShowing) {
+                key(restarts) { Screen(selfTest?.let { test -> { nav -> LaunchedEffect(Unit) { test.run(window, nav) } } }) }
+            }
+        }
+    }
+    exitProcess(0)
+}
+
+/**
+ * Keeps the app "on screen" whatever window is in front: on a television losing the screen means
+ * the app was left, and stops the video, but on a computer it is often just beside something else.
+ */
+private object AlwaysShowing : LifecycleOwner {
+    override val lifecycle = LifecycleRegistry(this).apply { currentState = Lifecycle.State.RESUMED }
+}
+
+private val appIcon by lazy {
+    val bytes = DesktopStrings::class.java.getResourceAsStream("/icon.png")!!.use { it.readBytes() }
+    BitmapPainter(org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap())
+}
+
+/** The same wrapping the Android app's activity puts around its screens. */
+@Composable
+private fun Screen(extra: (@Composable (androidx.navigation.NavHostController) -> Unit)?) {
+    val settings = remember { ServiceLocator.get(DesktopApplication).settings }
+    val themeMode by settings.themeMode.collectAsState()
+    val colorTheme by settings.colorTheme.collectAsState()
+    val menuStyle by settings.menuStyle.collectAsState()
+    val uiScale by settings.uiScale.collectAsState()
+    val navController = rememberNavController()
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val fit = minOf(constraints.maxWidth / SCREEN_WIDTH_DP, constraints.maxHeight / SCREEN_HEIGHT_DP).coerceAtLeast(0.1f)
+        CompositionLocalProvider(LocalDensity provides Density(fit * uiScale.factor, uiScale.factor)) {
+            OpenTvTheme(darkTheme = themeMode != AppSettings.ThemeMode.LIGHT, colorTheme = colorTheme, menuStyle = menuStyle) {
+                // The sci-fi style brings its own lettering; the rest use Android's.
+                val typography = MaterialTheme.typography.let { if (menuStyle == AppSettings.MenuStyle.SCIFI) it else it.inRoboto() }
+                MaterialTheme(typography = typography) {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        Box(
+                            Modifier.fillMaxSize().onKeyEvent { event ->
+                                // Nobody on the page wanted it: back one page.
+                                if (event.key != Key.Escape) return@onKeyEvent false
+                                if (event.type == KeyEventType.KeyUp) DesktopBack.press()
+                                true
+                            },
+                        ) {
+                            DesktopFocus.Register()
+                            // Under everything the pages themselves add.
+                            androidx.activity.compose.BackHandler { if (navController.previousBackStackEntry != null) navController.popBackStack() }
+                            FrostedBackdrop()
+                            OpenTvRoot(navController)
+                            DesktopMessages.Show()
+                            extra?.invoke(navController)
                         }
                     }
                 }
             }
-
-            LaunchedEffect(Unit) {
-                notice = "Writing a log to ${log.file}"
-                if (channel == null) return@LaunchedEffect log.note("channel.m3u was not found")
-                log.note("channel: ${channel.name}")
-                player?.play(channel.url)
-                guide.show(listOf(channelOnly(channel)))
-                runCatching { withContext(Dispatchers.IO) { loadGuide(channel, System.currentTimeMillis()) } }
-                    .onSuccess { guide.show(it); log.note("guide: ${it.size} channels, ${it.sumOf { row -> row.programmes.size }} programs") }
-                    .onFailure { log.note("guide: $it"); notice = "The guide could not be loaded: ${it.message}" }
-            }
-            LaunchedEffect(notice) { if (notice.isNotEmpty()) { delay(3000); notice = "" } }
-            LaunchedEffect(Unit) {
-                val system = ManagementFactory.getOperatingSystemMXBean() as OperatingSystemMXBean
-                var lastFrames = 0L
-                var lastShown = 0L
-                var lastDropped = 0L
-                var described = ""
-                var lastCpu = system.processCpuTime
-                var lastAt = System.nanoTime()
-                while (true) {
-                    delay(1000)
-                    now = System.currentTimeMillis()
-                    val p = player ?: continue
-                    val at = System.nanoTime()
-                    val cpu = system.processCpuTime
-                    val drawn = p.framesRendered()
-                    val seconds = (at - lastAt) / 1e9
-                    val dropped = (p.get("frame-drop-count")?.toLongOrNull() ?: 0) + (p.get("decoder-frame-drop-count")?.toLongOrNull() ?: 0)
-                    val shown = frames.shown
-                    val gap = p.takeLongestGapMillis()
-                    val decoder = p.get("hwdec-current")?.takeIf { it != "no" } ?: "processor only"
-                    val cpuPercent = (cpu - lastCpu) / 1e7 / seconds
-                    // avsync is how far the sound is from the picture, in seconds.
-                    val sound = p.get("avsync")?.toDoubleOrNull()?.times(1000)
-                    val fps = p.get("container-fps")?.toDoubleOrNull() ?: p.get("estimated-vf-fps")?.toDoubleOrNull() ?: 0.0
-                    val description = "stream: ${p.get("width")}x${p.get("height")} ${p.get("video-codec")}, sound ${p.get("audio-codec-name")} through ${p.get("current-ao")}; " +
-                        "window ${window.width}x${window.height} at ${window.graphicsConfiguration.defaultTransform.scaleX}x on ${window.renderApi}; mpv ${p.get("mpv-version")}"
-                    if (drawn > 0) {
-                        // Logged again whenever the channel switches quality or the window changes size.
-                        if (description != described) log.note(description)
-                        described = description
-                        val place = if (windowState.placement == WindowPlacement.Fullscreen) "full screen" else "window"
-                        log.sample(
-                            "$place, guide ${if (guideOpen) "open" else "closed"}",
-                            Sample(
-                                fps, (drawn - lastFrames) / seconds, (shown - lastShown) / seconds, gap, (dropped - lastDropped).coerceAtLeast(0),
-                                cpuPercent, sound, p.get("demuxer-cache-duration")?.toDoubleOrNull(), decoder,
-                            ),
-                        )
-                    }
-                    figures = """
-                        Picture    ${p.get("width") ?: "?"}x${p.get("height") ?: "?"}  ${p.get("video-format") ?: ""}, shown at ${frames.latest?.width ?: 0}x${frames.latest?.height ?: 0}
-                        Frames     ${"%.1f".format((shown - lastShown) / seconds)} a second of ${"%.1f".format(fps)}, $dropped dropped
-                        Decoding   $decoder
-                        Sound      ${sound?.let { "%+.0f ms".format(it) } ?: "?"}, longest gap $gap ms
-                        Processor  ${"%.0f".format(cpuPercent)}% of one core, of ${system.availableProcessors}
-                        Window     ${window.renderApi}, mpv ${p.get("mpv-version")?.removePrefix("mpv ") ?: ""}
-                    """.trimIndent()
-                    lastFrames = drawn
-                    lastShown = shown
-                    lastDropped = dropped
-                    lastCpu = cpu
-                    lastAt = at
-                }
-            }
-            if (selfTest != null) LaunchedEffect(Unit) {
-                val folder = selfTest.second.apply { mkdirs() }
-                fun photograph(name: String) {
-                    val image = Robot().createScreenCapture(java.awt.Rectangle(window.locationOnScreen, window.size))
-                    ImageIO.write(image, "png", File(folder, "$name.png"))
-                    File(folder, "$name.txt").writeText(figures + "\nstatus: $status $notice\nrows: ${guide.rows.size}\n")
-                }
-                window.isAlwaysOnTop = true
-                delay(12_000)
-                photograph("video")
-                guideOpen = true
-                guide.open()
-                repeat(2) { guide.vertical(1); delay(200) }
-                guide.sideways(true)
-                delay(8_000)
-                photograph("guide")
-                toggleFullScreen()
-                delay(7_000)
-                photograph("fullscreen")
-                val fine = (player?.framesRendered() ?: 0) > 100
-                player?.close()
-                log.finish()
-                exitProcess(if (fine) 0 else 3)
-            }
         }
+    }
+}
+
+private var escapeUnused = false
+
+/** Keys nothing on the page used. */
+private fun onUnusedKey(event: KeyEvent): Boolean {
+    if (event.key == Key.Escape) {
+        if (event.type == KeyEventType.KeyDown) escapeUnused = true
+        else if (escapeUnused) {
+            escapeUnused = false
+            DesktopBack.press()
+        }
+        return true
+    }
+    if (event.type != KeyEventType.KeyDown) return false
+    val direction = when (event.key) {
+        Key.DirectionUp -> FocusDirection.Up
+        Key.DirectionDown -> FocusDirection.Down
+        Key.DirectionLeft -> FocusDirection.Left
+        Key.DirectionRight -> FocusDirection.Right
+        else -> null
+    }
+    if (direction != null) {
+        DesktopFocus.current?.moveFocus(direction)
+        return true
+    }
+    // On a page with the on-screen keyboard, the real one types too.
+    if (TypedText.keys.subscriptionCount.value > 0) {
+        if (event.key == Key.Backspace) return TypedText.keys.tryEmit(TypedText.BACKSPACE)
+        val typed = event.utf16CodePoint.toChar()
+        if (typed.isLetterOrDigit() || typed == ' ' || typed in ".,'&+-") return TypedText.keys.tryEmit(typed.uppercase())
+    }
+    when (event.key) {
+        Key.Equals, Key.Plus, Key.NumPadAdd -> DesktopVolume.change(5)
+        Key.Minus, Key.NumPadSubtract -> DesktopVolume.change(-5)
+        Key.M -> DesktopVolume.toggleMute()
+        else -> return false
+    }
+    return true
+}
+
+/** Roboto (Apache License 2.0), the lettering of Android itself, so that everything fits as it does there. */
+private val Roboto = FontFamily(
+    Font("fonts/Roboto-Regular.ttf", FontWeight.Normal),
+    Font("fonts/Roboto-Medium.ttf", FontWeight.Medium),
+    Font("fonts/Roboto-Bold.ttf", FontWeight.Bold),
+)
+
+private fun Typography.inRoboto(): Typography {
+    fun TextStyle.r() = copy(fontFamily = Roboto)
+    return Typography(
+        displayLarge.r(), displayMedium.r(), displaySmall.r(), headlineLarge.r(), headlineMedium.r(), headlineSmall.r(),
+        titleLarge.r(), titleMedium.r(), titleSmall.r(), bodyLarge.r(), bodyMedium.r(), bodySmall.r(),
+        labelLarge.r(), labelMedium.r(), labelSmall.r(),
+    )
+}
+
+/** What the Android app does each time it starts. */
+private fun startBackgroundWork() {
+    val app = DesktopApplication
+    val graph = ServiceLocator.get(app)
+    SyncWorker.schedule(app)
+    OptimiseWorker.syncNightly(app)
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    scope.launch {
+        runCatching {
+            val now = System.currentTimeMillis()
+            graph.reminderRepository.deleteEndedBefore(now)
+            graph.reminderRepository.upcoming(now).forEach { ReminderScheduler.set(app, it.id, it.startUtcMillis) }
+        }
+    }
+    scope.launch {
+        runCatching {
+            val prefs = app.getSharedPreferences("opentv", Context.MODE_PRIVATE)
+            if (prefs.getInt("normalizer_version", 0) < CatalogRepository.NORMALIZER_VERSION) {
+                graph.catalogRepository.renormalizeAll()
+                prefs.edit().putInt("normalizer_version", CatalogRepository.NORMALIZER_VERSION).apply()
+            }
+            graph.epgRepository.syncAll(System.currentTimeMillis(), force = false)
+        }.onFailure { DesktopLog.write("Guide refresh at start", it) }
     }
 }
