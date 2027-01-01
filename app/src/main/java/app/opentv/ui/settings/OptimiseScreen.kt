@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.settings
 
+import app.opentv.ui.ScreenHeader
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -133,14 +134,15 @@ fun OptimiseScreen(onBack: () -> Unit) {
             .fillMaxSize()
             .padding(horizontal = 32.dp, vertical = 24.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Speed, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(12.dp))
-            Text(
-                stringResource(if (picking) R.string.optimise_pick_title else R.string.optimise_title),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Spacer(Modifier.weight(1f))
+        // The tests wait for as long as anything is playing, so the picture gives way to a run and
+        // comes back when it is over.
+        val testing = progress.active || starting
+        ScreenHeader(
+            stringResource(if (picking) R.string.optimise_pick_title else R.string.optimise_title),
+            icon = Icons.Filled.Speed,
+            subtitle = if (testing) stringResource(R.string.optimise_picture_off) else null,
+            showVideo = !testing,
+        ) {
             HubTextButton(stringResource(R.string.common_done)) { if (picking) picking = false else onBack() }
         }
         Spacer(Modifier.height(16.dp))

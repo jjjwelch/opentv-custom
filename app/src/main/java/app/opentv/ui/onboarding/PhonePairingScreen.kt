@@ -5,6 +5,10 @@
  */
 package app.opentv.ui.onboarding
 
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import app.opentv.ui.LIVE_VIDEO_HEIGHT
+import app.opentv.ui.SettingsLiveVideo
 import app.opentv.ui.theme.menuShape
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -63,6 +67,7 @@ import kotlinx.coroutines.cancel
 fun PhonePairingScreen(
     onReceived: (Source) -> Unit,
     onCancel: () -> Unit,
+    showVideo: Boolean = false,
 ) {
     val scope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
     val server = remember { PairingServer(scope) }
@@ -83,8 +88,12 @@ fun PhonePairingScreen(
     }
 
     Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+        // While the code is on screen the video sits above it instead (see Listening).
+        if (showVideo && state !is PairingServer.State.Listening) {
+            SettingsLiveVideo(Modifier.align(Alignment.TopStart))
+        }
         when (val current = state) {
-            is PairingServer.State.Listening -> Listening(current.session, onCancel)
+            is PairingServer.State.Listening -> Listening(current.session, onCancel, showVideo)
 
             is PairingServer.State.Failed -> Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -117,7 +126,7 @@ fun PhonePairingScreen(
 }
 
 @Composable
-private fun Listening(session: PairingServer.Session, onCancel: () -> Unit) {
+private fun Listening(session: PairingServer.Session, onCancel: () -> Unit, showVideo: Boolean) {
     // Generated once per session rather than on every recomposition — encoding is not free
     // and the content does not change.
     val qr = remember(session.url) { QrCodes.render(session.url, QR_SIZE_PX) }
@@ -126,7 +135,28 @@ private fun Listening(session: PairingServer.Session, onCancel: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(48.dp),
     ) {
-        if (qr != null) {
+        if (showVideo) {
+            // The live video top left with the QR code under it, as on the web manager page.
+            Column(
+                Modifier.width(LIVE_VIDEO_HEIGHT * 16f / 9f).fillMaxHeight(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                SettingsLiveVideo()
+                Spacer(Modifier.height(20.dp))
+                if (qr != null) {
+                    Image(
+                        bitmap = qr.asImageBitmap(),
+                        contentDescription = stringResource(R.string.pairing_qr_desc),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .clip(menuShape(16.dp))
+                            .background(Color.White)
+                            .padding(12.dp),
+                    )
+                }
+            }
+        } else if (qr != null) {
             Image(
                 bitmap = qr.asImageBitmap(),
                 contentDescription = stringResource(R.string.pairing_qr_desc),

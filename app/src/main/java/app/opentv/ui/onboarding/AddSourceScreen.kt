@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.onboarding
 
+import app.opentv.ui.ScreenHeader
 import android.widget.Toast
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -69,6 +70,8 @@ fun AddSourceScreen(
     viewModel: SourcesViewModel,
     onFinished: () -> Unit,
     editingSourceId: Long? = null,
+    /** Keep the channel on screen while this is open. Off during first-run setup: nothing to play yet. */
+    showVideo: Boolean = false,
 ) {
     val context = LocalContext.current
     // The QR "set it up from your phone" flow only makes sense on a TV — it serves a setup page
@@ -91,6 +94,7 @@ fun AddSourceScreen(
             // than stranding the user on an endless "Got it — connecting…" spinner.
             onReceived = { draft -> viewModel.saveAndSync(draft) { onFinished() } },
             onCancel = { usePhone = false },
+            showVideo = showVideo,
         )
         return
     }
@@ -144,22 +148,25 @@ fun AddSourceScreen(
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(Modifier.widthIn(max = 640.dp)) {
-            Text(
-                stringResource(
-                    if (existing != null) R.string.settings_edit_provider_title
-                    else R.string.onboarding_add_provider_title,
-                ),
-                style = MaterialTheme.typography.displaySmall,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(R.string.onboarding_add_provider_desc),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
+        val title = stringResource(
+            if (existing != null) R.string.settings_edit_provider_title
+            else R.string.onboarding_add_provider_title,
+        )
+        if (showVideo) {
+            ScreenHeader(title, subtitle = stringResource(R.string.onboarding_add_provider_desc)) {}
             Spacer(Modifier.height(24.dp))
+        }
+        Column(Modifier.widthIn(max = 640.dp)) {
+            if (!showVideo) {
+                Text(title, style = MaterialTheme.typography.displaySmall)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    stringResource(R.string.onboarding_add_provider_desc),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(24.dp))
+            }
 
             // The three provider names are long, and a phone in portrait has not the width
             // for all three: the last one used to be squeezed into a column of letters.

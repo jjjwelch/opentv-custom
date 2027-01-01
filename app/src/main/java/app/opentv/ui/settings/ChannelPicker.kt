@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.settings
 
+import app.opentv.ui.channels.LiveSearchLayout
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -81,35 +82,16 @@ internal fun ChannelPicker(suggested: List<Channel>, onPick: (Channel) -> Unit, 
     }
     BackHandler { onBack() }
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(horizontal = 28.dp, vertical = 20.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.diag_pick_title), style = MaterialTheme.typography.headlineMedium)
-            Spacer(Modifier.width(20.dp))
-            Text(
-                query.ifEmpty { stringResource(R.string.search_type_name) },
-                style = MaterialTheme.typography.titleLarge,
-                color = if (query.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.weight(1f))
-            HubTextButton(stringResource(R.string.common_cancel), onBack)
-        }
-        Spacer(Modifier.height(20.dp))
-        Row(Modifier.fillMaxSize()) {
-            OnScreenKeyboard(
-                onKey = { if (query.length < 40) query += it },
-                onSpace = { if (query.length < 40) query += " " },
-                onBackspace = { query = query.dropLast(1) },
-                onClear = { query = "" },
-            value = query,
-            )
-            Spacer(Modifier.width(28.dp))
+    LiveSearchLayout(
+        title = stringResource(R.string.diag_pick_title),
+        query = query,
+        onQueryChange = { query = it },
+        closeLabel = stringResource(R.string.common_cancel),
+        onClose = onBack,
+        results = {
             val typed = query.trim()
             val shown = if (typed.length < 2) suggestions else results
-            LazyColumn(Modifier.weight(1f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     when {
                         typed.isEmpty() && suggestions.isNotEmpty() -> SectionTitle(stringResource(R.string.diag_pick_suggested))
@@ -125,8 +107,8 @@ internal fun ChannelPicker(suggested: List<Channel>, onPick: (Channel) -> Unit, 
                     }
                 }
             }
-        }
-    }
+        },
+    )
 }
 
 private const val SEARCH_DEBOUNCE_MILLIS = 250L

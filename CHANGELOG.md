@@ -3,6 +3,14 @@
 Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
 Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
+## 0.14.4-32
+
+- **The channel now keeps playing on the remaining settings pages:** adding or editing a provider, phone
+  setup, the diagnostics channel picker and Optimize streams. In a window, or behind the whole page in
+  Clear overlay.
+- On Optimize streams the picture stops while a test run is going, because the tests wait for as long
+  as anything is playing. It comes back when the run ends.
+
 ## 0.14.4-31
 
 - **New Search screen.** The channel you're watching keeps playing in a window above the keyboard, and

@@ -508,6 +508,7 @@
     <string name="optimise_title">Optimize streams</string>
     <string name="optimise_entry_subtitle">Test the copies of your channels and open the one that actually plays best.</string>
     <string name="optimise_entry_action">Open</string>
+    <string name="optimise_picture_off">The picture is off while streams are tested, and comes back afterwards.</string>
     <string name="optimise_explain_title">What this does</string>
     <string name="optimise_explain_1">Most providers carry the same channel several times — 4K, FHD, HD, SD — and each copy can sit on a different server. Some of those servers are fast and some cannot keep up, which is why one copy buffers while another plays perfectly.</string>
     <string name="optimise_explain_2">Optimizing opens each copy for a few seconds, measures how fast it arrives against how fast it needs to, and remembers the answer. From then on a channel opens on the best quality that really plays, and a copy that buffers is passed over.</string>

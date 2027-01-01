@@ -281,10 +281,10 @@ object Routes {
     // the player can look up the way a channel is.
     const val VOD_PLAYER = "vod?key={key}&url={url}&title={title}&ua={ua}"
 
-    /** Besides the guide, the screens the clear overlay style draws over the live picture. */
+    /** Besides the guide and the provider pages, the screens the clear overlay style draws over the live picture. */
     val overVideo = setOf(
         SEARCH, SETTINGS_HUB, PROVIDERS, EPG_SETTINGS, CHANNELS, CATEGORIES, WEB_MANAGER,
-        APP_SETTINGS, REMOTE_BUTTONS, PARENTAL, DIAGNOSTICS, ABOUT,
+        APP_SETTINGS, REMOTE_BUTTONS, PARENTAL, DIAGNOSTICS, OPTIMISE, ABOUT,
     )
 
     fun player(channelId: Long) = "player/$channelId"
@@ -434,9 +434,18 @@ private fun OpenTvRoot() {
     }
 
     val route = currentBackStackEntry?.destination?.route
+    // False all through first-run setup, when there is no channel to show yet.
+    var guideSeen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(route) { if (route == Routes.HOME) guideSeen = true }
     val guideVideo by graph.settings.guidePreviewVideo.collectAsState()
     Box(Modifier.fillMaxSize()) {
-      if (app.opentv.ui.theme.isClearOverlay && (route in Routes.overVideo || (route == Routes.HOME && guideVideo))) {
+      val overVideo = when (route) {
+          Routes.HOME -> guideVideo
+          // Not during first-run setup, when there is nothing to play yet.
+          Routes.ADD_SOURCE, Routes.EDIT_SOURCE -> guideSeen
+          else -> route in Routes.overVideo
+      }
+      if (app.opentv.ui.theme.isClearOverlay && overVideo) {
           app.opentv.ui.LiveVideoBackdrop()
       }
       CompositionLocalProvider(
@@ -451,6 +460,7 @@ private fun OpenTvRoot() {
                             popUpTo(Routes.ADD_SOURCE) { inclusive = true }
                         }
                     },
+                    showVideo = guideSeen,
                 )
             }
 
@@ -460,6 +470,7 @@ private fun OpenTvRoot() {
                     viewModel = sourcesViewModel,
                     editingSourceId = sourceId,
                     onFinished = { navController.popBackStack() },
+                    showVideo = guideSeen,
                 )
             }
 

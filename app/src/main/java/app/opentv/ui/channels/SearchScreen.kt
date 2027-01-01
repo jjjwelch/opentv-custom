@@ -5,6 +5,7 @@
  */
 package app.opentv.ui.channels
 
+import androidx.compose.ui.text.style.TextAlign
 import app.opentv.ui.theme.sciFiBrackets
 import app.opentv.ui.theme.isClearOverlay
 import app.opentv.ui.theme.glossy
@@ -148,12 +149,42 @@ fun SearchScreen(
         }
     }
 
+    LiveSearchLayout(
+        title = stringResource(R.string.nav_search),
+        query = query,
+        onQueryChange = { query = it },
+        closeLabel = stringResource(R.string.common_done),
+        onClose = onBack,
+        results = results,
+    )
+}
+
+/**
+ * Finding something with the remote while the channel keeps playing: the keyboard, what has been
+ * typed, and [results] beside them. Shared by Search and the diagnostics channel picker.
+ */
+@Composable
+internal fun LiveSearchLayout(
+    title: String,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    closeLabel: String,
+    onClose: () -> Unit,
+    results: @Composable () -> Unit,
+) {
+    // The system keyboard sends a clear and the new text in one go, before this is drawn again.
+    var typed by remember { mutableStateOf(query) }
+    LaunchedEffect(query) { typed = query }
+    fun change(to: String) {
+        typed = to
+        onQueryChange(to)
+    }
     val keyboard: @Composable (Dp) -> Unit = { keySize ->
         OnScreenKeyboard(
-            onKey = { if (query.length < 40) query += it },
-            onSpace = { if (query.length < 40) query += " " },
-            onBackspace = { query = query.dropLast(1) },
-            onClear = { query = "" },
+            onKey = { if (typed.length < 40) change(typed + it) },
+            onSpace = { if (typed.length < 40) change(typed + " ") },
+            onBackspace = { change(typed.dropLast(1)) },
+            onClear = { change("") },
             value = query,
             keySize = keySize,
             keyGap = KEY_GAP,
@@ -163,8 +194,8 @@ fun SearchScreen(
     if (isClearOverlay) {
         // Drawn over the full-size picture, like the guide: one slim bar, then keyboard and results.
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp)) {
-            ScreenHeader(stringResource(R.string.nav_search), icon = Icons.Filled.Search) {
-                HubTextButton(stringResource(R.string.common_done), onBack)
+            ScreenHeader(title, icon = Icons.Filled.Search) {
+                HubTextButton(closeLabel, onClose)
             }
             Spacer(Modifier.height(16.dp))
             Row(Modifier.fillMaxSize()) {
@@ -194,9 +225,15 @@ fun SearchScreen(
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(top = 8.dp).size(32.dp),
                     )
-                    Text(stringResource(R.string.nav_search), style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                    Text(
+                        title,
+                        style = if (title.length > 8) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+                        textAlign = TextAlign.Center,
+                        maxLines = 3,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                     Spacer(Modifier.height(16.dp))
-                    HubTextButton(stringResource(R.string.common_done), onBack)
+                    HubTextButton(closeLabel, onClose)
                 }
             }
             Spacer(Modifier.height(14.dp))
