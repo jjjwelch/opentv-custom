@@ -18,6 +18,7 @@ import java.net.NetworkInterface
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Timer
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.timer
 
 /** Where the app keeps its things: the usual place for each system, or IPTV_DATA if that is set. */
@@ -32,6 +33,37 @@ object DesktopDirs {
 
     init {
         cache.mkdirs()
+    }
+}
+
+/** The folder the program itself was unpacked to, where the person can lay files for it; null in development. */
+val programFolder: File? by lazy {
+    val folder = System.getProperty("jpackage.app-path")?.let(::File)?.parentFile
+    if (folder?.name == "bin") folder.parentFile else folder
+}
+
+/**
+ * Channel logos for a playlist made for the Android app, which names pictures in that app's own
+ * folder on the television. Here they come from a "logos" folder beside the program or, failing
+ * that, from the addresses in logo_downloads.txt (a name, a tab and an address on each line).
+ */
+object DesktopLogos {
+    private const val ON_TELEVISION = "file:///sdcard/Android/data/app.opentv/files/"
+
+    private val addresses: Map<String, String> by lazy {
+        runCatching {
+            File(programFolder, "logo_downloads.txt").readLines().filter { '\t' in it }
+                .associate { it.substringBefore('\t').trim() to it.substringAfter('\t').trim() }
+        }.getOrDefault(emptyMap())
+    }
+    private val found = ConcurrentHashMap<String, Any>()
+
+    fun find(logo: String): Any {
+        if (!logo.startsWith(ON_TELEVISION)) return logo
+        return found.getOrPut(logo) {
+            val name = logo.removePrefix(ON_TELEVISION)
+            File(programFolder, "logos/$name").takeIf { programFolder != null && it.isFile } ?: addresses[name] ?: logo
+        }
     }
 }
 

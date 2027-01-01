@@ -72,6 +72,7 @@ import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.memory.MemoryCache
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import java.io.File
 import kotlin.system.exitProcess
 import kotlinx.coroutines.CoroutineScope
@@ -96,7 +97,12 @@ fun main(args: Array<String>) {
     DesktopLog.write("IPTV ${app.opentv.BuildConfig.VERSION_NAME} on ${System.getProperty("os.name")} ${System.getProperty("os.version")}")
     DesktopStrings.useLanguage(AppSettings.savedLanguageTag(DesktopApplication))
     SingletonImageLoader.setSafe { context ->
+        // Some picture hosts turn away programs that don't say who they are.
+        val pictures = ServiceLocator.get(DesktopApplication).httpClient.newBuilder().addInterceptor { chain ->
+            chain.proceed(chain.request().newBuilder().header("User-Agent", "IPTV-Desktop/1.0 (https://github.com/jjjwelch/opentv-custom)").build())
+        }.build()
         ImageLoader.Builder(context)
+            .components { add(OkHttpNetworkFetcherFactory(callFactory = { pictures })) }
             .memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.25).build() }
             .diskCache {
                 DiskCache.Builder().directory(DesktopDirs.cache.resolve("image_cache").toOkioPath()).maxSizeBytes(256L * 1024 * 1024).build()
@@ -269,9 +275,7 @@ private fun Typography.inRoboto(): Typography {
  * the folder is moved later, the playlist is found again in its new place.
  */
 private fun useOwnPlaylist() = runBlocking(Dispatchers.IO) {
-    val program = System.getProperty("jpackage.app-path")?.let(::File)?.parentFile ?: return@runBlocking
-    val playlist = listOfNotNull(program, program.parentFile.takeIf { program.name == "bin" })
-        .flatMap { it.listFiles().orEmpty().toList() }
+    val playlist = programFolder?.listFiles().orEmpty()
         .filter { it.isFile && it.extension.lowercase() in setOf("m3u", "m3u8") }
         .minByOrNull { it.name } ?: return@runBlocking
     val address = playlist.toURI().toString().replaceFirst(Regex("^file:/+"), "file:///")

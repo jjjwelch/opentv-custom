@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import app.opentv.desktop.DesktopLogos
 
 /** The Android app's image loader, by its older name. */
 @Composable
@@ -21,7 +22,7 @@ fun AsyncImage(
     alignment: Alignment = Alignment.Center,
     contentScale: ContentScale = ContentScale.Fit,
 ) = coil3.compose.AsyncImage(
-    model = model,
+    model = if (model is String) DesktopLogos.find(model) else model,
     contentDescription = contentDescription,
     modifier = modifier,
     onSuccess = onSuccess?.let { done -> { _ -> done() } },
