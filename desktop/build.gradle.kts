@@ -102,6 +102,8 @@ kotlin {
 }
 sourceSets.main { resources.srcDir(layout.buildDirectory.dir("shared/resources")) }
 tasks.processResources { dependsOn(sharedResources) }
+// The database code generator reads the folders without noticing what fills them.
+tasks.matching { it.name == "kspKotlin" }.configureEach { dependsOn(sharedCode, generatedCode) }
 
 dependencies {
     implementation(compose.desktop.currentOs)
