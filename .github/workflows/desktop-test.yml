@@ -98,4 +98,10 @@ jobs:
             else tar czf ../../../../../out/IPTV-Test-Linux.tar.gz IPTV-Test; fi
             cd - >/dev/null
           fi
-          ls -l out && gh release upload desktop-test out/* --clobber
+          ls -l out
+          # GitHub now and then refuses one of several uploads; try again rather than lose the build.
+          for try in 1 2 3 4; do
+            gh release upload desktop-test out/* --clobber && exit 0
+            sleep 15
+          done
+          exit 1
