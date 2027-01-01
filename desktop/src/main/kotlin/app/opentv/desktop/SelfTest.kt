@@ -73,7 +73,7 @@ class SelfTest(private val video: File, private val shots: File) {
             if (controller.player.frames.latest == null) failed += "no picture"
             // Three lines of captions as they come inside an American channel's picture, the way mpv
             // places them by itself and the way the app has it do.
-            val captions = File(shots, "captions.scc").apply { writeText("Scenarist_SCC V1.0\n\n00:00:01:00\t$CAPTIONS\n") }
+            val captions = File(shots, "captions.scc").apply { writeText("Scenarist_SCC V1.0\n\n00:00:01:00\t$CAPTIONS\n\n00:01:00:00\t942c 942c\n") }
             controller.player.tell("sub-add", captions.path)
             for ((name, override) in listOf("plain" to "scale", "ours" to "strip")) {
                 controller.player.tell("set", "sub-ass-override", override)
