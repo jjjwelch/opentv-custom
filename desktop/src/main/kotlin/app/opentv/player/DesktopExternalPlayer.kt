@@ -10,6 +10,7 @@ import android.widget.Toast
 import app.opentv.R
 import app.opentv.core.ServiceLocator
 import app.opentv.data.model.Channel
+import app.opentv.data.model.shownName
 import java.io.File
 
 /** "Open in external player": hands the channel to whatever program opens playlists on this computer. */
