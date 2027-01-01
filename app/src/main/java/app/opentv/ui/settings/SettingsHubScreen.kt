@@ -61,7 +61,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.opentv.R
-import app.opentv.ui.ScreenHeader
+import app.opentv.ui.SettingsPage
 import app.opentv.ui.rememberReturnFocus
 
 /**
@@ -97,17 +97,11 @@ fun SettingsHubScreen(
         HubEntry(Icons.Filled.Info, stringResource(R.string.settings_about_title), stringResource(R.string.settings_about_subtitle), onOpenAbout),
     )
 
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp, vertical = 24.dp),
+    SettingsPage(
+        stringResource(R.string.nav_settings),
+        icon = Icons.Filled.Tv,
+        actions = { HubTextButton(stringResource(R.string.common_done), onBack) },
     ) {
-        ScreenHeader(stringResource(R.string.nav_settings), icon = Icons.Filled.Tv) {
-            HubTextButton(stringResource(R.string.common_done), onBack)
-        }
-
-        Spacer(Modifier.height(20.dp))
-
         if (isClearOverlay) {
             // The picture is the background and there is no window to make room for: two columns
             // that fill the screen, everything in view at once.
@@ -123,7 +117,7 @@ fun SettingsHubScreen(
                     }
                 }
             }
-            return@Column
+            return@SettingsPage
         }
 
         LazyColumn(

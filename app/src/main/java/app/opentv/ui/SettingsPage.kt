@@ -47,7 +47,7 @@ private val VIDEO_WIDTH = LIVE_VIDEO_HEIGHT * 16f / 9f
 private val PAGE_GAP = 24.dp
 
 /**
- * A page inside Settings. The video window, the title and the page's buttons stay where they are on
+ * The main Settings menu and every page inside it. The video window, the title and the page's buttons stay where they are on
  * the left, and [content] has the full height of the screen beside them, so what scrolls is the
  * settings and never the picture. In the clear overlay style the picture is behind everything, and
  * what stays put is a slim bar along the top.

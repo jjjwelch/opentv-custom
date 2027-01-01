@@ -3,6 +3,11 @@
 Versions numbered `0.14.4-1` and up are this fork, [opentv-custom](https://github.com/jjjwelch/opentv-custom).
 Version `0.14.4` and everything below it is the original [OpenTV](https://github.com/opentvproject/opentv).
 
+## 0.14.4-34
+
+- The main Settings menu has the same layout as its pages: the picture stays on the left and the list
+  scrolls beside it at the full height of the screen.
+
 ## 0.14.4-33
 
 - **The picture stays put on the settings pages.** The video window, title and buttons keep their place
