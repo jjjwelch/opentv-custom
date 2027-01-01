@@ -86,12 +86,6 @@ val generatedCode = tasks.register("generatedCode") {
     }
 }
 
-val sharedResources = tasks.register<Sync>("sharedResources") {
-    from(android.dir("res")) { include("values*/strings.xml") }
-    from(android.dir("res/font"))
-    into(layout.buildDirectory.dir("shared/resources/android"))
-}
-
 kotlin {
     jvmToolchain(21)
     compilerOptions { optIn.add("kotlin.RequiresOptIn") }
@@ -100,8 +94,13 @@ kotlin {
         kotlin.srcDir(generatedCode)
     }
 }
-sourceSets.main { resources.srcDir(layout.buildDirectory.dir("shared/resources")) }
-tasks.processResources { dependsOn(sharedResources) }
+tasks.named<ProcessResources>("processResources") {
+    from(android.dir("res")) {
+        include("values*/strings.xml")
+        into("android")
+    }
+    from(android.dir("res/font")) { into("android") }
+}
 // The database code generator reads the folders without noticing what fills them.
 tasks.matching { it.name == "kspKotlin" }.configureEach { dependsOn(sharedCode, generatedCode) }
 
@@ -110,9 +109,9 @@ dependencies {
     implementation(compose.material3)
     implementation(compose.materialIconsExtended)
     implementation("org.jetbrains.androidx.navigation:navigation-compose:2.9.1")
-    implementation("org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:2.9.6")
-    implementation("org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.9.6")
-    implementation("org.jetbrains.androidx.savedstate:savedstate:1.3.6")
+    implementation("org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
+    implementation("org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
+    implementation("org.jetbrains.androidx.savedstate:savedstate:1.3.3")
     implementation("androidx.room:room-runtime:2.8.4")
     implementation("androidx.sqlite:sqlite-bundled:2.6.2")
     ksp("androidx.room:room-compiler:2.8.4")
