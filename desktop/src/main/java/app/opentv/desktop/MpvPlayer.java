@@ -103,6 +103,7 @@ public final class MpvPlayer implements AutoCloseable {
     private volatile boolean closed;
     private volatile int targetWidth = 1280;
     private volatile int targetHeight = 720;
+    private volatile boolean wholeSize;
     private volatile int videoWidth;
     private volatile int videoHeight;
 
@@ -215,6 +216,14 @@ public final class MpvPlayer implements AutoCloseable {
         targetHeight = Math.max(16, height);
     }
 
+    /**
+     * Has frames drawn at the video's own size even where they are shown smaller. Needed while
+     * subtitles are on: newer versions of mpv cut them off part of the way down a shrunken frame.
+     */
+    public void setWholeSize(boolean whole) {
+        wholeSize = whole;
+    }
+
     private void renderLoop() {
         Memory size = new Memory(8);
         Memory stride = new Memory(Native.SIZE_T_SIZE);
@@ -265,7 +274,7 @@ public final class MpvPlayer implements AutoCloseable {
         int width = videoWidth;
         int height = videoHeight;
         if (width <= 0 || height <= 0) return null;
-        double scale = Math.min(1.0, Math.min(targetWidth / (double) width, targetHeight / (double) height));
+        double scale = wholeSize ? 1.0 : Math.min(1.0, Math.min(targetWidth / (double) width, targetHeight / (double) height));
         return new int[] {Math.max(2, (int) Math.round(width * scale)), Math.max(2, (int) Math.round(height * scale))};
     }
 

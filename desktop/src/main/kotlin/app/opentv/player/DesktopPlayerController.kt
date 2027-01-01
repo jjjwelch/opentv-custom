@@ -84,12 +84,6 @@ class PlayerController(
             put("slang", java.util.Locale.getDefault().language)
             // Closed captions inside the picture, which most American channels use.
             put("sub-create-cc-track", "yes")
-            // Captions inside the picture say where their first line goes, and the rest follow below it:
-            // with Windows' taller lettering the last one ran off the screen. Built up from the
-            // bottom instead, with a margin, they always fit.
-            put("sub-ass-override", "strip")
-            put("sub-font-size", "44")
-            put("sub-margin-y", "40")
             put("cache", "yes")
             put("cache-secs", ((if (dvr) DVR_MILLIS else buffer.maxBufferMillis.toLong()) / 1000).toString())
             put("cache-pause-wait", (buffer.rebufferMillis / 1000).toString())

@@ -80,8 +80,9 @@ code is in [`desktop/`](desktop). Put a playlist (`.m3u`) beside the program and
 |---|---|
 | Arrows, Enter, Esc | The remote's arrows, OK and Back. Hold Enter for options |
 | F1 to F5 | Guide, Categories, Search, Refresh, Settings |
+| G | Guide, and back to the channel |
 | Page Up / Page Down | Channel up and down |
-| F11 | Full screen |
+| F or F11 | Full screen |
 | + / - / M | Volume and mute |
 
 ### Playback and settings

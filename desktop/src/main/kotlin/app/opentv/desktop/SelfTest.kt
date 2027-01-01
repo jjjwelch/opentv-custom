@@ -71,11 +71,10 @@ class SelfTest(private val video: File, private val shots: File) {
             println("after choosing a program: route ${nav.currentDestination?.route}, state ${controller.state.value}, position ${controller.player.currentPosition}")
             if (nav.currentDestination?.route != Routes.PLAYER) failed += "a program did not open the player"
             if (controller.player.frames.latest == null) failed += "no picture"
-            // Three lines of captions as they come inside an American channel's picture, the way mpv
-            // places them by itself and the way the app has it do.
+            // Three lines of captions as they come inside an American channel's picture.
             val captions = File(shots, "captions.scc").apply { writeText("Scenarist_SCC V1.0\n\n00:00:01:00\t$CAPTIONS\n\n00:01:00:00\t942c 942c\n") }
             controller.player.tell("sub-add", captions.path)
-            for ((name, override) in listOf("plain" to "scale", "ours" to "strip")) {
+            for ((name, override) in listOf("placed" to "scale", "centered" to "strip")) {
                 controller.player.tell("set", "sub-ass-override", override)
                 controller.player.tell("seek", "3", "absolute")
                 delay(1_500)
@@ -135,12 +134,14 @@ class SelfTest(private val video: File, private val shots: File) {
                     nav.popBackStack(Routes.HOME, inclusive = false)
                 }
             }
-            press(KeyEvent.VK_ESCAPE)
-            delay(900)
-            press(KeyEvent.VK_ESCAPE)
-            delay(1_200)
-            photograph(window, "30-leave")
-            DesktopKeys.onFullScreen()
+            press(KeyEvent.VK_G)
+            delay(2_500)
+            if (nav.currentDestination?.route != Routes.PLAYER) failed += "G did not leave the guide"
+            press(KeyEvent.VK_G)
+            delay(2_000)
+            if (nav.currentDestination?.route != Routes.HOME) failed += "G did not open the guide"
+            photograph(window, "30-guide-by-key")
+            press(KeyEvent.VK_F)
             delay(3_000)
             photograph(window, "31-fullscreen")
             val screen = window.graphicsConfiguration.bounds
