@@ -26,7 +26,10 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
  * Windows.
  */
 public final class MpvPlayer implements AutoCloseable {
-    /** Called on the render thread. The pixels are only valid until it returns. */
+    /**
+         * Called on the render thread. The pixels stay as they are until {@link #BUFFERS} - 1 more
+         * frames have come, and for as long as the pointer is kept if the size changes.
+         */
     public interface FrameSink {
         void onFrame(Pointer pixels, int width, int height, int stride);
     }
@@ -74,6 +77,12 @@ public final class MpvPlayer implements AutoCloseable {
     interface CLib extends Library {
         Pointer setlocale(int category, String locale);
     }
+
+    /**
+     * Frames kept apart. The window draws a frame from where mpv put it, so mpv must be writing the
+     * next ones somewhere else: sharing one place tore the picture and cut pieces off the subtitles.
+     */
+    static final int BUFFERS = 6;
 
     private static final int EVENT_SHUTDOWN = 1;
     private static final int EVENT_LOG_MESSAGE = 2;
@@ -219,8 +228,8 @@ public final class MpvPlayer implements AutoCloseable {
         Memory size = new Memory(8);
         Memory stride = new Memory(Native.SIZE_T_SIZE);
         Memory format = cString("bgr0");
-        Memory block = null;
-        Pointer pixels = null;
+        Pointer[] buffers = null;
+        int next = 0;
         int width = 0;
         int height = 0;
         while (running) {
@@ -234,13 +243,18 @@ public final class MpvPlayer implements AutoCloseable {
 
             int[] wanted = frameSize();
             if (wanted == null) continue;
-            if (pixels == null || wanted[0] != width || wanted[1] != height) {
+            if (buffers == null || wanted[0] != width || wanted[1] != height) {
                 width = wanted[0];
                 height = wanted[1];
                 // mpv is quickest with rows and start address on 64-byte boundaries.
-                block = new Memory((long) strideOf(width) * height + 64);
-                pixels = block.share((64 - Pointer.nativeValue(block) % 64) % 64);
+                buffers = new Pointer[BUFFERS];
+                for (int i = 0; i < BUFFERS; i++) {
+                    Memory block = new Memory((long) strideOf(width) * height + 64);
+                    buffers[i] = block.share((64 - Pointer.nativeValue(block) % 64) % 64);
+                }
             }
+            Pointer pixels = buffers[next];
+            next = (next + 1) % BUFFERS;
             int rowBytes = strideOf(width);
             size.setInt(0, width);
             size.setInt(4, height);

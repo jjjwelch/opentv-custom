@@ -55,8 +55,12 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.compose.rememberNavController
 import app.opentv.MainActivity
 import app.opentv.OpenTvRoot
+import app.opentv.Routes
 import app.opentv.core.AppReopen
 import app.opentv.core.AppSettings
+import app.opentv.core.PlayRequests
+import app.opentv.core.RemoteAction
+import app.opentv.core.RemoteCommands
 import app.opentv.core.ServiceLocator
 import app.opentv.core.TypedText
 import app.opentv.data.model.Source
@@ -65,6 +69,7 @@ import app.opentv.data.repo.CatalogRepository
 import app.opentv.data.repo.SourceRepository
 import app.opentv.data.work.OptimiseWorker
 import app.opentv.data.work.SyncWorker
+import app.opentv.player.LivePlaybackSession
 import app.opentv.reminders.ReminderScheduler
 import app.opentv.ui.theme.FrostedBackdrop
 import app.opentv.ui.theme.OpenTvTheme
@@ -190,6 +195,18 @@ private fun Screen(extra: (@Composable (androidx.navigation.NavHostController) -
     val menuStyle by settings.menuStyle.collectAsState()
     val uiScale by settings.uiScale.collectAsState()
     val navController = rememberNavController()
+    DisposableEffect(navController) {
+        // Opens the guide from anywhere; in the guide, goes back to watching.
+        DesktopKeys.onGuide = {
+            if (navController.currentDestination?.route == Routes.HOME && settings.lastChannelId != 0L) {
+                ServiceLocator.get(DesktopApplication).livePlaybackSession.prepareHandoff(LivePlaybackSession.Surface.PLAYER)
+                PlayRequests.request(settings.lastChannelId)
+            } else {
+                RemoteCommands.actions.tryEmit(RemoteAction.GUIDE)
+            }
+        }
+        onDispose { DesktopKeys.onGuide = {} }
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val fit = minOf(constraints.maxWidth / SCREEN_WIDTH_DP, constraints.maxHeight / SCREEN_HEIGHT_DP).coerceAtLeast(0.1f)

@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import app.opentv.core.RemoteButtons
 import app.opentv.core.RemoteCommands
+import app.opentv.core.TypedText
 import android.app.DesktopApplication
 import com.sun.jna.Platform
 import java.awt.KeyEventDispatcher
@@ -79,6 +80,7 @@ object DesktopKeys : KeyEventDispatcher {
         private set
 
     var onFullScreen: () -> Unit = {}
+    var onGuide: () -> Unit = {}
 
     private var down = 0
     private var heldRelease: Timer? = null
@@ -137,6 +139,18 @@ object DesktopKeys : KeyEventDispatcher {
         if (event.keyCode == KeyEvent.VK_F11) {
             if (repeats == 0) onFullScreen()
             return true
+        }
+        // Letters with a job, unless something is being typed or a box is open.
+        val typing = TypedText.boxOpen || TypedText.keys.subscriptionCount.value > 0
+        if (!typing && !event.isControlDown && !event.isAltDown && !event.isMetaDown) {
+            if (event.keyCode == KeyEvent.VK_F) {
+                if (repeats == 0) onFullScreen()
+                return true
+            }
+            if (event.keyCode == KeyEvent.VK_G && !DesktopFocus.boxOpen) {
+                if (repeats == 0) onGuide()
+                return true
+            }
         }
         val writes = event.keyChar != KeyEvent.CHAR_UNDEFINED
         val code = shortcuts[event.keyCode] ?: (android.view.KeyEvent.KEYBOARD_BASE + event.keyCode)

@@ -46,7 +46,8 @@ class VideoFrames {
 
     private var open = true
 
-    private val recent = ArrayDeque<Image>()
+    /** With the memory each is drawn from, which must not be given back while it might be. */
+    private val recent = ArrayDeque<Pair<Image, Pointer>>()
 
     @Synchronized
     fun show(pixels: Pointer, width: Int, height: Int, stride: Int) {
@@ -55,8 +56,8 @@ class VideoFrames {
         val image = Image.makeFromPixmap(Pixmap.make(info, Pointer.nativeValue(pixels), stride))
         latest = image
         // Freed by hand, a few frames late so that one still being drawn is never pulled away.
-        recent.addLast(image)
-        if (recent.size > 4) recent.removeFirst().close()
+        recent.addLast(image to pixels)
+        if (recent.size > 4) recent.removeFirst().first.close()
     }
 
     /** Blank until [reopen]: mpv may still be drawing the channel that was just left. */
