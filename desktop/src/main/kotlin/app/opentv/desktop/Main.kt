@@ -233,6 +233,7 @@ private fun Screen(extra: (@Composable (androidx.navigation.NavHostController) -
                             androidx.activity.compose.BackHandler { if (navController.previousBackStackEntry != null) navController.popBackStack() }
                             FrostedBackdrop()
                             OpenTvRoot(navController)
+                            StreamTest.Box(navController)
                             DesktopMessages.Show()
                             extra?.invoke(navController)
                         }

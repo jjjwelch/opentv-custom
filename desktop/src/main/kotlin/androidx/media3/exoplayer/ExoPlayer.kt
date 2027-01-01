@@ -19,6 +19,7 @@ import app.opentv.desktop.DesktopLog
 import app.opentv.desktop.DesktopVolume
 import app.opentv.desktop.MpvPlayer
 import app.opentv.desktop.MpvTracks
+import app.opentv.desktop.StreamTest
 import app.opentv.desktop.VideoFrames
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -54,6 +55,7 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
     private var lastTracks = ""
     private var droppedSeen = 0L
     private var lastReport = 0L
+    private var loadedUrl = ""
 
     // ---- Used on the window's thread only
     private var released = false
@@ -169,6 +171,7 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
             item.subtitleFile?.let { player.command("change-list", "sub-files", "append", it) }
             unstarted++
             loaded = number
+            loadedUrl = item.url
             player.command("loadfile", item.url)
         }
     }
@@ -315,6 +318,7 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
         val tracks = if (list != lastTracks) MpvTracks.parse(list) else null
         lastTracks = list
 
+        if (picture.width > 0 && fresh.positionMillis > 0 && !fresh.waiting) StreamTest.playing(loadedUrl, player::get)
         if (now - lastReport > 60_000_000_000L && fresh.positionMillis > 5_000) {
             lastReport = now
             DesktopLog.write(

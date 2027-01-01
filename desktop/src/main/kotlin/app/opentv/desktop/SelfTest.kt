@@ -141,6 +141,23 @@ class SelfTest(private val video: File, private val shots: File) {
                     nav.popBackStack(Routes.HOME, inclusive = false)
                 }
             }
+            java.awt.Toolkit.getDefaultToolkit().systemClipboard
+                .setContents(java.awt.datatransfer.StringSelection("$address/a%2Fb.ts?t=1%2B2+3"), null)
+            press(KeyEvent.VK_U)
+            delay(1_500)
+            photograph(window, "29-test-box")
+            press(KeyEvent.VK_ENTER)
+            delay(5_000)
+            photograph(window, "29-test-stream")
+            if (nav.currentDestination?.route != Routes.VOD_PLAYER) failed += "U did not play an address"
+            if ("/a%2Fb.ts?t=1%2B2+3" !in asked) failed += "the address was changed on the way: ${asked.filter { "a%2Fb" in it || "a/b" in it }}"
+            press(KeyEvent.VK_ESCAPE)
+            delay(1_500)
+            if (nav.currentDestination?.route != Routes.HOME) {
+                press(KeyEvent.VK_ESCAPE)
+                delay(1_500)
+            }
+            if (nav.currentDestination?.route != Routes.HOME) failed += "Esc did not leave the tested stream"
             press(KeyEvent.VK_G)
             delay(2_500)
             if (nav.currentDestination?.route != Routes.PLAYER) failed += "G did not leave the guide"
@@ -168,6 +185,7 @@ class SelfTest(private val video: File, private val shots: File) {
         const val CAPTIONS = "9420 9420 94ae 94ae 1370 1370 4920 ea75 6d70 e564 20f1 75e9 e36b ec79 2c20 6d61 7962 e520 6779 7073 7920 94d0 94d0 3e3e 204a d5c4 c745 ba20 79ef 7520 67ef f4f4 6120 7061 7920 68e9 6d20 9470 9470 70ec 61e9 6ef4 e9e6 e62c 2067 f261 7920 eaef 6720 6279 2070 7967 6d79 942f 942f"
     }
 
+    private val asked = java.util.concurrent.CopyOnWriteArrayList<String>()
     private val robot = Robot()
 
     private suspend fun press(code: Int) {
@@ -188,6 +206,7 @@ class SelfTest(private val video: File, private val shots: File) {
         val address = "http://127.0.0.1:${server.address.port}"
         server.createContext("/") { exchange ->
             val path = exchange.requestURI.path
+            asked += exchange.requestURI.toString()
             val body = when {
                 path == "/list.m3u" -> playlist(address).toByteArray()
                 path == "/guide.xml" -> guide().toByteArray()
