@@ -53,6 +53,7 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
     private var lastPoll = 0L
     private var lastTracks = ""
     private var droppedSeen = 0L
+    private var lastReport = 0L
 
     // ---- Used on the window's thread only
     private var released = false
@@ -155,6 +156,7 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
             }
             lastTracks = ""
             droppedSeen = 0
+            lastReport = 0
             player.set("volume", level.toString())
             player.set("pause", "no")
             player.set("user-agent", item.headers.entries.firstOrNull { it.key.equals("User-Agent", true) }?.value.orEmpty())
@@ -309,6 +311,15 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
         val list = player.get("track-list").orEmpty()
         val tracks = if (list != lastTracks) MpvTracks.parse(list) else null
         lastTracks = list
+
+        if (now - lastReport > 60_000_000_000L && fresh.positionMillis > 5_000) {
+            lastReport = now
+            DesktopLog.write(
+                "playing ${picture.width}x${picture.height} ${player.get("video-format")} at ${player.get("estimated-vf-fps")?.take(5)} frames a second, " +
+                    "decoder ${player.get("hwdec-current")?.takeIf { it != "no" } ?: "processor only"}, $dropped frames dropped, " +
+                    "sound off by ${player.get("avsync")?.take(6)} s, ${fresh.cachedMillis / 1000} s ready",
+            )
+        }
 
         if (bytes > 0) transfers?.onBytesTransferred(Source, DataSpec(), true, bytes)
         later(number) {

@@ -78,6 +78,7 @@ import kotlin.system.exitProcess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -120,12 +121,15 @@ fun main(args: Array<String>) {
             position = WindowPosition.PlatformDefault,
             size = DpSize(prefs.getInt("width", 1280).dp, prefs.getInt("height", 752).dp),
         )
+        // What the system made of the size asked for, which is a few dots off on some. Only a size the
+        // person chose is kept, or the window would shrink a little every time.
+        val settled = remember { arrayOfNulls<DpSize>(1) }
         var restarts by remember { mutableIntStateOf(0) }
 
         fun quit() {
             runCatching {
                 val editor = prefs.edit().putBoolean("fullscreen", windowState.placement == WindowPlacement.Fullscreen)
-                if (windowState.placement == WindowPlacement.Floating) {
+                if (windowState.placement == WindowPlacement.Floating && settled[0] != null && windowState.size != settled[0]) {
                     editor.putInt("width", windowState.size.width.value.toInt()).putInt("height", windowState.size.height.value.toInt())
                 }
                 editor.apply()
@@ -150,7 +154,12 @@ fun main(args: Array<String>) {
         }
 
         Window(onCloseRequest = ::quit, state = windowState, title = "IPTV", icon = appIcon, onKeyEvent = ::onUnusedKey) {
-            LaunchedEffect(Unit) { window.minimumSize = java.awt.Dimension(640, 400) }
+            LaunchedEffect(Unit) {
+                window.minimumSize = java.awt.Dimension(640, 400)
+                DesktopLog.write("window drawn with ${window.renderApi}")
+                delay(1_500)
+                if (windowState.placement == WindowPlacement.Floating) settled[0] = windowState.size
+            }
             CompositionLocalProvider(LocalContext provides activity, LocalLifecycleOwner provides AlwaysShowing) {
                 key(restarts) { Screen(selfTest?.let { test -> { nav -> LaunchedEffect(Unit) { test.run(window, nav) } } }) }
             }
