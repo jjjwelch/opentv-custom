@@ -26,12 +26,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 /** Short messages near the bottom of the window, as Android shows them. */
 object DesktopMessages {
-    private class Message(val text: String, val millis: Long)
+    private class Message(val text: String, val millis: Long, val atTop: Boolean)
 
     private val current = MutableStateFlow<Message?>(null)
 
-    fun show(text: String, millis: Long) {
-        current.value = Message(text, millis)
+    /** [atTop] keeps it clear of the player's buttons. */
+    fun show(text: String, millis: Long, atTop: Boolean = false) {
+        current.value = Message(text, millis, atTop)
     }
 
     @Composable
@@ -42,7 +43,9 @@ object DesktopMessages {
             delay(shown.millis)
             if (current.value === shown) current.value = null
         }
-        Box(Modifier.fillMaxSize().padding(bottom = 48.dp), contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.fillMaxSize().padding(vertical = if (shown.atTop) 24.dp else 48.dp),
+            contentAlignment = if (shown.atTop) Alignment.TopCenter else Alignment.BottomCenter,
+       ) {
             Text(
                 shown.text,
                 Modifier.background(Color(0xF0303038), RoundedCornerShape(24.dp)).padding(horizontal = 20.dp, vertical = 12.dp),

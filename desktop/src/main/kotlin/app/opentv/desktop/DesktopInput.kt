@@ -111,7 +111,8 @@ object DesktopKeys : KeyEventDispatcher {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean = when (event.id) {
         KeyEvent.KEY_PRESSED -> pressed(event)
         KeyEvent.KEY_RELEASED -> released(event)
-        else -> false
+        // The letter of a shortcut must not land in the text box the shortcut opens.
+        else -> taken != 0
     }
 
     private fun pressed(event: KeyEvent): Boolean {
@@ -145,6 +146,10 @@ object DesktopKeys : KeyEventDispatcher {
         if (!typing && !event.isControlDown && !event.isAltDown && !event.isMetaDown) {
             if (event.keyCode == KeyEvent.VK_F) {
                 if (repeats == 0) onFullScreen()
+                return true
+            }
+            if (event.keyCode == KeyEvent.VK_U && !DesktopFocus.boxOpen) {
+                if (repeats == 0) StreamTest.open()
                 return true
             }
             if (event.keyCode == KeyEvent.VK_G && !DesktopFocus.boxOpen) {

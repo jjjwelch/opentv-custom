@@ -19,6 +19,7 @@ import app.opentv.desktop.DesktopLog
 import app.opentv.desktop.DesktopVolume
 import app.opentv.desktop.MpvPlayer
 import app.opentv.desktop.MpvTracks
+import app.opentv.desktop.StreamTest
 import app.opentv.desktop.VideoFrames
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -54,6 +55,7 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
     private var lastTracks = ""
     private var droppedSeen = 0L
     private var lastReport = 0L
+    private var loadedUrl = ""
 
     // ---- Used on the window's thread only
     private var released = false
@@ -65,7 +67,6 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
         private set
 
     @Volatile private var stats = Stats()
-    @Volatile private var lastHttpError = 0
     /** Loads handed to mpv that it has not started on yet; until it does, what it says is about the one before. */
     @Volatile private var unstarted = 0
     /** The [request] the worker last gave to mpv. */
@@ -169,6 +170,7 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
             item.subtitleFile?.let { player.command("change-list", "sub-files", "append", it) }
             unstarted++
             loaded = number
+            loadedUrl = item.url
             player.command("loadfile", item.url)
         }
     }
@@ -252,14 +254,20 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
             if (unstarted > 0) return
             if (reason == MpvPlayer.END_FINISHED) later(loaded) { changeState(Player.STATE_ENDED) }
             if (reason == MpvPlayer.END_ERROR) {
-                val status = lastHttpError
+                val number = loaded
                 val code = when (error) {
                     MpvPlayer.ERROR_LOADING -> PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
                     MpvPlayer.ERROR_FORMAT, MpvPlayer.ERROR_NOTHING -> PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED
                     else -> PlaybackException.ERROR_CODE_UNSPECIFIED
                 }
-                later(loaded) {
-                    fail(PlaybackException(text, if (status > 0) HttpDataSource.InvalidResponseCodeException(status) else null, code))
+                // What the server answered can arrive just after the news that it failed.
+                runCatching {
+                    worker.schedule({
+                        val status = lastHttpError
+                        later(number) {
+                            fail(PlaybackException(text, if (status > 0) HttpDataSource.InvalidResponseCodeException(status) else null, code))
+                        }
+                    }, 200, TimeUnit.MILLISECONDS)
                 }
             }
         }
@@ -315,6 +323,7 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
         val tracks = if (list != lastTracks) MpvTracks.parse(list) else null
         lastTracks = list
 
+        if (picture.width > 0 && fresh.positionMillis > 0 && !fresh.waiting) StreamTest.playing(loadedUrl, player::get)
         if (now - lastReport > 60_000_000_000L && fresh.positionMillis > 5_000) {
             lastReport = now
             DesktopLog.write(
@@ -340,6 +349,12 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
     private object Source : DataSource
 
     private companion object {
+        /**
+         * What a server last refused with. Shared, because of several mpv players in one program
+         * only the first is told about network errors, whichever of them was asking.
+         */
+        @Volatile var lastHttpError = 0
+
         /** More mpv settings, as "name=value,name=value", for testing. */
         val EXTRA = System.getenv("IPTV_MPV").orEmpty().split(',').filter { '=' in it }.associate { it.substringBefore('=') to it.substringAfter('=') }
         val HTTP_ERROR = Regex("HTTP error (\\d{3})")
