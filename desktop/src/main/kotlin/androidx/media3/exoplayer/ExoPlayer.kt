@@ -255,14 +255,20 @@ class ExoPlayer(private val options: Map<String, String>, private val transfers:
             if (unstarted > 0) return
             if (reason == MpvPlayer.END_FINISHED) later(loaded) { changeState(Player.STATE_ENDED) }
             if (reason == MpvPlayer.END_ERROR) {
-                val status = lastHttpError
+                val number = loaded
                 val code = when (error) {
                     MpvPlayer.ERROR_LOADING -> PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
                     MpvPlayer.ERROR_FORMAT, MpvPlayer.ERROR_NOTHING -> PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED
                     else -> PlaybackException.ERROR_CODE_UNSPECIFIED
                 }
-                later(loaded) {
-                    fail(PlaybackException(text, if (status > 0) HttpDataSource.InvalidResponseCodeException(status) else null, code))
+                // What the server answered can arrive just after the news that it failed.
+                runCatching {
+                    worker.schedule({
+                        val status = lastHttpError
+                        later(number) {
+                            fail(PlaybackException(text, if (status > 0) HttpDataSource.InvalidResponseCodeException(status) else null, code))
+                        }
+                    }, 200, TimeUnit.MILLISECONDS)
                 }
             }
         }
