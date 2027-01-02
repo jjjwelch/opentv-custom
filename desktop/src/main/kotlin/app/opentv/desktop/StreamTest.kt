@@ -141,7 +141,7 @@ object StreamTest {
             figure("hls-bitrate")?.toDoubleOrNull()?.takeIf { it > 0 }?.let { "%.1f Mb/s".format(it / 1e6) },
         )
         DesktopLog.write("tested stream: $parts")
-        DesktopMessages.show("It works:  " + parts.joinToString("  ·  "), 8_000)
+        DesktopMessages.show("It works:  " + parts.joinToString("  ·  "), 8_000, atTop = true)
     }
 
     private val SCHEME = Regex("^(https?|rtsp|rtmp|udp|rtp|srt|file)://", RegexOption.IGNORE_CASE)
